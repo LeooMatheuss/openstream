@@ -70,4 +70,18 @@ export class JobsService {
       .where('finished_at', '<', sql<Date>`now() - make_interval(days => ${days})`)
       .execute();
   }
+
+  /**
+   * Renova a concessão de uma tarefa em execução (tarefas longas, como a conversão de vídeo).
+   * Retorna `false` se a tarefa não está mais com este worker (ex.: foi retomada por outro).
+   */
+  async extendLease(jobId: string, seconds: number): Promise<boolean> {
+    const result = await this.db
+      .updateTable('jobs')
+      .set({ locked_until: sql<Date>`now() + make_interval(secs => ${seconds}::int)` })
+      .where('id', '=', jobId)
+      .where('status', '=', 'running')
+      .executeTakeFirst();
+    return Number(result.numUpdatedRows) > 0;
+  }
 }

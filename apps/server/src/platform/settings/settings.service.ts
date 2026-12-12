@@ -8,6 +8,8 @@ export const SETTINGS = {
   'auth.registration_enabled': z.boolean(),
   'auth.max_sessions_per_user': z.number().int().min(1).max(100),
   'profiles.max_per_account': z.number().int().min(1).max(10),
+  'licenses.require_second_reviewer': z.boolean(),
+  'playback.max_concurrent_streams': z.number().int().min(1).max(20),
 } as const;
 
 export type SettingKey = keyof typeof SETTINGS;

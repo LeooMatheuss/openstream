@@ -18,6 +18,7 @@
     "openapi": "nest build && node dist/cli.js openapi ../../packages/api-client/openapi.json"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.1189.0",
     "@nestjs/common": "^12.0.0",
     "@nestjs/core": "^12.0.0",
     "@nestjs/platform-express": "^12.0.0",

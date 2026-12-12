@@ -10,7 +10,9 @@ import { parseConfig, type AppConfig } from '../platform/config/config.js';
 import { createDatabase, type Db } from '../platform/database/database.js';
 import { CATALOG_FETCH } from '../modules/catalog/application/catalog-sources.js';
 import { createFixtureFetch } from '../modules/catalog/sources/fixture-fetch.js';
-import { TEST_SEARCH_KEY } from './global-setup.js';
+import { MEDIA_FETCH, type FetchLike } from '../modules/media/application/media-fetch.js';
+import { MediaWorkerModule } from '../modules/media/media.module.js';
+import { TEST_S3, TEST_SEARCH_KEY } from './global-setup.js';
 
 export const FIXTURES_DIR = new URL('../modules/catalog/test/fixtures/', import.meta.url).pathname;
 
@@ -32,9 +34,23 @@ export function testConfig(): AppConfig {
     SEARCH_API_KEY: TEST_SEARCH_KEY,
     // As APIs externas respondem com fixtures (CATALOG_FETCH); o token só habilita o cliente do TMDB.
     TMDB_API_TOKEN: 'token-de-teste',
+    S3_ENDPOINT: inject('s3Endpoint'),
+    S3_ACCESS_KEY_ID: TEST_S3.accessKeyId,
+    S3_SECRET_ACCESS_KEY: TEST_S3.secretAccessKey,
+    S3_BUCKET: 'openstream-test',
+    PLAYBACK_SIGNING_SECRET: 'segredo-de-reproducao-de-teste-com-32+',
+    MEDIA_X264_PRESET: 'ultrafast',
     LOG_LEVEL: 'silent',
   });
 }
+
+/**
+ * Respostas do Internet Archive para a importação de vídeos: cada teste define o que o "acervo"
+ * responde. Sem definição, tudo responde 404.
+ */
+export const mediaFetchStub: { handler: FetchLike } = {
+  handler: async () => new Response(null, { status: 404 }),
+};
 
 export interface TestContext {
   app: NestExpressApplication;
@@ -47,10 +63,13 @@ export interface TestContext {
 export async function createTestContext(): Promise<TestContext> {
   const config = testConfig();
   const moduleRef = await Test.createTestingModule({
-    imports: [ApiModule.forRoot(config)],
+    // O processamento de vídeo roda no worker; aqui ele entra no mesmo app para os testes o chamarem.
+    imports: [ApiModule.forRoot(config), MediaWorkerModule.register()],
   })
     .overrideProvider(CATALOG_FETCH)
     .useValue(createFixtureFetch(FIXTURES_DIR))
+    .overrideProvider(MEDIA_FETCH)
+    .useValue(((input, init) => mediaFetchStub.handler(input, init)) satisfies FetchLike)
     .compile();
   const app = moduleRef.createNestApplication<NestExpressApplication>({ logger: ['error'] });
   configureApp(app, config);
@@ -83,6 +102,8 @@ export async function resetState(ctx: TestContext): Promise<void> {
       WHEN 'auth.registration_enabled' THEN 'true'::jsonb
       WHEN 'auth.max_sessions_per_user' THEN '10'::jsonb
       WHEN 'profiles.max_per_account' THEN '5'::jsonb
+      WHEN 'licenses.require_second_reviewer' THEN 'true'::jsonb
+      WHEN 'playback.max_concurrent_streams' THEN '3'::jsonb
     END, updated_by = NULL
   `.execute(ctx.db);
   await ctx.redis.flushdb();

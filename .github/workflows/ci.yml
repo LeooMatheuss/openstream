@@ -38,7 +38,7 @@ jobs:
         run: pnpm audit --prod --audit-level=high
 
   integration:
-    name: Testes de integração (PostgreSQL e Valkey reais)
+    name: Testes de integração (PostgreSQL, Valkey, Meilisearch, S3 e FFmpeg reais)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -48,6 +48,8 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - name: FFmpeg (processamento de vídeo)
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
       - run: pnpm test:integration
 
   e2e:
@@ -65,9 +67,12 @@ jobs:
         run: |
           cp apps/server/.env.example apps/server/.env
           sed -i "s#^JWT_SECRET=.*#JWT_SECRET=$(openssl rand -hex 32)#" apps/server/.env
+          sed -i "s#^PLAYBACK_SIGNING_SECRET=.*#PLAYBACK_SIGNING_SECRET=$(openssl rand -hex 32)#" apps/server/.env
           sed -i "s#^NODE_ENV=.*#NODE_ENV=test#" apps/server/.env
           cp apps/web/.env.example apps/web/.env.local
           cp apps/admin/.env.example apps/admin/.env.local
+      - name: FFmpeg (processamento de vídeo)
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
       - run: pnpm infra:up
       - run: pnpm build
       - run: pnpm db:migrate

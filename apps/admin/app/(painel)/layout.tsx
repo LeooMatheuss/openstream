@@ -13,6 +13,7 @@ const NAV = [
   { href: '/catalogo', label: 'Catálogo', permission: 'catalog.read' },
   { href: '/revisao', label: 'Revisão do acervo', permission: 'catalog.read' },
   { href: '/sincronizacao', label: 'Sincronização', permission: 'catalog.read' },
+  { href: '/licencas', label: 'Licenças', permission: 'licenses.read' },
   { href: '/auditoria', label: 'Auditoria', permission: 'audit.read' },
   { href: '/configuracoes', label: 'Configurações', permission: 'settings.manage' },
 ];

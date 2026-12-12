@@ -28,6 +28,16 @@ Formato `application/problem+json` (RFC 9457) com `code` estável para os client
 }
 ```
 
+Códigos da reprodução e das licenças (Fase 3): `NOT_LICENSED` (403), `STREAM_LIMIT_REACHED` (409),
+`EPISODE_REQUIRED`, `EPISODE_NOT_ALLOWED`, `EPISODE_NOT_FOUND`, `TITLE_NOT_FOUND`, `PLAYBACK_REVOKED` e
+`PLAYBACK_ENDED` (410), `PLAYBACK_DENIED` (403 na entrega), `LICENSE_INVALID_STATE` (409), `LICENSE_INCOMPLETE`,
+`SECOND_REVIEWER_REQUIRED` (403), `REVIEW_NOTE_REQUIRED`, `REVOKE_REASON_REQUIRED`, `INVALID_LICENSE_PERIOD`,
+`CC_VARIANT_REQUIRED`, `DOCUMENT_EMPTY`, `DOCUMENT_TOO_LARGE`, `DOCUMENT_TYPE_NOT_ALLOWED`,
+`MEDIA_TYPE_NOT_ALLOWED`, `MEDIA_TOO_LARGE`, `MEDIA_BUSY`, `MEDIA_ARCHIVED`, `UPLOAD_NOT_IN_PROGRESS`,
+`UPLOAD_INCOMPLETE`, `PART_OUT_OF_RANGE`, `PART_SIZE_MISMATCH`, `PART_EMPTY`, `SUBTITLE_INVALID`,
+`SUBTITLE_TOO_LARGE`, `ARCHIVE_ITEM_NOT_LINKED`, `INVALID_CONTENT_TYPE`, `PAYLOAD_TOO_LARGE` (413).
+Título ou episódio sem vídeo pronto responde `NOT_FOUND`.
+
 Códigos do catálogo (Fase 2): `PROFILE_NOT_SELECTED` (409: escolha um perfil antes), `SEARCH_UNAVAILABLE` (503),
 `HIDDEN_REASON_REQUIRED`, `TMDB_NOT_CONFIGURED`, `TMDB_IMPORT_FAILED`, `TMDB_IMPORT_REJECTED`,
 `MATCH_ALREADY_RESOLVED`, `MATCH_TARGET_REQUIRED`.
@@ -49,6 +59,8 @@ Códigos da Fase 1: `VALIDATION_FAILED`, `WEAK_PASSWORD`, `INVALID_CREDENTIALS`,
 | Seleção de perfil com PIN                                           | 5 tentativas por perfil a cada 15 min                       |
 | `search`                                                            | 120 por minuto                                              |
 | `admin/catalog/tmdb/search`, `admin/catalog/import`                 | 60 e 30 por minuto                                          |
+| `playback/sessions` (início) e batimento                            | 30 por minuto cada                                          |
+| `admin/media/:id/parts/:n`                                          | 600 por minuto                                              |
 
 Ao exceder: `429` com cabeçalho `Retry-After`.
 
@@ -71,6 +83,20 @@ Painel (`catalog.read` / `catalog.manage`): `admin/catalog/titles` (lista, detal
 responde 202), `admin/catalog/matches` (lista e `resolve`).
 
 Imagens vêm como URLs absolutas das fontes (`image.tmdb.org`, `archive.org`).
+
+## Endpoints da Fase 3
+
+Quem assiste (perfil escolhido): `playback/sessions` (POST inicia; `:id/heartbeat` a cada 15 s;
+`:id/stop`). `titles/:id` ganha `playback` (disponível, licença, atribuição, retomada) e os episódios de
+`titles/:id/seasons/:number` ganham `playable`, `progressSeconds` e `completed`.
+
+Entrega ao player, fora do OpenAPI: `GET stream/{token}/{assetId}/{arquivo}`, sem cookie, autorizada pelo
+token assinado ([ADR 0017](adr/0017-sessoes-de-reproducao-e-tokens.md)).
+
+Painel: `admin/licenses` (lista, criação, detalhe, edição, `submit`, `review`, `revoke`, documentos) com
+`licenses.read` / `licenses.manage` / `licenses.approve`; `admin/media` (lista por título, detalhe, pôster,
+`uploads`, partes, `complete`, `archive-imports`, exclusão, legendas) com `catalog.read` / `media.manage`.
+Arquivos (documentos, partes, legendas) vão como corpo `application/octet-stream`.
 
 ## Versionamento
 

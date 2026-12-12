@@ -328,7 +328,15 @@ export class TitleImporter {
         )
         .returning('id')
         .executeTakeFirstOrThrow();
-      await trx.deleteFrom('episodes').where('season_id', '=', seasonId).execute();
+      // Atualiza no lugar (ids estáveis) e remove só os episódios que a fonte não lista mais.
+      const episodeNumbers = season.episodes.map((e) => e.number);
+      await trx
+        .deleteFrom('episodes')
+        .where('season_id', '=', seasonId)
+        .$if(episodeNumbers.length > 0, (qb) =>
+          qb.where('episode_number', 'not in', episodeNumbers),
+        )
+        .execute();
       if (season.episodes.length) {
         await trx
           .insertInto('episodes')
@@ -343,7 +351,15 @@ export class TitleImporter {
               still_ref: e.stillRef,
             })),
           )
-          .onConflict((oc) => oc.columns(['season_id', 'episode_number']).doNothing())
+          .onConflict((oc) =>
+            oc.columns(['season_id', 'episode_number']).doUpdateSet((eb) => ({
+              name: eb.ref('excluded.name'),
+              overview: eb.ref('excluded.overview'),
+              air_date: eb.ref('excluded.air_date'),
+              runtime_minutes: eb.ref('excluded.runtime_minutes'),
+              still_ref: eb.ref('excluded.still_ref'),
+            })),
+          )
           .execute();
       }
     }

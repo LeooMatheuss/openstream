@@ -38,6 +38,10 @@ import {
 import { PlatformModule } from './platform/platform.module.js';
 import { RedisModule } from './platform/redis/redis.module.js';
 import { SearchModule } from './platform/search/search.client.js';
+import { ObjectStorage, StorageModule } from './platform/storage/object-storage.js';
+import { MediaWorkerModule } from './modules/media/media.module.js';
+import { MediaProcessor } from './modules/media/application/media-processor.js';
+import type { JobHandler } from './platform/jobs/job.runner.js';
 
 const POLL_INTERVAL_MS = 2_000;
 const MAINTENANCE_INTERVAL_MS = 60 * 60 * 1000;
@@ -50,6 +54,7 @@ export class MaintenanceService {
     @Inject(KYSELY) private readonly db: Db,
     private readonly audit: AuditService,
     private readonly jobs: JobsService,
+    private readonly storage: ObjectStorage,
   ) {}
 
   async run(): Promise<void> {
@@ -64,6 +69,39 @@ export class MaintenanceService {
     await this.db.deleteFrom('outbox_events').where('processed_at', '<', days(7)).execute();
     await this.jobs.purgeFinished(14);
     await this.db.deleteFrom('sync_runs').where('started_at', '<', days(90)).execute();
+
+    // Reprodução: sessões sem batimento há 5 min são encerradas; o histórico fica 30 dias.
+    await this.db
+      .updateTable('playback_sessions')
+      .set({ ended_at: new Date(), end_reason: 'expired' })
+      .where('ended_at', 'is', null)
+      .where('last_heartbeat_at', '<', sql<Date>`now() - interval '5 minutes'`)
+      .execute();
+    await this.db.deleteFrom('playback_sessions').where('ended_at', '<', days(30)).execute();
+
+    // Envios abandonados há mais de 2 dias: libera as partes no S3 e marca como falha.
+    const abandoned = await this.db
+      .selectFrom('media_assets')
+      .select(['id', 'master_key', 'upload_id'])
+      .where('status', '=', 'uploading')
+      .where('source', '=', 'upload')
+      .where('updated_at', '<', days(2))
+      .execute();
+    for (const asset of abandoned) {
+      if (asset.upload_id) {
+        await this.storage.abortMultipart(asset.master_key, asset.upload_id).catch(() => undefined);
+      }
+      await this.db
+        .updateTable('media_assets')
+        .set({
+          status: 'failed',
+          upload_id: null,
+          error: 'Envio abandonado (sem conclusão em 2 dias).',
+        })
+        .where('id', '=', asset.id)
+        .execute();
+      await this.db.deleteFrom('media_upload_parts').where('asset_id', '=', asset.id).execute();
+    }
   }
 }
 
@@ -79,6 +117,7 @@ export class WorkerRunner implements OnApplicationBootstrap, OnApplicationShutdo
     private readonly scheduler: JobScheduler,
     private readonly maintenance: MaintenanceService,
     private readonly indexer: SearchIndexer,
+    private readonly storage: ObjectStorage,
   ) {}
 
   onApplicationBootstrap(): void {
@@ -94,12 +133,17 @@ export class WorkerRunner implements OnApplicationBootstrap, OnApplicationShutdo
     let nextMaintenance = 0;
     let nextSchedule = 0;
     let indexReady = false;
+    let bucketReady = false;
     while (!this.stopping) {
       try {
         if (!indexReady) {
           // Aplica as configurações do índice de busca antes de indexar qualquer título.
           await this.indexer.ensureIndex();
           indexReady = true;
+        }
+        if (!bucketReady) {
+          await this.storage.ensureBucket();
+          bucketReady = true;
         }
         if (Date.now() >= nextMaintenance) {
           await this.maintenance.run();
@@ -133,8 +177,10 @@ export class WorkerModule {
         PlatformModule,
         JobsModule,
         SearchModule,
+        StorageModule,
         AuditModule,
         CatalogCoreModule.register(),
+        MediaWorkerModule.register(),
       ],
       providers: [
         { provide: MAIL_TRANSPORT, inject: [APP_CONFIG], useFactory: createMailTransport },
@@ -146,9 +192,15 @@ export class WorkerModule {
         },
         {
           provide: JOB_HANDLERS,
-          inject: [CatalogSyncService, APP_CONFIG],
-          useFactory: (sync: CatalogSyncService, cfg: AppConfig) =>
-            sync.handlers(cfg.CATALOG_TMDB_LIST_PAGES, cfg.CATALOG_IA_MAX_ITEMS),
+          inject: [CatalogSyncService, MediaProcessor, APP_CONFIG],
+          useFactory: (
+            sync: CatalogSyncService,
+            media: MediaProcessor,
+            cfg: AppConfig,
+          ): JobHandler[] => [
+            ...sync.handlers(cfg.CATALOG_TMDB_LIST_PAGES, cfg.CATALOG_IA_MAX_ITEMS),
+            ...media.handlers(),
+          ],
         },
         {
           provide: RECURRING_JOBS,

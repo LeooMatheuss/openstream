@@ -1,0 +1,14 @@
+{
+  "identities": [
+    {
+      "name": "openstream-dev",
+      "credentials": [
+        {
+          "accessKey": "openstream-dev",
+          "secretKey": "openstream-dev-secret-change-me"
+        }
+      ],
+      "actions": ["Admin", "Read", "Write", "List", "Tagging"]
+    }
+  ]
+}

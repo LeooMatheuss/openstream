@@ -101,6 +101,25 @@ export class ExternalLinkDto {
   @ApiProperty() url: string;
 }
 
+export class PlaybackResumeDto {
+  @ApiPropertyOptional({ nullable: true, type: Number }) seasonNumber: number | null;
+  @ApiPropertyOptional({ nullable: true, type: Number }) episodeNumber: number | null;
+  @ApiProperty() positionSeconds: number;
+  @ApiProperty() durationSeconds: number;
+  @ApiProperty() completed: boolean;
+}
+
+export class TitlePlaybackDto {
+  @ApiProperty({ description: 'Há vídeo pronto e licença válida para assistir no Open Stream' })
+  available: boolean;
+  @ApiPropertyOptional({ nullable: true, type: String }) licenseKind: string | null;
+  @ApiPropertyOptional({ nullable: true, type: String }) ccVariant: string | null;
+  @ApiPropertyOptional({ nullable: true, type: String }) attribution: string | null;
+  @ApiPropertyOptional({ nullable: true, type: String }) sourceUrl: string | null;
+  @ApiPropertyOptional({ nullable: true, type: PlaybackResumeDto })
+  resume: PlaybackResumeDto | null;
+}
+
 export class TitleDetailDto {
   @ApiProperty() id: string;
   @ApiProperty({ enum: TITLE_KINDS }) kind: 'movie' | 'series';
@@ -126,6 +145,7 @@ export class TitleDetailDto {
   @ApiProperty({ type: [SeasonSummaryDto] }) seasons: SeasonSummaryDto[];
   @ApiProperty({ type: WatchOptionsDto }) watch: WatchOptionsDto;
   @ApiProperty({ type: [ExternalLinkDto] }) externalLinks: ExternalLinkDto[];
+  @ApiProperty({ type: TitlePlaybackDto }) playback: TitlePlaybackDto;
 }
 
 export class EpisodeDto {
@@ -135,6 +155,9 @@ export class EpisodeDto {
   @ApiPropertyOptional({ nullable: true, type: String }) airDate: string | null;
   @ApiPropertyOptional({ nullable: true, type: Number }) runtimeMinutes: number | null;
   @ApiPropertyOptional({ nullable: true, type: String }) stillUrl: string | null;
+  @ApiProperty({ description: 'Pode ser assistido no Open Stream' }) playable: boolean;
+  @ApiPropertyOptional({ nullable: true, type: Number }) progressSeconds: number | null;
+  @ApiProperty() completed: boolean;
 }
 
 export class SeasonDetailDto {

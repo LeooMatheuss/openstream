@@ -739,6 +739,339 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/admin/licenses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Listar licenças */
+        get: operations["LicensesAdmin_list"];
+        put?: never;
+        /** Cadastrar licença (rascunho) */
+        post: operations["LicensesAdmin_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/licenses/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Detalhes da licença, documentos e indícios das fontes */
+        get: operations["LicensesAdmin_detail"];
+        /** Editar licença em rascunho ou recusada */
+        put: operations["LicensesAdmin_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/licenses/{id}/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Enviar para revisão */
+        post: operations["LicensesAdmin_submit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/licenses/{id}/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Aprovar ou recusar (por outra pessoa, se a regra de quatro olhos estiver ligada) */
+        post: operations["LicensesAdmin_review"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/licenses/{id}/revoke": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Revogar: encerra na hora as reproduções em andamento */
+        post: operations["LicensesAdmin_revoke"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/licenses/{id}/documents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Anexar documento (PDF, PNG, JPEG ou WebP; até 20 MB) */
+        post: operations["LicensesAdmin_addDocument"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/licenses/{id}/documents/{documentId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Baixar documento */
+        get: operations["LicensesAdmin_document"];
+        put?: never;
+        post?: never;
+        /** Remover documento de licença em rascunho ou recusada */
+        delete: operations["LicensesAdmin_removeDocument"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/media": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Vídeos de um título (todas as versões e episódios) */
+        get: operations["MediaAdmin_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/media/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Situação de um vídeo (envio, processamento, qualidades, legendas) */
+        get: operations["MediaAdmin_detail"];
+        put?: never;
+        post?: never;
+        /** Remover o vídeo (arquivos e pacote) */
+        delete: operations["MediaAdmin_remove"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/media/{id}/poster": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Pôster gerado do vídeo */
+        get: operations["MediaAdmin_poster"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/media/uploads": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Iniciar envio em partes de um vídeo */
+        post: operations["MediaAdmin_createUpload"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/media/{id}/parts/{partNumber}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Enviar uma parte (16 MiB, exceto a última); reenviar substitui */
+        put: operations["MediaAdmin_uploadPart"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/media/{id}/complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Concluir o envio e enfileirar o processamento */
+        post: operations["MediaAdmin_complete"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/media/archive-imports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Importar o vídeo de um item do Internet Archive ligado ao título */
+        post: operations["MediaAdmin_importArchive"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/media/{id}/text-tracks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Adicionar ou substituir legenda (WebVTT ou SRT, até 2 MB) */
+        post: operations["MediaAdmin_addTextTrack"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/media/{id}/text-tracks/{trackId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remover legenda */
+        delete: operations["MediaAdmin_removeTextTrack"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/playback/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Iniciar reprodução
+         * @description Confere perfil, classificação, licença válida, vídeo pronto e limite de telas. Erros: NOT_LICENSED (403), STREAM_LIMIT_REACHED (409), PROFILE_NOT_SELECTED (409).
+         */
+        post: operations["Playback_start"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/playback/sessions/{id}/heartbeat": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Batimento: grava o progresso, reconfere a licença e renova o token
+         * @description Responde 410 (PLAYBACK_REVOKED ou PLAYBACK_ENDED) quando a reprodução deve parar.
+         */
+        post: operations["Playback_heartbeat"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/playback/sessions/{id}/stop": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Encerrar reprodução (libera a tela) e gravar a posição final */
+        post: operations["Playback_stop"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1051,6 +1384,22 @@ export interface components {
             source: "tmdb" | "imdb" | "wikidata" | "internet_archive";
             url: string;
         };
+        PlaybackResumeDto: {
+            seasonNumber?: number | null;
+            episodeNumber?: number | null;
+            positionSeconds: number;
+            durationSeconds: number;
+            completed: boolean;
+        };
+        TitlePlaybackDto: {
+            /** @description Há vídeo pronto e licença válida para assistir no Open Stream */
+            available: boolean;
+            licenseKind?: string | null;
+            ccVariant?: string | null;
+            attribution?: string | null;
+            sourceUrl?: string | null;
+            resume?: components["schemas"]["PlaybackResumeDto"] | null;
+        };
         TitleDetailDto: {
             id: string;
             /** @enum {string} */
@@ -1077,6 +1426,7 @@ export interface components {
             seasons: components["schemas"]["SeasonSummaryDto"][];
             watch: components["schemas"]["WatchOptionsDto"];
             externalLinks: components["schemas"]["ExternalLinkDto"][];
+            playback: components["schemas"]["TitlePlaybackDto"];
         };
         EpisodeDto: {
             number: number;
@@ -1085,6 +1435,10 @@ export interface components {
             airDate?: string | null;
             runtimeMinutes?: number | null;
             stillUrl?: string | null;
+            /** @description Pode ser assistido no Open Stream */
+            playable: boolean;
+            progressSeconds?: number | null;
+            completed: boolean;
         };
         SeasonDetailDto: {
             number: number;
@@ -1308,6 +1662,290 @@ export interface components {
         };
         ResolveMatchResultDto: {
             titleId?: string | null;
+        };
+        LicenseTitleRefDto: {
+            id: string;
+            name: string;
+            year?: number | null;
+        };
+        LicenseSummaryDto: {
+            id: string;
+            title: components["schemas"]["LicenseTitleRefDto"];
+            /** @enum {string} */
+            kind: "public_domain" | "creative_commons" | "contract" | "own_production";
+            /** @enum {string|null} */
+            ccVariant?: "cc0" | "by" | "by-sa" | "by-nd" | "by-nc" | "by-nc-sa" | "by-nc-nd" | null;
+            licensor: string;
+            territories: string[];
+            validFrom: string;
+            validUntil?: string | null;
+            /** @enum {string} */
+            status: "draft" | "in_review" | "approved" | "rejected" | "revoked";
+            /** @description Autoriza reprodução agora */
+            playable: boolean;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        LicensePageDto: {
+            items: components["schemas"]["LicenseSummaryDto"][];
+            total: number;
+            page: number;
+            pageSize: number;
+        };
+        CreateLicenseDto: {
+            /** @enum {string} */
+            kind: "public_domain" | "creative_commons" | "contract" | "own_production";
+            /** @enum {string|null} */
+            ccVariant?: "cc0" | "by" | "by-sa" | "by-nd" | "by-nc" | "by-nc-sa" | "by-nc-nd" | null;
+            /** @description Quem concede a licença (titular dos direitos ou acervo) */
+            licensor: string;
+            /**
+             * @description Códigos ISO 3166-1 ou WW (mundo)
+             * @example [
+             *       "BR"
+             *     ]
+             */
+            territories: string[];
+            /** @example 2026-01-01 */
+            validFrom: string;
+            /** @example 2027-12-31 */
+            validUntil?: string | null;
+            allowsStreaming: boolean;
+            /** @description Crédito exibido junto do player */
+            attribution?: string | null;
+            /** @example https://archive.org/details/... */
+            sourceUrl?: string | null;
+            notes?: string | null;
+            titleId: string;
+        };
+        LicenseTitleDto: {
+            id: string;
+            name: string;
+            year?: number | null;
+            /** @enum {string} */
+            kind: "movie" | "series";
+        };
+        PersonRefDto: {
+            id: string;
+            name: string;
+        };
+        LicenseDocumentDto: {
+            id: string;
+            fileName: string;
+            contentType: string;
+            sizeBytes: number;
+            /** @description SHA-256 em hexadecimal */
+            sha256: string;
+            uploadedBy?: string | null;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        ArchiveHintDto: {
+            identifier: string;
+            url: string;
+            licenseUrl?: string | null;
+        };
+        LicenseHintsDto: {
+            archive: components["schemas"]["ArchiveHintDto"][];
+            copyright: components["schemas"]["CopyrightHintDto"][];
+        };
+        LicenseDetailDto: {
+            id: string;
+            title: components["schemas"]["LicenseTitleDto"];
+            /** @enum {string} */
+            kind: "public_domain" | "creative_commons" | "contract" | "own_production";
+            /** @enum {string|null} */
+            ccVariant?: "cc0" | "by" | "by-sa" | "by-nd" | "by-nc" | "by-nc-sa" | "by-nc-nd" | null;
+            licensor: string;
+            territories: string[];
+            validFrom: string;
+            validUntil?: string | null;
+            allowsStreaming: boolean;
+            attribution?: string | null;
+            sourceUrl?: string | null;
+            notes?: string | null;
+            /** @enum {string} */
+            status: "draft" | "in_review" | "approved" | "rejected" | "revoked";
+            playable: boolean;
+            /** @enum {string|null} */
+            playabilityProblem?: "not_approved" | "streaming_not_allowed" | "not_started" | "expired" | "territory" | null;
+            createdBy?: components["schemas"]["PersonRefDto"] | null;
+            submittedBy?: components["schemas"]["PersonRefDto"] | null;
+            /** Format: date-time */
+            submittedAt?: string | null;
+            reviewedBy?: components["schemas"]["PersonRefDto"] | null;
+            /** Format: date-time */
+            reviewedAt?: string | null;
+            reviewNote?: string | null;
+            revokedBy?: components["schemas"]["PersonRefDto"] | null;
+            /** Format: date-time */
+            revokedAt?: string | null;
+            revokeReason?: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+            documents: components["schemas"]["LicenseDocumentDto"][];
+            /** @description O que as fontes dizem; não aprova nada sozinho */
+            hints: components["schemas"]["LicenseHintsDto"];
+        };
+        LicenseInputDto: {
+            /** @enum {string} */
+            kind: "public_domain" | "creative_commons" | "contract" | "own_production";
+            /** @enum {string|null} */
+            ccVariant?: "cc0" | "by" | "by-sa" | "by-nd" | "by-nc" | "by-nc-sa" | "by-nc-nd" | null;
+            /** @description Quem concede a licença (titular dos direitos ou acervo) */
+            licensor: string;
+            /**
+             * @description Códigos ISO 3166-1 ou WW (mundo)
+             * @example [
+             *       "BR"
+             *     ]
+             */
+            territories: string[];
+            /** @example 2026-01-01 */
+            validFrom: string;
+            /** @example 2027-12-31 */
+            validUntil?: string | null;
+            allowsStreaming: boolean;
+            /** @description Crédito exibido junto do player */
+            attribution?: string | null;
+            /** @example https://archive.org/details/... */
+            sourceUrl?: string | null;
+            notes?: string | null;
+        };
+        ReviewLicenseDto: {
+            /** @enum {string} */
+            decision: "approve" | "reject";
+            /** @description Obrigatório ao recusar */
+            note?: string;
+        };
+        RevokeLicenseDto: {
+            reason: string;
+        };
+        RenditionDto: {
+            width: number;
+            height: number;
+            videoBitrate: number;
+        };
+        TextTrackDto: {
+            id: string;
+            language: string;
+            label: string;
+        };
+        MediaAssetDto: {
+            id: string;
+            titleId: string;
+            seasonNumber?: number | null;
+            episodeNumber?: number | null;
+            /** @enum {string} */
+            status: "uploading" | "queued" | "processing" | "ready" | "failed" | "archived";
+            /** @enum {string} */
+            source: "upload" | "internet_archive";
+            sourceRef?: string | null;
+            originalFilename?: string | null;
+            sizeBytes?: number | null;
+            uploadedBytes: number;
+            uploadedParts: number;
+            durationSeconds?: number | null;
+            width?: number | null;
+            height?: number | null;
+            hasAudio?: boolean | null;
+            renditions: components["schemas"]["RenditionDto"][];
+            progress: number;
+            error?: string | null;
+            hasPoster: boolean;
+            textTracks: components["schemas"]["TextTrackDto"][];
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+            /** Format: date-time */
+            readyAt?: string | null;
+        };
+        CreateUploadDto: {
+            titleId: string;
+            /** @description Só para séries */
+            seasonNumber?: number | null;
+            /** @description Só para séries */
+            episodeNumber?: number | null;
+            fileName: string;
+            /** @description Tamanho total do arquivo em bytes */
+            sizeBytes: number;
+        };
+        UploadSessionDto: {
+            asset: components["schemas"]["MediaAssetDto"];
+            /** @description Tamanho de cada parte (a última pode ser menor) */
+            partSize: number;
+        };
+        UploadPartResultDto: {
+            partNumber: number;
+            receivedParts: number;
+            totalParts: number;
+        };
+        ArchiveImportDto: {
+            titleId: string;
+            /** @description Só para séries */
+            seasonNumber?: number | null;
+            /** @description Só para séries */
+            episodeNumber?: number | null;
+            /** @description Identificador do item no Internet Archive (já ligado ao título) */
+            identifier: string;
+        };
+        StartPlaybackDto: {
+            titleId: string;
+            seasonNumber?: number | null;
+            episodeNumber?: number | null;
+        };
+        ManifestsDto: {
+            dash: string;
+            hls: string;
+        };
+        PlaybackTextTrackDto: {
+            language: string;
+            label: string;
+            url: string;
+        };
+        PlaybackTitleDto: {
+            id: string;
+            name: string;
+            seasonNumber?: number | null;
+            episodeNumber?: number | null;
+            episodeName?: string | null;
+        };
+        PlaybackLicenseDto: {
+            kind: string;
+            ccVariant?: string | null;
+            attribution?: string | null;
+            sourceUrl?: string | null;
+        };
+        PlaybackSessionDto: {
+            /** @description Substitui o token nas URLs de streaming */
+            token: string;
+            /** Format: date-time */
+            expiresAt: string;
+            sessionId: string;
+            heartbeatIntervalSeconds: number;
+            manifests: components["schemas"]["ManifestsDto"];
+            posterUrl?: string | null;
+            durationSeconds: number;
+            startPositionSeconds: number;
+            textTracks: components["schemas"]["PlaybackTextTrackDto"][];
+            title: components["schemas"]["PlaybackTitleDto"];
+            license: components["schemas"]["PlaybackLicenseDto"];
+        };
+        HeartbeatDto: {
+            /** @description Posição atual em segundos */
+            positionSeconds: number;
+        };
+        PlaybackTokenDto: {
+            /** @description Substitui o token nas URLs de streaming */
+            token: string;
+            /** Format: date-time */
+            expiresAt: string;
+        };
+        StopPlaybackDto: {
+            positionSeconds?: number;
         };
     };
     responses: never;
@@ -2340,6 +2978,539 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ResolveMatchResultDto"];
                 };
+            };
+        };
+    };
+    LicensesAdmin_list: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+                status?: "draft" | "in_review" | "approved" | "rejected" | "revoked";
+                titleId?: string;
+                q?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LicensePageDto"];
+                };
+            };
+        };
+    };
+    LicensesAdmin_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateLicenseDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LicenseDetailDto"];
+                };
+            };
+        };
+    };
+    LicensesAdmin_detail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LicenseDetailDto"];
+                };
+            };
+        };
+    };
+    LicensesAdmin_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LicenseInputDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LicenseDetailDto"];
+                };
+            };
+        };
+    };
+    LicensesAdmin_submit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LicenseDetailDto"];
+                };
+            };
+        };
+    };
+    LicensesAdmin_review: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReviewLicenseDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LicenseDetailDto"];
+                };
+            };
+        };
+    };
+    LicensesAdmin_revoke: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RevokeLicenseDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LicenseDetailDto"];
+                };
+            };
+        };
+    };
+    LicensesAdmin_addDocument: {
+        parameters: {
+            query: {
+                /** @description Nome original do arquivo */
+                fileName: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/octet-stream": string;
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LicenseDetailDto"];
+                };
+            };
+        };
+    };
+    LicensesAdmin_document: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                documentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": string;
+                };
+            };
+        };
+    };
+    LicensesAdmin_removeDocument: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                documentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LicenseDetailDto"];
+                };
+            };
+        };
+    };
+    MediaAdmin_list: {
+        parameters: {
+            query: {
+                titleId: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaAssetDto"][];
+                };
+            };
+        };
+    };
+    MediaAdmin_detail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaAssetDto"];
+                };
+            };
+        };
+    };
+    MediaAdmin_remove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    MediaAdmin_poster: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/jpeg": string;
+                };
+            };
+        };
+    };
+    MediaAdmin_createUpload: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateUploadDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UploadSessionDto"];
+                };
+            };
+        };
+    };
+    MediaAdmin_uploadPart: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                partNumber: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/octet-stream": string;
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UploadPartResultDto"];
+                };
+            };
+        };
+    };
+    MediaAdmin_complete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaAssetDto"];
+                };
+            };
+        };
+    };
+    MediaAdmin_importArchive: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ArchiveImportDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaAssetDto"];
+                };
+            };
+        };
+    };
+    MediaAdmin_addTextTrack: {
+        parameters: {
+            query: {
+                language: string;
+                label: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/octet-stream": string;
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaAssetDto"];
+                };
+            };
+        };
+    };
+    MediaAdmin_removeTextTrack: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                trackId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaAssetDto"];
+                };
+            };
+        };
+    };
+    Playback_start: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StartPlaybackDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaybackSessionDto"];
+                };
+            };
+        };
+    };
+    Playback_heartbeat: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HeartbeatDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaybackTokenDto"];
+                };
+            };
+        };
+    };
+    Playback_stop: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StopPlaybackDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

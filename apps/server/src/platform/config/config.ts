@@ -54,10 +54,53 @@ export const configSchema = z.object({
     .string()
     .regex(/^[a-z]{2}-[A-Z]{2}$/)
     .default('pt-BR'),
+  /** Fuso usado para datas de vigência das licenças ("hoje" no território da instância). */
+  APP_TIME_ZONE: z
+    .string()
+    .refine((tz) => {
+      try {
+        new Intl.DateTimeFormat('en-CA', { timeZone: tz });
+        return true;
+      } catch {
+        return false;
+      }
+    }, 'APP_TIME_ZONE inválido')
+    .default('America/Sao_Paulo'),
   /** Páginas (20 títulos cada) lidas de cada lista do TMDB por sincronização diária. */
   CATALOG_TMDB_LIST_PAGES: z.coerce.number().int().min(1).max(50).default(5),
   /** Itens do Internet Archive lidos por sincronização semanal. */
   CATALOG_IA_MAX_ITEMS: z.coerce.number().int().min(1).max(10_000).default(300),
+  /** Armazenamento de objetos S3 (vídeos originais, pacotes de streaming e documentos de licença). */
+  S3_ENDPOINT: z.url(),
+  S3_REGION: z.string().min(1).default('us-east-1'),
+  S3_ACCESS_KEY_ID: z.string().min(1),
+  S3_SECRET_ACCESS_KEY: z.string().min(16, 'S3_SECRET_ACCESS_KEY deve ter ao menos 16 caracteres'),
+  S3_BUCKET: z
+    .string()
+    .regex(/^[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]$/)
+    .default('openstream'),
+  /** Endereço no estilo caminho (http://host/bucket), exigido por SeaweedFS e MinIO. */
+  S3_FORCE_PATH_STYLE: booleanString.default(true),
+  /** Segredo que assina os tokens de reprodução; diferente do JWT_SECRET. */
+  PLAYBACK_SIGNING_SECRET: z
+    .string()
+    .min(32, 'PLAYBACK_SIGNING_SECRET deve ter ao menos 32 caracteres'),
+  /** Validade de cada token de reprodução (renovado pelo player a cada batimento). */
+  PLAYBACK_TOKEN_TTL_SECONDS: z.coerce.number().int().min(60).max(3600).default(600),
+  FFMPEG_PATH: z.string().min(1).default('ffmpeg'),
+  FFPROBE_PATH: z.string().min(1).default('ffprobe'),
+  /** Predefinição do x264: mais lenta = arquivos menores com a mesma qualidade. */
+  MEDIA_X264_PRESET: z
+    .enum(['ultrafast', 'superfast', 'veryfast', 'faster', 'fast', 'medium', 'slow'])
+    .default('veryfast'),
+  /** Pasta temporária para o processamento (precisa caber o original e o pacote). */
+  MEDIA_WORK_DIR: z.string().min(1).optional(),
+  /** Tamanho máximo de um vídeo enviado ou importado. */
+  MEDIA_MAX_BYTES: z.coerce
+    .number()
+    .int()
+    .positive()
+    .default(20 * 1024 ** 3),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
 });
 

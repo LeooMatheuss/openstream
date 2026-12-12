@@ -77,20 +77,20 @@ Até N perfis por conta (configurável, padrão 5). Perfil infantil exige classi
 
 ## Roadmap
 
-| Fase                     | Escopo                                                                                                                          | Estado        |
-| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------- | ------------- |
-| 1. Fundação              | Monorepo, infraestrutura local, banco, identidade, perfis, RBAC, auditoria, admin de usuários, CI, docs                         | **Concluída** |
-| 2. Catálogo              | Títulos, temporadas, episódios, pessoas; TMDB, Wikidata, Internet Archive; deduplicação; Meilisearch; páginas de catálogo       | **Concluída** |
-| 3. Reprodução + licenças | Registro de licenças e checagem antes de reproduzir; ingestão; FFmpeg + Shaka Packager (CMAF HLS/DASH); player Shaka; progresso | Próxima       |
-| 4. Experiência           | Listas, histórico, avaliações, continuar assistindo, recomendações, home personalizada, i18n                                    |               |
-| 5. Ao vivo               | Canais autorizados, MediaMTX, saúde das fontes, EPG XMLTV                                                                       |               |
-| 6. Administração         | Moderação e retirada, revisões de licença, relatórios, QoE                                                                      |               |
-| 7. Aplicações            | Login por código para TVs, SDK estável, apps React Native / Media3                                                              |               |
-| 8. Produção              | Imagens Docker, CSP, DAST, carga (k6), observabilidade (OTel, Loki), políticas públicas                                         |               |
+| Fase                     | Escopo                                                                                                                                                       | Estado        |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------- |
+| 1. Fundação              | Monorepo, infraestrutura local, banco, identidade, perfis, RBAC, auditoria, admin de usuários, CI, docs                                                      | **Concluída** |
+| 2. Catálogo              | Títulos, temporadas, episódios, pessoas; TMDB, Wikidata, Internet Archive; deduplicação; Meilisearch; páginas de catálogo                                    | **Concluída** |
+| 3. Reprodução + licenças | Registro de licenças e checagem antes de reproduzir; ingestão; FFmpeg (CMAF HLS/DASH, [ADR 0016](../adr/0016-pipeline-de-midia.md)); player Shaka; progresso | **Concluída** |
+| 4. Experiência           | Listas, histórico, avaliações, continuar assistindo, recomendações, home personalizada, i18n                                                                 | Próxima       |
+| 5. Ao vivo               | Canais autorizados, MediaMTX, saúde das fontes, EPG XMLTV                                                                                                    |               |
+| 6. Administração         | Moderação e retirada, revisões de licença, relatórios, QoE                                                                                                   |               |
+| 7. Aplicações            | Login por código para TVs, SDK estável, apps React Native / Media3                                                                                           |               |
+| 8. Produção              | Imagens Docker, CSP, DAST, carga (k6), observabilidade (OTel, Loki), políticas públicas                                                                      |               |
 
 ## Riscos acompanhados
 
 - **Custo de banda** domina a operação: CDN econômica e escada de bitrates ajustada (Fase 3).
-- **Geolocalização por IP** é imprecisa: controle "razoável", documentado.
+- **Geolocalização por IP** é imprecisa e não é usada: o território da licença é a região da instância ([ADR 0015](../adr/0015-modelo-de-licencas.md)).
 - **TMDB** é gratuito apenas para uso não comercial; exige atribuição (Fase 2).
 - **LGPD**: histórico de reprodução é dado pessoal; perfis infantis exigem consentimento do responsável.

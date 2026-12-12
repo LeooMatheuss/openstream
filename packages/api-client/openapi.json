@@ -1627,6 +1627,894 @@
           "admin"
         ]
       }
+    },
+    "/v1/admin/licenses": {
+      "get": {
+        "operationId": "LicensesAdmin_list",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25,
+              "type": "number"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "draft",
+                "in_review",
+                "approved",
+                "rejected",
+                "revoked"
+              ]
+            }
+          },
+          {
+            "name": "titleId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LicensePageDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Listar licenças",
+        "tags": [
+          "admin"
+        ]
+      },
+      "post": {
+        "operationId": "LicensesAdmin_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateLicenseDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LicenseDetailDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Cadastrar licença (rascunho)",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/licenses/{id}": {
+      "get": {
+        "operationId": "LicensesAdmin_detail",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LicenseDetailDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Detalhes da licença, documentos e indícios das fontes",
+        "tags": [
+          "admin"
+        ]
+      },
+      "put": {
+        "operationId": "LicensesAdmin_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LicenseInputDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LicenseDetailDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Editar licença em rascunho ou recusada",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/licenses/{id}/submit": {
+      "post": {
+        "operationId": "LicensesAdmin_submit",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LicenseDetailDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Enviar para revisão",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/licenses/{id}/review": {
+      "post": {
+        "operationId": "LicensesAdmin_review",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewLicenseDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LicenseDetailDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Aprovar ou recusar (por outra pessoa, se a regra de quatro olhos estiver ligada)",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/licenses/{id}/revoke": {
+      "post": {
+        "operationId": "LicensesAdmin_revoke",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RevokeLicenseDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LicenseDetailDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Revogar: encerra na hora as reproduções em andamento",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/licenses/{id}/documents": {
+      "post": {
+        "operationId": "LicensesAdmin_addDocument",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "fileName",
+            "required": true,
+            "in": "query",
+            "description": "Nome original do arquivo",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LicenseDetailDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Anexar documento (PDF, PNG, JPEG ou WebP; até 20 MB)",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/licenses/{id}/documents/{documentId}": {
+      "get": {
+        "operationId": "LicensesAdmin_document",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "documentId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Baixar documento",
+        "tags": [
+          "admin"
+        ]
+      },
+      "delete": {
+        "operationId": "LicensesAdmin_removeDocument",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "documentId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LicenseDetailDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Remover documento de licença em rascunho ou recusada",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/media": {
+      "get": {
+        "operationId": "MediaAdmin_list",
+        "parameters": [
+          {
+            "name": "titleId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MediaAssetDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "Vídeos de um título (todas as versões e episódios)",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/media/{id}": {
+      "get": {
+        "operationId": "MediaAdmin_detail",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MediaAssetDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Situação de um vídeo (envio, processamento, qualidades, legendas)",
+        "tags": [
+          "admin"
+        ]
+      },
+      "delete": {
+        "operationId": "MediaAdmin_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "summary": "Remover o vídeo (arquivos e pacote)",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/media/{id}/poster": {
+      "get": {
+        "operationId": "MediaAdmin_poster",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "image/jpeg": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Pôster gerado do vídeo",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/media/uploads": {
+      "post": {
+        "operationId": "MediaAdmin_createUpload",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateUploadDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UploadSessionDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Iniciar envio em partes de um vídeo",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/media/{id}/parts/{partNumber}": {
+      "put": {
+        "operationId": "MediaAdmin_uploadPart",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "partNumber",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UploadPartResultDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Enviar uma parte (16 MiB, exceto a última); reenviar substitui",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/media/{id}/complete": {
+      "post": {
+        "operationId": "MediaAdmin_complete",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MediaAssetDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Concluir o envio e enfileirar o processamento",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/media/archive-imports": {
+      "post": {
+        "operationId": "MediaAdmin_importArchive",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ArchiveImportDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MediaAssetDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Importar o vídeo de um item do Internet Archive ligado ao título",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/media/{id}/text-tracks": {
+      "post": {
+        "operationId": "MediaAdmin_addTextTrack",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "language",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "example": "pt-BR",
+              "type": "string"
+            }
+          },
+          {
+            "name": "label",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "example": "Português",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MediaAssetDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Adicionar ou substituir legenda (WebVTT ou SRT, até 2 MB)",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/media/{id}/text-tracks/{trackId}": {
+      "delete": {
+        "operationId": "MediaAdmin_removeTextTrack",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "trackId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MediaAssetDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Remover legenda",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/playback/sessions": {
+      "post": {
+        "description": "Confere perfil, classificação, licença válida, vídeo pronto e limite de telas. Erros: NOT_LICENSED (403), STREAM_LIMIT_REACHED (409), PROFILE_NOT_SELECTED (409).",
+        "operationId": "Playback_start",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartPlaybackDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlaybackSessionDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Iniciar reprodução",
+        "tags": [
+          "playback"
+        ]
+      }
+    },
+    "/v1/playback/sessions/{id}/heartbeat": {
+      "post": {
+        "description": "Responde 410 (PLAYBACK_REVOKED ou PLAYBACK_ENDED) quando a reprodução deve parar.",
+        "operationId": "Playback_heartbeat",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HeartbeatDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlaybackTokenDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Batimento: grava o progresso, reconfere a licença e renova o token",
+        "tags": [
+          "playback"
+        ]
+      }
+    },
+    "/v1/playback/sessions/{id}/stop": {
+      "post": {
+        "operationId": "Playback_stop",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StopPlaybackDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "summary": "Encerrar reprodução (libera a tela) e gravar a posição final",
+        "tags": [
+          "playback"
+        ]
+      }
     }
   },
   "info": {
@@ -2765,6 +3653,70 @@
           "url"
         ]
       },
+      "PlaybackResumeDto": {
+        "type": "object",
+        "properties": {
+          "seasonNumber": {
+            "type": "number",
+            "nullable": true
+          },
+          "episodeNumber": {
+            "type": "number",
+            "nullable": true
+          },
+          "positionSeconds": {
+            "type": "number"
+          },
+          "durationSeconds": {
+            "type": "number"
+          },
+          "completed": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "positionSeconds",
+          "durationSeconds",
+          "completed"
+        ]
+      },
+      "TitlePlaybackDto": {
+        "type": "object",
+        "properties": {
+          "available": {
+            "type": "boolean",
+            "description": "Há vídeo pronto e licença válida para assistir no Open Stream"
+          },
+          "licenseKind": {
+            "type": "string",
+            "nullable": true
+          },
+          "ccVariant": {
+            "type": "string",
+            "nullable": true
+          },
+          "attribution": {
+            "type": "string",
+            "nullable": true
+          },
+          "sourceUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "resume": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PlaybackResumeDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "available"
+        ]
+      },
       "TitleDetailDto": {
         "type": "object",
         "properties": {
@@ -2877,6 +3829,9 @@
             "items": {
               "$ref": "#/components/schemas/ExternalLinkDto"
             }
+          },
+          "playback": {
+            "$ref": "#/components/schemas/TitlePlaybackDto"
           }
         },
         "required": [
@@ -2889,7 +3844,8 @@
           "crew",
           "seasons",
           "watch",
-          "externalLinks"
+          "externalLinks",
+          "playback"
         ]
       },
       "EpisodeDto": {
@@ -2917,10 +3873,23 @@
           "stillUrl": {
             "type": "string",
             "nullable": true
+          },
+          "playable": {
+            "type": "boolean",
+            "description": "Pode ser assistido no Open Stream"
+          },
+          "progressSeconds": {
+            "type": "number",
+            "nullable": true
+          },
+          "completed": {
+            "type": "boolean"
           }
         },
         "required": [
-          "number"
+          "number",
+          "playable",
+          "completed"
         ]
       },
       "SeasonDetailDto": {
@@ -3735,6 +4704,1061 @@
           "titleId": {
             "type": "string",
             "nullable": true
+          }
+        }
+      },
+      "LicenseTitleRefDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "year": {
+            "type": "number",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ]
+      },
+      "LicenseSummaryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "$ref": "#/components/schemas/LicenseTitleRefDto"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "public_domain",
+              "creative_commons",
+              "contract",
+              "own_production"
+            ]
+          },
+          "ccVariant": {
+            "type": "string",
+            "enum": [
+              "cc0",
+              "by",
+              "by-sa",
+              "by-nd",
+              "by-nc",
+              "by-nc-sa",
+              "by-nc-nd"
+            ],
+            "nullable": true
+          },
+          "licensor": {
+            "type": "string"
+          },
+          "territories": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "validFrom": {
+            "type": "string"
+          },
+          "validUntil": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "in_review",
+              "approved",
+              "rejected",
+              "revoked"
+            ]
+          },
+          "playable": {
+            "type": "boolean",
+            "description": "Autoriza reprodução agora"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "kind",
+          "licensor",
+          "territories",
+          "validFrom",
+          "status",
+          "playable",
+          "updatedAt"
+        ]
+      },
+      "LicensePageDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LicenseSummaryDto"
+            }
+          },
+          "total": {
+            "type": "number"
+          },
+          "page": {
+            "type": "number"
+          },
+          "pageSize": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "page",
+          "pageSize"
+        ]
+      },
+      "CreateLicenseDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "public_domain",
+              "creative_commons",
+              "contract",
+              "own_production"
+            ]
+          },
+          "ccVariant": {
+            "type": "string",
+            "enum": [
+              "cc0",
+              "by",
+              "by-sa",
+              "by-nd",
+              "by-nc",
+              "by-nc-sa",
+              "by-nc-nd"
+            ],
+            "nullable": true
+          },
+          "licensor": {
+            "type": "string",
+            "description": "Quem concede a licença (titular dos direitos ou acervo)"
+          },
+          "territories": {
+            "example": [
+              "BR"
+            ],
+            "description": "Códigos ISO 3166-1 ou WW (mundo)",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "validFrom": {
+            "type": "string",
+            "example": "2026-01-01"
+          },
+          "validUntil": {
+            "type": "string",
+            "example": "2027-12-31",
+            "nullable": true
+          },
+          "allowsStreaming": {
+            "type": "boolean"
+          },
+          "attribution": {
+            "type": "string",
+            "nullable": true,
+            "description": "Crédito exibido junto do player"
+          },
+          "sourceUrl": {
+            "type": "string",
+            "nullable": true,
+            "example": "https://archive.org/details/..."
+          },
+          "notes": {
+            "type": "string",
+            "nullable": true
+          },
+          "titleId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "licensor",
+          "territories",
+          "validFrom",
+          "allowsStreaming",
+          "titleId"
+        ]
+      },
+      "LicenseTitleDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "year": {
+            "type": "number",
+            "nullable": true
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "movie",
+              "series"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "kind"
+        ]
+      },
+      "PersonRefDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ]
+      },
+      "LicenseDocumentDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "fileName": {
+            "type": "string"
+          },
+          "contentType": {
+            "type": "string"
+          },
+          "sizeBytes": {
+            "type": "number"
+          },
+          "sha256": {
+            "type": "string",
+            "description": "SHA-256 em hexadecimal"
+          },
+          "uploadedBy": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "fileName",
+          "contentType",
+          "sizeBytes",
+          "sha256",
+          "createdAt"
+        ]
+      },
+      "ArchiveHintDto": {
+        "type": "object",
+        "properties": {
+          "identifier": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "licenseUrl": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "identifier",
+          "url"
+        ]
+      },
+      "LicenseHintsDto": {
+        "type": "object",
+        "properties": {
+          "archive": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ArchiveHintDto"
+            }
+          },
+          "copyright": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CopyrightHintDto"
+            }
+          }
+        },
+        "required": [
+          "archive",
+          "copyright"
+        ]
+      },
+      "LicenseDetailDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "$ref": "#/components/schemas/LicenseTitleDto"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "public_domain",
+              "creative_commons",
+              "contract",
+              "own_production"
+            ]
+          },
+          "ccVariant": {
+            "type": "string",
+            "enum": [
+              "cc0",
+              "by",
+              "by-sa",
+              "by-nd",
+              "by-nc",
+              "by-nc-sa",
+              "by-nc-nd"
+            ],
+            "nullable": true
+          },
+          "licensor": {
+            "type": "string"
+          },
+          "territories": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "validFrom": {
+            "type": "string"
+          },
+          "validUntil": {
+            "type": "string",
+            "nullable": true
+          },
+          "allowsStreaming": {
+            "type": "boolean"
+          },
+          "attribution": {
+            "type": "string",
+            "nullable": true
+          },
+          "sourceUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "notes": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "in_review",
+              "approved",
+              "rejected",
+              "revoked"
+            ]
+          },
+          "playable": {
+            "type": "boolean"
+          },
+          "playabilityProblem": {
+            "type": "string",
+            "enum": [
+              "not_approved",
+              "streaming_not_allowed",
+              "not_started",
+              "expired",
+              "territory"
+            ],
+            "nullable": true
+          },
+          "createdBy": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PersonRefDto"
+              }
+            ]
+          },
+          "submittedBy": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PersonRefDto"
+              }
+            ]
+          },
+          "submittedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "reviewedBy": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PersonRefDto"
+              }
+            ]
+          },
+          "reviewedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "reviewNote": {
+            "type": "string",
+            "nullable": true
+          },
+          "revokedBy": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PersonRefDto"
+              }
+            ]
+          },
+          "revokedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "revokeReason": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "documents": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LicenseDocumentDto"
+            }
+          },
+          "hints": {
+            "description": "O que as fontes dizem; não aprova nada sozinho",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LicenseHintsDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "kind",
+          "licensor",
+          "territories",
+          "validFrom",
+          "allowsStreaming",
+          "status",
+          "playable",
+          "createdAt",
+          "updatedAt",
+          "documents",
+          "hints"
+        ]
+      },
+      "LicenseInputDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "public_domain",
+              "creative_commons",
+              "contract",
+              "own_production"
+            ]
+          },
+          "ccVariant": {
+            "type": "string",
+            "enum": [
+              "cc0",
+              "by",
+              "by-sa",
+              "by-nd",
+              "by-nc",
+              "by-nc-sa",
+              "by-nc-nd"
+            ],
+            "nullable": true
+          },
+          "licensor": {
+            "type": "string",
+            "description": "Quem concede a licença (titular dos direitos ou acervo)"
+          },
+          "territories": {
+            "example": [
+              "BR"
+            ],
+            "description": "Códigos ISO 3166-1 ou WW (mundo)",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "validFrom": {
+            "type": "string",
+            "example": "2026-01-01"
+          },
+          "validUntil": {
+            "type": "string",
+            "example": "2027-12-31",
+            "nullable": true
+          },
+          "allowsStreaming": {
+            "type": "boolean"
+          },
+          "attribution": {
+            "type": "string",
+            "nullable": true,
+            "description": "Crédito exibido junto do player"
+          },
+          "sourceUrl": {
+            "type": "string",
+            "nullable": true,
+            "example": "https://archive.org/details/..."
+          },
+          "notes": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "kind",
+          "licensor",
+          "territories",
+          "validFrom",
+          "allowsStreaming"
+        ]
+      },
+      "ReviewLicenseDto": {
+        "type": "object",
+        "properties": {
+          "decision": {
+            "type": "string",
+            "enum": [
+              "approve",
+              "reject"
+            ]
+          },
+          "note": {
+            "type": "string",
+            "description": "Obrigatório ao recusar"
+          }
+        },
+        "required": [
+          "decision"
+        ]
+      },
+      "RevokeLicenseDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
+        ]
+      },
+      "RenditionDto": {
+        "type": "object",
+        "properties": {
+          "width": {
+            "type": "number"
+          },
+          "height": {
+            "type": "number"
+          },
+          "videoBitrate": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "width",
+          "height",
+          "videoBitrate"
+        ]
+      },
+      "TextTrackDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "language": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "language",
+          "label"
+        ]
+      },
+      "MediaAssetDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "titleId": {
+            "type": "string"
+          },
+          "seasonNumber": {
+            "type": "number",
+            "nullable": true
+          },
+          "episodeNumber": {
+            "type": "number",
+            "nullable": true
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "uploading",
+              "queued",
+              "processing",
+              "ready",
+              "failed",
+              "archived"
+            ]
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "upload",
+              "internet_archive"
+            ]
+          },
+          "sourceRef": {
+            "type": "string",
+            "nullable": true
+          },
+          "originalFilename": {
+            "type": "string",
+            "nullable": true
+          },
+          "sizeBytes": {
+            "type": "number",
+            "nullable": true
+          },
+          "uploadedBytes": {
+            "type": "number"
+          },
+          "uploadedParts": {
+            "type": "number"
+          },
+          "durationSeconds": {
+            "type": "number",
+            "nullable": true
+          },
+          "width": {
+            "type": "number",
+            "nullable": true
+          },
+          "height": {
+            "type": "number",
+            "nullable": true
+          },
+          "hasAudio": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "renditions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RenditionDto"
+            }
+          },
+          "progress": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "error": {
+            "type": "string",
+            "nullable": true
+          },
+          "hasPoster": {
+            "type": "boolean"
+          },
+          "textTracks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TextTrackDto"
+            }
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "readyAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "titleId",
+          "status",
+          "source",
+          "uploadedBytes",
+          "uploadedParts",
+          "renditions",
+          "progress",
+          "hasPoster",
+          "textTracks",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "CreateUploadDto": {
+        "type": "object",
+        "properties": {
+          "titleId": {
+            "type": "string"
+          },
+          "seasonNumber": {
+            "type": "number",
+            "nullable": true,
+            "description": "Só para séries"
+          },
+          "episodeNumber": {
+            "type": "number",
+            "nullable": true,
+            "description": "Só para séries"
+          },
+          "fileName": {
+            "type": "string"
+          },
+          "sizeBytes": {
+            "type": "number",
+            "description": "Tamanho total do arquivo em bytes"
+          }
+        },
+        "required": [
+          "titleId",
+          "fileName",
+          "sizeBytes"
+        ]
+      },
+      "UploadSessionDto": {
+        "type": "object",
+        "properties": {
+          "asset": {
+            "$ref": "#/components/schemas/MediaAssetDto"
+          },
+          "partSize": {
+            "type": "number",
+            "description": "Tamanho de cada parte (a última pode ser menor)"
+          }
+        },
+        "required": [
+          "asset",
+          "partSize"
+        ]
+      },
+      "UploadPartResultDto": {
+        "type": "object",
+        "properties": {
+          "partNumber": {
+            "type": "number"
+          },
+          "receivedParts": {
+            "type": "number"
+          },
+          "totalParts": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "partNumber",
+          "receivedParts",
+          "totalParts"
+        ]
+      },
+      "ArchiveImportDto": {
+        "type": "object",
+        "properties": {
+          "titleId": {
+            "type": "string"
+          },
+          "seasonNumber": {
+            "type": "number",
+            "nullable": true,
+            "description": "Só para séries"
+          },
+          "episodeNumber": {
+            "type": "number",
+            "nullable": true,
+            "description": "Só para séries"
+          },
+          "identifier": {
+            "type": "string",
+            "description": "Identificador do item no Internet Archive (já ligado ao título)"
+          }
+        },
+        "required": [
+          "titleId",
+          "identifier"
+        ]
+      },
+      "StartPlaybackDto": {
+        "type": "object",
+        "properties": {
+          "titleId": {
+            "type": "string"
+          },
+          "seasonNumber": {
+            "type": "number",
+            "nullable": true
+          },
+          "episodeNumber": {
+            "type": "number",
+            "nullable": true
+          }
+        },
+        "required": [
+          "titleId"
+        ]
+      },
+      "ManifestsDto": {
+        "type": "object",
+        "properties": {
+          "dash": {
+            "type": "string"
+          },
+          "hls": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "dash",
+          "hls"
+        ]
+      },
+      "PlaybackTextTrackDto": {
+        "type": "object",
+        "properties": {
+          "language": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "language",
+          "label",
+          "url"
+        ]
+      },
+      "PlaybackTitleDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "seasonNumber": {
+            "type": "number",
+            "nullable": true
+          },
+          "episodeNumber": {
+            "type": "number",
+            "nullable": true
+          },
+          "episodeName": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ]
+      },
+      "PlaybackLicenseDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string"
+          },
+          "ccVariant": {
+            "type": "string",
+            "nullable": true
+          },
+          "attribution": {
+            "type": "string",
+            "nullable": true
+          },
+          "sourceUrl": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "PlaybackSessionDto": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "description": "Substitui o token nas URLs de streaming"
+          },
+          "expiresAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "sessionId": {
+            "type": "string"
+          },
+          "heartbeatIntervalSeconds": {
+            "type": "number"
+          },
+          "manifests": {
+            "$ref": "#/components/schemas/ManifestsDto"
+          },
+          "posterUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "durationSeconds": {
+            "type": "number"
+          },
+          "startPositionSeconds": {
+            "type": "number"
+          },
+          "textTracks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlaybackTextTrackDto"
+            }
+          },
+          "title": {
+            "$ref": "#/components/schemas/PlaybackTitleDto"
+          },
+          "license": {
+            "$ref": "#/components/schemas/PlaybackLicenseDto"
+          }
+        },
+        "required": [
+          "token",
+          "expiresAt",
+          "sessionId",
+          "heartbeatIntervalSeconds",
+          "manifests",
+          "durationSeconds",
+          "startPositionSeconds",
+          "textTracks",
+          "title",
+          "license"
+        ]
+      },
+      "HeartbeatDto": {
+        "type": "object",
+        "properties": {
+          "positionSeconds": {
+            "type": "number",
+            "description": "Posição atual em segundos"
+          }
+        },
+        "required": [
+          "positionSeconds"
+        ]
+      },
+      "PlaybackTokenDto": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "description": "Substitui o token nas URLs de streaming"
+          },
+          "expiresAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "token",
+          "expiresAt"
+        ]
+      },
+      "StopPlaybackDto": {
+        "type": "object",
+        "properties": {
+          "positionSeconds": {
+            "type": "number"
           }
         }
       }

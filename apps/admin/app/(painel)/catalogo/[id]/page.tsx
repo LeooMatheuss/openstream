@@ -156,6 +156,35 @@ export default function TitleAdminPage() {
       )}
 
       <Card>
+        <h2 className="font-semibold">Licenças e vídeo</h2>
+        <p className="mt-1 text-sm text-muted">
+          Para reproduzir no Open Stream, o título precisa de vídeo pronto e de uma licença
+          aprovada.
+        </p>
+        <div className="mt-3 flex flex-wrap gap-4 text-sm font-semibold">
+          {admin.can('licenses.read') && (
+            <Link
+              href={`/licencas?titleId=${title.id}`}
+              className="text-accent-hover hover:underline"
+            >
+              Ver licenças
+            </Link>
+          )}
+          {admin.can('licenses.manage') && (
+            <Link
+              href={`/licencas/nova?titleId=${title.id}`}
+              className="text-accent-hover hover:underline"
+            >
+              Nova licença
+            </Link>
+          )}
+          <Link href={`/catalogo/${title.id}/midia`} className="text-accent-hover hover:underline">
+            Vídeo
+          </Link>
+        </div>
+      </Card>
+
+      <Card>
         <h2 className="font-semibold">Identificadores externos</h2>
         <ul className="mt-3 space-y-1 text-sm">
           {title.externalIds.map((e) => (
