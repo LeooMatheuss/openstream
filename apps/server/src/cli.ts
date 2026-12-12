@@ -13,6 +13,7 @@ import { buildOpenApi, configureApp } from './app.setup.js';
 import { loadEnvFile, parseConfig } from './platform/config/config.js';
 import type { Kysely } from 'kysely';
 import { createDatabase } from './platform/database/database.js';
+import { ObjectStorage } from './platform/storage/object-storage.js';
 import { assertMigrationResult, createMigrator } from './platform/database/migrator.js';
 
 const USAGE = `Uso: node dist/cli.js <comando>
@@ -152,6 +153,7 @@ switch (command) {
     break;
   }
   case 'catalog:remove-fixtures': {
+    const prefixes: string[] = [];
     await withDb(async (db) => {
       await db.transaction().execute(async (trx) => {
         const rows = await trx
@@ -162,6 +164,28 @@ switch (command) {
           .execute();
         const ids = rows.map((r) => r.title_id);
         if (!ids.length) return;
+        // Licenças e vídeos impedem excluir o título (RESTRICT): saem antes, com seus arquivos.
+        const assets = await trx
+          .selectFrom('media_assets')
+          .select(['id', 'master_key'])
+          .where('title_id', 'in', ids)
+          .execute();
+        const licenses = await trx
+          .selectFrom('licenses')
+          .select('id')
+          .where('title_id', 'in', ids)
+          .execute();
+        await trx.deleteFrom('playback_sessions').where('title_id', 'in', ids).execute();
+        await trx.deleteFrom('media_assets').where('title_id', 'in', ids).execute();
+        if (licenses.length) {
+          const licenseIds = licenses.map((l) => l.id);
+          await trx.deleteFrom('license_documents').where('license_id', 'in', licenseIds).execute();
+          await trx.deleteFrom('licenses').where('id', 'in', licenseIds).execute();
+        }
+        prefixes.push(
+          ...assets.flatMap((a) => [`packages/${a.id}/`, a.master_key.replace(/[^/]+$/, '')]),
+          ...licenses.map((l) => `licenses/${l.id}/`),
+        );
         await trx.deleteFrom('titles').where('id', 'in', ids).execute();
         // O worker remove os títulos do índice de busca.
         await trx
@@ -190,6 +214,11 @@ switch (command) {
         )
         .execute();
     });
+    if (prefixes.length) {
+      const storage = new ObjectStorage(parseConfig());
+      for (const prefix of prefixes) await storage.deletePrefix(prefix);
+      storage.onModuleDestroy();
+    }
     console.log('Títulos fictícios removidos.');
     break;
   }

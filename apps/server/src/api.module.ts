@@ -8,6 +8,9 @@ import { AuditController } from './modules/audit/audit.controller.js';
 import { AuditModule } from './modules/audit/audit.module.js';
 import { CatalogModule } from './modules/catalog/catalog.module.js';
 import { IdentityModule } from './modules/identity/identity.module.js';
+import { LicensingModule } from './modules/licensing/licensing.module.js';
+import { MediaModule } from './modules/media/media.module.js';
+import { PlaybackModule } from './modules/playback/playback.module.js';
 import type { AppConfig } from './platform/config/config.js';
 import { ConfigModule } from './platform/config/config.module.js';
 import { DatabaseModule } from './platform/database/database.module.js';
@@ -19,6 +22,7 @@ import { PlatformModule, RateLimitModule } from './platform/platform.module.js';
 import { RedisModule } from './platform/redis/redis.module.js';
 import { SearchModule } from './platform/search/search.client.js';
 import { SettingsController } from './platform/settings/settings.controller.js';
+import { StorageModule } from './platform/storage/object-storage.js';
 
 @Module({})
 export class ApiModule implements NestModule {
@@ -33,10 +37,14 @@ export class ApiModule implements NestModule {
         PlatformModule,
         JobsModule,
         SearchModule,
+        StorageModule,
         RateLimitModule,
         AuditModule,
         IdentityModule,
         CatalogModule,
+        LicensingModule,
+        MediaModule,
+        PlaybackModule,
       ],
       controllers: [HealthController, AuditController, SettingsController],
     };

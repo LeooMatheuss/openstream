@@ -320,6 +320,141 @@ export interface MatchCandidatesTable {
   created_at: CreatedAt;
 }
 
+// ---------- Fase 3: licenças, mídia e reprodução ----------
+
+/** `numeric` e `bigint` chegam do driver como texto, para não perder precisão. */
+type Numeric = ColumnType<string, number | string, number | string>;
+type NumericOrNull = ColumnType<
+  string | null,
+  number | string | null | undefined,
+  number | string | null
+>;
+
+export type LicenseKind = 'public_domain' | 'creative_commons' | 'contract' | 'own_production';
+export type LicenseStatus = 'draft' | 'in_review' | 'approved' | 'rejected' | 'revoked';
+export type CcVariant = 'cc0' | 'by' | 'by-sa' | 'by-nd' | 'by-nc' | 'by-nc-sa' | 'by-nc-nd';
+export type MediaStatus = 'uploading' | 'queued' | 'processing' | 'ready' | 'failed' | 'archived';
+export type MediaSource = 'upload' | 'internet_archive';
+export type PlaybackEndReason = 'stopped' | 'expired' | 'license_revoked' | 'replaced' | 'account';
+
+export interface LicensesTable {
+  id: Generated<string>;
+  title_id: string;
+  kind: LicenseKind;
+  cc_variant: CcVariant | null;
+  licensor: string;
+  territories: string[];
+  valid_from: DateOnly;
+  valid_until: DateOnly | null;
+  allows_streaming: Generated<boolean>;
+  attribution: string | null;
+  source_url: string | null;
+  notes: string | null;
+  status: Generated<LicenseStatus>;
+  created_by: string | null;
+  submitted_by: string | null;
+  submitted_at: Date | null;
+  reviewed_by: string | null;
+  reviewed_at: Date | null;
+  review_note: string | null;
+  revoked_by: string | null;
+  revoked_at: Date | null;
+  revoke_reason: string | null;
+  created_at: CreatedAt;
+  updated_at: Generated<Date>;
+}
+
+export interface LicenseDocumentsTable {
+  id: Generated<string>;
+  license_id: string;
+  storage_key: string;
+  file_name: string;
+  content_type: string;
+  size_bytes: number;
+  sha256: Buffer;
+  uploaded_by: string | null;
+  created_at: CreatedAt;
+}
+
+export interface MediaRendition {
+  height: number;
+  width: number;
+  videoBitrate: number;
+}
+
+export interface MediaAssetsTable {
+  id: Generated<string>;
+  title_id: string;
+  season_number: number | null;
+  episode_number: number | null;
+  status: Generated<MediaStatus>;
+  source: MediaSource;
+  source_ref: string | null;
+  original_filename: string | null;
+  size_bytes: NumericOrNull;
+  sha256: Buffer | null;
+  master_key: string;
+  upload_id: string | null;
+  duration_seconds: NumericOrNull;
+  width: number | null;
+  height: number | null;
+  has_audio: boolean | null;
+  renditions: ColumnType<MediaRendition[], string | undefined, string>;
+  package_prefix: string | null;
+  poster_key: string | null;
+  progress: Generated<number>;
+  error: string | null;
+  created_by: string | null;
+  created_at: CreatedAt;
+  updated_at: Generated<Date>;
+  ready_at: Date | null;
+}
+
+export interface MediaUploadPartsTable {
+  asset_id: string;
+  part_number: number;
+  etag: string;
+  size_bytes: number;
+}
+
+export interface TextTracksTable {
+  id: Generated<string>;
+  media_asset_id: string;
+  language: string;
+  label: string;
+  storage_key: string;
+  created_by: string | null;
+  created_at: CreatedAt;
+}
+
+export interface PlaybackSessionsTable {
+  id: Generated<string>;
+  user_id: string;
+  profile_id: string;
+  auth_session_id: string | null;
+  media_asset_id: string;
+  license_id: string;
+  title_id: string;
+  season_number: number | null;
+  episode_number: number | null;
+  started_at: Generated<Date>;
+  last_heartbeat_at: Generated<Date>;
+  ended_at: Date | null;
+  end_reason: PlaybackEndReason | null;
+}
+
+export interface PlaybackProgressTable {
+  id: Generated<string>;
+  profile_id: string;
+  title_id: string;
+  season_number: number | null;
+  episode_number: number | null;
+  position_seconds: Numeric;
+  duration_seconds: Numeric;
+  completed: Generated<boolean>;
+  updated_at: Generated<Date>;
+}
+
 export interface Database {
   users: UsersTable;
   maturity_ratings: MaturityRatingsTable;
@@ -349,6 +484,13 @@ export interface Database {
   title_offers: TitleOffersTable;
   sync_runs: SyncRunsTable;
   match_candidates: MatchCandidatesTable;
+  licenses: LicensesTable;
+  license_documents: LicenseDocumentsTable;
+  media_assets: MediaAssetsTable;
+  media_upload_parts: MediaUploadPartsTable;
+  text_tracks: TextTracksTable;
+  playback_sessions: PlaybackSessionsTable;
+  playback_progress: PlaybackProgressTable;
 }
 
 export type User = Selectable<UsersTable>;
@@ -357,3 +499,6 @@ export type Session = Selectable<SessionsTable>;
 export type NewAuditLog = Insertable<AuditLogsTable>;
 export type Title = Selectable<TitlesTable>;
 export type Job = Selectable<JobsTable>;
+export type License = Selectable<LicensesTable>;
+export type MediaAsset = Selectable<MediaAssetsTable>;
+export type PlaybackSession = Selectable<PlaybackSessionsTable>;

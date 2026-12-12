@@ -91,6 +91,9 @@ export default function TitlePage() {
             ) : (
               <p className="text-muted">Sinopse não disponível.</p>
             )}
+            {t.kind === 'movie' && t.playback.available && (
+              <PlayButton titleId={t.id} playback={t.playback} />
+            )}
             {directors.length > 0 && (
               <p className="text-sm text-muted">
                 {t.kind === 'series' ? 'Criação' : 'Direção'}:{' '}
@@ -177,6 +180,27 @@ export default function TitlePage() {
         </section>
       )}
     </article>
+  );
+}
+
+function resumeLabel(resume: Detail['playback']['resume']) {
+  if (!resume || resume.completed || resume.positionSeconds < 30) return null;
+  const minutes = Math.floor(resume.positionSeconds / 60);
+  return `Continuar de ${minutes} min`;
+}
+
+function PlayButton({ titleId, playback }: { titleId: string; playback: Detail['playback'] }) {
+  const resume = resumeLabel(playback.resume);
+  return (
+    <div className="flex flex-wrap items-center gap-3">
+      <Link
+        href={`/assistir/${titleId}`}
+        className="inline-flex items-center gap-2 rounded-lg bg-accent px-5 py-2.5 font-semibold text-white hover:bg-accent-hover"
+      >
+        ▶ {resume ? 'Continuar' : 'Assistir no Open Stream'}
+      </Link>
+      {resume && <span className="text-sm text-muted">{resume}</span>}
+    </div>
   );
 }
 
@@ -309,6 +333,19 @@ function Seasons({ titleId, seasons }: { titleId: string; seasons: Detail['seaso
                     .join(' · ')}
                 </p>
                 {e.overview && <p className="mt-1 line-clamp-3 text-sm text-muted">{e.overview}</p>}
+                {e.playable && (
+                  <Link
+                    href={`/assistir/${titleId}?temporada=${number}&episodio=${e.number}`}
+                    className="mt-2 inline-flex items-center gap-2 rounded-lg bg-accent px-3 py-1.5 text-sm font-semibold text-white hover:bg-accent-hover"
+                  >
+                    ▶{' '}
+                    {e.completed
+                      ? 'Assistir de novo'
+                      : e.progressSeconds && e.progressSeconds >= 30
+                        ? 'Continuar'
+                        : 'Assistir'}
+                  </Link>
+                )}
               </div>
             </li>
           ))}

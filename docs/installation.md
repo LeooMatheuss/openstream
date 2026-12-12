@@ -4,14 +4,15 @@
 
 - Node.js 22.12+ (`.nvmrc`), pnpm 9 (`corepack enable`)
 - Docker com Compose v2
-- Portas livres: 55432 (PostgreSQL), 56379 (Valkey), 57700 (Meilisearch), 1025/8025 (Mailpit), 4000, 4100, 3000, 3001
+- FFmpeg com `ffprobe` no `PATH` do worker (testado com 8.0) (ex.: `sudo apt install ffmpeg`)
+- Portas livres: 55432 (PostgreSQL), 56379 (Valkey), 57700 (Meilisearch), 58333 (SeaweedFS S3), 1025/8025 (Mailpit), 4000, 4100, 3000, 3001
 
 ## Passo a passo
 
 ```bash
 pnpm install
-pnpm infra:up                                   # PostgreSQL 18, Valkey 8, Meilisearch, Mailpit
-cp apps/server/.env.example apps/server/.env    # edite JWT_SECRET
+pnpm infra:up                                   # PostgreSQL 18, Valkey 8, Meilisearch, SeaweedFS, Mailpit
+cp apps/server/.env.example apps/server/.env    # edite JWT_SECRET e PLAYBACK_SIGNING_SECRET
 cp apps/web/.env.example apps/web/.env.local
 cp apps/admin/.env.example apps/admin/.env.local
 pnpm build
@@ -27,23 +28,30 @@ curl http://127.0.0.1:4100/health/live        # worker
 
 ## Variáveis do servidor
 
-| Variável                                                           | Obrigatória | Descrição                                              |
-| ------------------------------------------------------------------ | ----------- | ------------------------------------------------------ |
-| `DATABASE_URL`                                                     | sim         | Conexão PostgreSQL 18                                  |
-| `VALKEY_URL`                                                       | sim         | Valkey ou Redis compatível                             |
-| `JWT_SECRET`                                                       | sim         | ≥ 32 caracteres aleatórios                             |
-| `API_PUBLIC_URL`, `WEB_PUBLIC_URL`                                 | sim         | Usadas em links de e-mail e na checagem de origem      |
-| `CORS_ORIGINS`                                                     | sim         | Origens dos apps web/admin, separadas por vírgula      |
-| `SMTP_URL`, `MAIL_FROM`                                            | sim         | Envio de e-mails                                       |
-| `COOKIE_DOMAIN`                                                    | produção    | Ex.: `.exemplo.org` para web e API em subdomínios      |
-| `TRUST_PROXY`                                                      | produção    | Quantos proxies reversos confiáveis há à frente da API |
-| `SWAGGER_ENABLED`                                                  | não         | Publica `/docs`                                        |
-| `LOG_LEVEL`, `API_PORT`, `WORKER_HEALTH_PORT`, `DATABASE_POOL_MAX` | não         | Ajustes                                                |
-| `SEARCH_URL`, `SEARCH_API_KEY`                                     | sim         | Meilisearch (chave mestra ≥ 16 caracteres)             |
-| `TMDB_API_TOKEN`                                                   | não         | Token de leitura do TMDB; vazio desliga o TMDB         |
-| `CATALOG_REGION`, `CATALOG_LANGUAGE`                               | não         | Padrão `BR` e `pt-BR`                                  |
-| `CATALOG_TMDB_LIST_PAGES`, `CATALOG_IA_MAX_ITEMS`                  | não         | Volume de cada sincronização                           |
-| `CATALOG_USER_AGENT`                                               | não         | Identificação nas chamadas às fontes                   |
+| Variável                                                           | Obrigatória | Descrição                                                  |
+| ------------------------------------------------------------------ | ----------- | ---------------------------------------------------------- |
+| `DATABASE_URL`                                                     | sim         | Conexão PostgreSQL 18                                      |
+| `VALKEY_URL`                                                       | sim         | Valkey ou Redis compatível                                 |
+| `JWT_SECRET`                                                       | sim         | ≥ 32 caracteres aleatórios                                 |
+| `API_PUBLIC_URL`, `WEB_PUBLIC_URL`                                 | sim         | Usadas em links de e-mail e na checagem de origem          |
+| `CORS_ORIGINS`                                                     | sim         | Origens dos apps web/admin, separadas por vírgula          |
+| `SMTP_URL`, `MAIL_FROM`                                            | sim         | Envio de e-mails                                           |
+| `COOKIE_DOMAIN`                                                    | produção    | Ex.: `.exemplo.org` para web e API em subdomínios          |
+| `TRUST_PROXY`                                                      | produção    | Quantos proxies reversos confiáveis há à frente da API     |
+| `SWAGGER_ENABLED`                                                  | não         | Publica `/docs`                                            |
+| `LOG_LEVEL`, `API_PORT`, `WORKER_HEALTH_PORT`, `DATABASE_POOL_MAX` | não         | Ajustes                                                    |
+| `SEARCH_URL`, `SEARCH_API_KEY`                                     | sim         | Meilisearch (chave mestra ≥ 16 caracteres)                 |
+| `TMDB_API_TOKEN`                                                   | não         | Token de leitura do TMDB; vazio desliga o TMDB             |
+| `CATALOG_REGION`, `CATALOG_LANGUAGE`                               | não         | Padrão `BR` e `pt-BR`                                      |
+| `CATALOG_TMDB_LIST_PAGES`, `CATALOG_IA_MAX_ITEMS`                  | não         | Volume de cada sincronização                               |
+| `CATALOG_USER_AGENT`                                               | não         | Identificação nas chamadas às fontes                       |
+| `S3_ENDPOINT`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`          | sim         | Armazenamento S3 compatível (segredo ≥ 16 caracteres)      |
+| `S3_BUCKET`, `S3_REGION`, `S3_FORCE_PATH_STYLE`                    | não         | Padrão `openstream`, `us-east-1`, `true`                   |
+| `PLAYBACK_SIGNING_SECRET`                                          | sim         | ≥ 32 caracteres aleatórios, diferente do `JWT_SECRET`      |
+| `PLAYBACK_TOKEN_TTL_SECONDS`                                       | não         | Validade dos tokens de vídeo (60–3600, padrão 600)         |
+| `FFMPEG_PATH`, `FFPROBE_PATH`, `MEDIA_X264_PRESET`                 | não         | Binários e preset do x264 (padrão `veryfast`)              |
+| `MEDIA_WORK_DIR`, `MEDIA_MAX_BYTES`                                | não         | Pasta temporária do worker e tamanho máximo (20 GiB)       |
+| `APP_TIME_ZONE`                                                    | não         | Fuso das vigências de licença (padrão `America/Sao_Paulo`) |
 
 O processo recusa iniciar se alguma variável for inválida e informa qual.
 
@@ -61,6 +69,13 @@ pnpm --dir apps/server cli search:reindex     # recria o índice de busca a part
 
 O uso comercial do TMDB exige licença própria ([ADR 0013](adr/0013-fontes-externas-atribuicao-e-termos.md)).
 Em produção, troque `MEILI_MASTER_KEY`/`SEARCH_API_KEY` por um valor aleatório.
+
+## Vídeo
+
+O SeaweedFS do Compose usa credenciais de desenvolvimento (`infra/compose/seaweedfs/s3.json`); em produção,
+use um S3 com credenciais próprias e bucket privado. O worker precisa de espaço temporário para o original e
+o pacote gerado durante a conversão (`MEDIA_WORK_DIR`, padrão: pasta temporária do sistema). Para testar com um filme real, escolha uma obra de domínio público,
+cadastre e aprove a licença e envie o arquivo pelo painel ([manual](admin-manual.md#licenças)).
 
 ## Produção (antes da Fase 8)
 

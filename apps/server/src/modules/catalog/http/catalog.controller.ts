@@ -3,6 +3,7 @@ import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { RateLimit } from '../../../platform/rate-limit/rate-limit.js';
 import { ViewerService } from '../../identity/application/viewer.service.js';
 import { CurrentAuth, type AuthContext } from '../../identity/http/auth.decorators.js';
+import { PlaybackAvailability } from '../../playback/application/playback-availability.service.js';
 import { CatalogQueryService } from '../application/catalog-query.service.js';
 import { CatalogSearchService } from '../application/catalog-search.service.js';
 import {
@@ -27,6 +28,7 @@ export class CatalogController {
     private readonly viewers: ViewerService,
     private readonly catalog: CatalogQueryService,
     private readonly searchService: CatalogSearchService,
+    private readonly playback: PlaybackAvailability,
   ) {}
 
   @Get('catalog/home')
@@ -45,7 +47,8 @@ export class CatalogController {
     @Param('id', ParseUUIDPipe) id: string,
   ): Promise<TitleDetailDto> {
     const viewer = await this.viewers.resolve(auth.userId, auth.sessionId);
-    return this.catalog.title(viewer, id);
+    const title = await this.catalog.title(viewer, id);
+    return { ...title, playback: await this.playback.forTitle(id, viewer.profileId) };
   }
 
   @Get('titles/:id/seasons/:number')
@@ -57,7 +60,17 @@ export class CatalogController {
     @Param('number', ParseIntPipe) number: number,
   ): Promise<SeasonDetailDto> {
     const viewer = await this.viewers.resolve(auth.userId, auth.sessionId);
-    return this.catalog.season(viewer, id, number);
+    const season = await this.catalog.season(viewer, id, number);
+    const playable = await this.playback.forSeason(id, number, viewer.profileId);
+    return {
+      ...season,
+      episodes: season.episodes.map((e) => ({
+        ...e,
+        playable: playable.get(e.number)?.available ?? false,
+        progressSeconds: playable.get(e.number)?.progressSeconds ?? null,
+        completed: playable.get(e.number)?.completed ?? false,
+      })),
+    };
   }
 
   @Get('people/:id')

@@ -15,7 +15,8 @@
     "@openstream/ui": "workspace:^",
     "next": "16",
     "react": "19",
-    "react-dom": "19"
+    "react-dom": "19",
+    "shaka-player": "^5.3.8"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "4",

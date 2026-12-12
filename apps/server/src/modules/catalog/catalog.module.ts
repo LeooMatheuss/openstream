@@ -1,5 +1,6 @@
 import { Module, type DynamicModule } from '@nestjs/common';
 import { AuditModule } from '../audit/audit.module.js';
+import { PlaybackModule } from '../playback/playback.module.js';
 import { IdentityModule } from '../identity/identity.module.js';
 import { CatalogAdminService } from './application/catalog-admin.service.js';
 import { CatalogQueryService } from './application/catalog-query.service.js';
@@ -35,7 +36,7 @@ export class CatalogCoreModule {
 
 /** Catálogo na API: leitura para quem assiste e gestão no painel. */
 @Module({
-  imports: [CatalogCoreModule.register(), IdentityModule, AuditModule],
+  imports: [CatalogCoreModule.register(), IdentityModule, AuditModule, PlaybackModule],
   controllers: [CatalogController, CatalogAdminController],
   providers: [CatalogQueryService, CatalogSearchService, CatalogAdminService],
 })

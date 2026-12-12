@@ -1,0 +1,365 @@
+import { createHash } from 'node:crypto';
+import { createWriteStream } from 'node:fs';
+import { mkdir, mkdtemp, readdir, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { Transform } from 'node:stream';
+import { pipeline } from 'node:stream/promises';
+import { Inject, Injectable, Logger } from '@nestjs/common';
+import { sql, type Updateable } from 'kysely';
+import { APP_CONFIG, type AppConfig } from '../../../platform/config/config.js';
+import { KYSELY, type Db } from '../../../platform/database/database.js';
+import type { Job, MediaAsset, MediaAssetsTable } from '../../../platform/database/schema.js';
+import { PermanentJobError, type JobHandler } from '../../../platform/jobs/job.runner.js';
+import { JobsService } from '../../../platform/jobs/jobs.service.js';
+import { ObjectStorage } from '../../../platform/storage/object-storage.js';
+import { pickArchiveVideo, type ArchiveFile } from '../domain/archive-files.js';
+import {
+  contentTypeOf,
+  PACKAGE_FILE,
+  packagingArgs,
+  parseProbe,
+  posterArgs,
+  progressSeconds,
+  selectRenditions,
+} from '../domain/packaging.js';
+import { FfmpegError, runTool } from './ffmpeg.js';
+import { MEDIA_FETCH, PART_SIZE, type FetchLike } from './media-fetch.js';
+
+export const MEDIA_JOBS = {
+  process: 'media.process',
+  importArchive: 'media.import_archive',
+} as const;
+const LEASE_SECONDS = 900;
+const UPLOAD_CONCURRENCY = 8;
+
+/**
+ * Processamento de vídeo no worker (ADR 0016): baixa o original do S3, valida com ffprobe, gera as
+ * qualidades em CMAF com manifestos DASH e HLS (FFmpeg), cria o pôster e publica o pacote no S3.
+ * Também importa vídeos do Internet Archive direto para o S3, sem passar pelo disco.
+ */
+@Injectable()
+export class MediaProcessor {
+  private readonly logger = new Logger(MediaProcessor.name);
+
+  constructor(
+    @Inject(KYSELY) private readonly db: Db,
+    @Inject(APP_CONFIG) private readonly config: AppConfig,
+    @Inject(MEDIA_FETCH) private readonly fetch: FetchLike,
+    private readonly storage: ObjectStorage,
+    private readonly jobs: JobsService,
+  ) {}
+
+  handlers(): JobHandler[] {
+    return [
+      {
+        type: MEDIA_JOBS.process,
+        leaseSeconds: LEASE_SECONDS,
+        handle: (payload, job) => this.process(String(payload.assetId), job),
+      },
+      {
+        type: MEDIA_JOBS.importArchive,
+        leaseSeconds: LEASE_SECONDS,
+        handle: (payload, job) => this.importArchive(String(payload.assetId), job),
+      },
+    ];
+  }
+
+  async process(assetId: string, job: Job): Promise<void> {
+    const asset = await this.db
+      .selectFrom('media_assets')
+      .selectAll()
+      .where('id', '=', assetId)
+      .executeTakeFirst();
+    // Removido ou já tratado (ex.: tarefa repetida depois de concluída): nada a fazer.
+    if (!asset || !['queued', 'processing'].includes(asset.status)) return;
+    await this.update(assetId, { status: 'processing', progress: 0, error: null });
+
+    const workDir = await mkdtemp(
+      join(this.config.MEDIA_WORK_DIR ?? tmpdir(), 'openstream-media-'),
+    );
+    try {
+      const input = join(workDir, 'source');
+      const sha256 = await this.downloadWithHash(asset.master_key, input);
+
+      let probe;
+      try {
+        const { stdout } = await runTool(this.config.FFPROBE_PATH, [
+          '-v',
+          'error',
+          '-print_format',
+          'json',
+          '-show_format',
+          '-show_streams',
+          input,
+        ]);
+        probe = parseProbe(JSON.parse(stdout));
+      } catch (error) {
+        // Arquivo inválido: repetir não adianta.
+        throw new PermanentJobError(error instanceof Error ? error.message : String(error));
+      }
+      await this.update(assetId, {
+        sha256,
+        duration_seconds: probe.durationSeconds,
+        width: probe.width,
+        height: probe.height,
+        has_audio: probe.hasAudio,
+      });
+
+      const renditions = selectRenditions(probe.width, probe.height);
+      const outputDir = join(workDir, 'out');
+      await mkdir(outputDir);
+      let lastReport = 0;
+      await runTool(
+        this.config.FFMPEG_PATH,
+        packagingArgs({
+          input,
+          outputDir,
+          renditions,
+          hasAudio: probe.hasAudio,
+          preset: this.config.MEDIA_X264_PRESET,
+        }),
+        {
+          // Proporcional à duração; teto de 12 h para não prender o worker para sempre.
+          timeoutMs: Math.min(12 * 3600_000, Math.max(600_000, probe.durationSeconds * 20_000)),
+          onLine: (line) => {
+            const seconds = progressSeconds(line);
+            if (seconds === null || Date.now() - lastReport < 5000) return;
+            lastReport = Date.now();
+            const progress = Math.min(95, Math.floor((seconds / probe.durationSeconds) * 95));
+            void Promise.all([
+              this.update(assetId, { progress }),
+              this.jobs.extendLease(job.id, LEASE_SECONDS),
+            ]).catch((error) => this.logger.warn(`Progresso de ${assetId}: ${String(error)}`));
+          },
+        },
+      );
+      await runTool(
+        this.config.FFMPEG_PATH,
+        posterArgs(input, join(outputDir, 'poster.jpg'), probe.durationSeconds),
+      );
+
+      const prefix = `packages/${assetId}/`;
+      const files = (await readdir(outputDir)).filter((f) => PACKAGE_FILE.test(f));
+      if (!files.includes('manifest.mpd') || !files.includes('master.m3u8')) {
+        throw new FfmpegError('O empacotamento não gerou os manifestos DASH e HLS.');
+      }
+      await this.jobs.extendLease(job.id, LEASE_SECONDS);
+      await mapLimit(files, UPLOAD_CONCURRENCY, (file) =>
+        this.storage.putFile(`${prefix}${file}`, join(outputDir, file), contentTypeOf(file)),
+      );
+
+      const replaced = await this.publish(asset, {
+        renditions,
+        prefix,
+        durationSeconds: probe.durationSeconds,
+      });
+      for (const old of replaced) await this.removeFiles(old);
+      this.logger.log(
+        `Vídeo ${assetId} pronto: ${renditions.map((r) => `${r.height}p`).join(', ')}`,
+      );
+    } catch (error) {
+      await this.fail(assetId, job, error);
+      throw error;
+    } finally {
+      await rm(workDir, { recursive: true, force: true });
+    }
+  }
+
+  /** Torna o pacote o vídeo ativo do filme/episódio e arquiva o anterior, numa transação. */
+  private async publish(
+    asset: MediaAsset,
+    result: {
+      renditions: ReturnType<typeof selectRenditions>;
+      prefix: string;
+      durationSeconds: number;
+    },
+  ): Promise<MediaAsset[]> {
+    return this.db.transaction().execute(async (trx) => {
+      const replaced = await trx
+        .updateTable('media_assets')
+        .set({ status: 'archived' })
+        .where('title_id', '=', asset.title_id)
+        .where(sql<boolean>`season_number IS NOT DISTINCT FROM ${asset.season_number}`)
+        .where(sql<boolean>`episode_number IS NOT DISTINCT FROM ${asset.episode_number}`)
+        .where('status', '=', 'ready')
+        .where('id', '<>', asset.id)
+        .returningAll()
+        .execute();
+      await trx
+        .updateTable('media_assets')
+        .set({
+          status: 'ready',
+          renditions: JSON.stringify(result.renditions),
+          package_prefix: result.prefix,
+          poster_key: `${result.prefix}poster.jpg`,
+          progress: 100,
+          error: null,
+          ready_at: new Date(),
+        })
+        .where('id', '=', asset.id)
+        .execute();
+      return replaced;
+    });
+  }
+
+  /** Apaga do S3 o original e o pacote de uma versão substituída (a linha fica como histórico). */
+  private async removeFiles(asset: MediaAsset) {
+    try {
+      await this.storage.deletePrefix(asset.master_key);
+      if (asset.package_prefix) await this.storage.deletePrefix(asset.package_prefix);
+    } catch (error) {
+      this.logger.warn(`Não foi possível apagar os arquivos de ${asset.id}: ${String(error)}`);
+    }
+  }
+
+  async importArchive(assetId: string, job: Job): Promise<void> {
+    const asset = await this.db
+      .selectFrom('media_assets')
+      .selectAll()
+      .where('id', '=', assetId)
+      .executeTakeFirst();
+    if (!asset || asset.status !== 'uploading' || asset.source !== 'internet_archive') return;
+    const identifier = asset.source_ref!.split('/')[0]!;
+    const base = this.config.INTERNET_ARCHIVE_URL.replace(/\/$/, '');
+    const headers = { 'user-agent': this.config.CATALOG_USER_AGENT };
+
+    let uploadId: string | undefined;
+    try {
+      const metaResponse = await this.fetch(`${base}/metadata/${encodeURIComponent(identifier)}`, {
+        headers,
+        signal: AbortSignal.timeout(30_000),
+      });
+      if (!metaResponse.ok) throw new Error(`Internet Archive respondeu ${metaResponse.status}.`);
+      const meta = (await metaResponse.json()) as { files?: ArchiveFile[]; is_dark?: boolean };
+      if (meta.is_dark || !meta.files?.length) {
+        throw new PermanentJobError('O item não está disponível no Internet Archive.');
+      }
+      const file = pickArchiveVideo(meta.files, this.config.MEDIA_MAX_BYTES);
+      if (!file) throw new PermanentJobError('O item não tem um arquivo de vídeo utilizável.');
+
+      const url = `${base}/download/${encodeURIComponent(identifier)}/${encodeURIComponent(file.name)}`;
+      const response = await this.fetch(url, { headers, redirect: 'follow' });
+      if (response.status === 404 || response.status === 403) {
+        throw new PermanentJobError(
+          `O arquivo ${file.name} não pode ser baixado (${response.status}).`,
+        );
+      }
+      if (!response.ok || !response.body) throw new Error(`Download respondeu ${response.status}.`);
+      // Redirecionamentos só para servidores do próprio acervo.
+      if (response.url && !/(^|\.)archive\.org$/.test(new URL(response.url).hostname)) {
+        throw new PermanentJobError('O download foi redirecionado para fora do Internet Archive.');
+      }
+
+      uploadId = await this.storage.createMultipart(asset.master_key, contentTypeOf(file.name));
+      await this.update(assetId, { upload_id: uploadId });
+      const parts: { partNumber: number; etag: string }[] = [];
+      let buffer: Buffer[] = [];
+      let buffered = 0;
+      let total = 0;
+      const flush = async () => {
+        if (!buffered) return;
+        const partNumber = parts.length + 1;
+        const etag = await this.storage.uploadPart(
+          asset.master_key,
+          uploadId!,
+          partNumber,
+          Buffer.concat(buffer),
+        );
+        parts.push({ partNumber, etag });
+        buffer = [];
+        buffered = 0;
+        await this.jobs.extendLease(job.id, LEASE_SECONDS);
+        const expected = Number(file.size);
+        if (expected > 0) {
+          await this.update(assetId, {
+            progress: Math.min(99, Math.floor((total / expected) * 100)),
+          });
+        }
+      };
+      for await (const chunk of response.body as unknown as AsyncIterable<Uint8Array>) {
+        total += chunk.length;
+        if (total > this.config.MEDIA_MAX_BYTES) {
+          throw new PermanentJobError('O vídeo passa do tamanho máximo configurado.');
+        }
+        buffer.push(Buffer.from(chunk));
+        buffered += chunk.length;
+        if (buffered >= PART_SIZE) await flush();
+      }
+      await flush();
+      if (!total) throw new Error('O download veio vazio.');
+      await this.storage.completeMultipart(asset.master_key, uploadId, parts);
+
+      await this.db.transaction().execute(async (trx) => {
+        await trx
+          .updateTable('media_assets')
+          .set({
+            status: 'queued',
+            upload_id: null,
+            progress: 0,
+            original_filename: file.name.slice(0, 255),
+            size_bytes: total,
+            source_ref: `${identifier}/${file.name}`.slice(0, 500),
+          })
+          .where('id', '=', assetId)
+          .execute();
+        await this.jobs.enqueue(
+          MEDIA_JOBS.process,
+          { assetId },
+          { dedupeKey: `${MEDIA_JOBS.process}:${assetId}`, maxAttempts: 3 },
+          trx,
+        );
+      });
+    } catch (error) {
+      if (uploadId)
+        await this.storage.abortMultipart(asset.master_key, uploadId).catch(() => undefined);
+      await this.fail(assetId, job, error);
+      throw error;
+    }
+  }
+
+  private async fail(assetId: string, job: Job, error: unknown) {
+    const message = (error instanceof Error ? error.message : String(error)).slice(0, 2000);
+    const final = error instanceof PermanentJobError || job.attempts >= job.max_attempts;
+    await this.db
+      .updateTable('media_assets')
+      .set(
+        final
+          ? { status: 'failed', error: message }
+          : { error: `${message} (nova tentativa em breve)` },
+      )
+      .where('id', '=', assetId)
+      .where('status', 'in', ['uploading', 'queued', 'processing'])
+      .execute()
+      .catch(() => undefined);
+  }
+
+  private async downloadWithHash(key: string, path: string): Promise<Buffer> {
+    const hash = createHash('sha256');
+    const { body } = await this.storage.get(key);
+    await pipeline(
+      body,
+      new Transform({
+        transform(chunk: Buffer, _enc, done) {
+          hash.update(chunk);
+          done(null, chunk);
+        },
+      }),
+      createWriteStream(path),
+    );
+    return hash.digest();
+  }
+
+  private async update(assetId: string, values: Updateable<MediaAssetsTable>): Promise<void> {
+    await this.db.updateTable('media_assets').set(values).where('id', '=', assetId).execute();
+  }
+}
+
+async function mapLimit<T>(items: T[], limit: number, fn: (item: T) => Promise<unknown>) {
+  const queue = [...items];
+  await Promise.all(
+    Array.from({ length: Math.min(limit, queue.length) }, async () => {
+      for (let item = queue.shift(); item !== undefined; item = queue.shift()) await fn(item);
+    }),
+  );
+}

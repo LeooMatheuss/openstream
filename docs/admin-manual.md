@@ -10,11 +10,11 @@ Painel: `http://localhost:3001` (em produção, publique em um endereço separad
 
 ## Funções
 
-| Função                  | Pode                                                                                    |
-| ----------------------- | --------------------------------------------------------------------------------------- |
-| Espectador (`viewer`)   | Usar o app web; sem acesso ao painel                                                    |
-| Suporte (`support`)     | Consultar usuários, auditoria e catálogo                                                |
-| Administrador (`admin`) | Tudo: bloquear, encerrar sessões, alterar funções e configurações, gerenciar o catálogo |
+| Função                  | Pode                                                                                                       |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------- |
+| Espectador (`viewer`)   | Usar o app web; sem acesso ao painel                                                                       |
+| Suporte (`support`)     | Consultar usuários, auditoria, catálogo e licenças                                                         |
+| Administrador (`admin`) | Tudo: bloquear, encerrar sessões, alterar funções e configurações, gerenciar o catálogo, licenças e vídeos |
 
 O sistema não permite remover o último administrador ativo nem que um administrador bloqueie a si mesmo.
 Mudanças de função valem em até 60 s (cache de permissões).
@@ -34,11 +34,13 @@ Lista eventos do mais recente para o mais antigo. Filtre por ação (ex.: `auth.
 
 ## Configurações
 
-| Chave                        | Efeito                                                                       |
-| ---------------------------- | ---------------------------------------------------------------------------- |
-| `auth.registration_enabled`  | Liga/desliga o cadastro de novas contas                                      |
-| `auth.max_sessions_per_user` | Sessões simultâneas por conta (1–100); ao exceder, a mais antiga é encerrada |
-| `profiles.max_per_account`   | Perfis por conta (1–10)                                                      |
+| Chave                              | Efeito                                                                         |
+| ---------------------------------- | ------------------------------------------------------------------------------ |
+| `auth.registration_enabled`        | Liga/desliga o cadastro de novas contas                                        |
+| `auth.max_sessions_per_user`       | Sessões simultâneas por conta (1–100); ao exceder, a mais antiga é encerrada   |
+| `profiles.max_per_account`         | Perfis por conta (1–10)                                                        |
+| `licenses.require_second_reviewer` | Quatro olhos: quem cadastra ou envia uma licença não a aprova (padrão: ligado) |
+| `playback.max_concurrent_streams`  | Reproduções simultâneas por conta (1–20, padrão 3)                             |
 
 Toda alteração é validada e auditada (`admin.setting_changed`).
 
@@ -69,3 +71,33 @@ O worker executa sozinho: listas e alterações do TMDB e listas de referência 
 diariamente e Internet Archive semanalmente. "Executar agora" enfileira uma execução extra (cada tipo no
 máximo uma vez por minuto). A página mostra a fila, as execuções recentes com estatísticas e as falhas
 com a mensagem de erro. Sem `TMDB_API_TOKEN`, as sincronizações do TMDB ficam desligadas.
+
+## Licenças
+
+Um título só pode ser assistido no Open Stream com **licença aprovada, vigente, que autorize streaming na
+região da instância** (`CATALOG_REGION`) e com um vídeo pronto ([ADR 0015](adr/0015-modelo-de-licencas.md)).
+
+1. No título (Catálogo), use **Nova licença**. Preencha tipo, licenciante, territórios (ex.: `BR` ou `WW`),
+   vigência e, conforme o tipo, variante Creative Commons, atribuição e URL da fonte.
+2. Anexe os documentos (contrato, termo de cessão, captura da página da licença). Contratos exigem ao menos um.
+3. **Enviar para revisão.** Outra pessoa com permissão de aprovar confere e **aprova** ou **recusa** (com nota).
+   Recusada, a licença volta a ser editável.
+4. **Revogar** (com motivo) encerra na hora as reproduções em andamento do título.
+
+Os **indícios** (licença declarada no Internet Archive, situação de direitos no Wikidata) ajudam na análise,
+mas não aprovam nada. Ações auditadas: `license.created`, `license.updated`, `license.submitted`,
+`license.approved`, `license.rejected`, `license.revoked`, `license.document_added`, `license.document_removed`.
+
+## Vídeo
+
+No título (Catálogo), **Vídeo** abre a mídia do título:
+
+- **Enviar arquivo** (mp4, mkv, mov, webm e outros, até `MEDIA_MAX_BYTES`): o envio é feito em partes;
+  mantenha a página aberta. Em séries, informe temporada e episódio.
+- **Importar do Internet Archive**: só itens do acervo já ligados ao título (Revisão do acervo).
+- O worker confere o arquivo, converte para 360p–1080p e gera pôster. A página acompanha o progresso.
+- **Legendas**: em um vídeo pronto, envie `.srt` ou `.vtt` e escolha o idioma.
+- Enviar outro vídeo para o mesmo título ou episódio substitui o anterior quando o novo fica pronto.
+
+Ações auditadas: `media.upload_started`, `media.uploaded`, `media.archive_import_started`, `media.deleted`,
+`media.subtitle_added`, `media.subtitle_removed`.

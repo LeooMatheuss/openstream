@@ -4,14 +4,15 @@ Plataforma **open source** de streaming. Reúne em um só lugar o catálogo de v
 com links para o provedor original, e reproduz conteúdos próprios, de domínio público, Creative Commons
 ou devidamente licenciados.
 
-> **Estado atual: Fase 2 (Catálogo) concluída.** Além da fundação (contas, perfis com controle parental,
-> funções, auditoria), o catálogo de filmes e séries com dados do TMDB, Wikidata e Internet Archive, busca
-> com Meilisearch, "onde assistir" no Brasil e painel de catálogo, sincronização e revisão.
-> A reprodução chega na Fase 3. Veja o [roadmap](docs/architecture/overview.md#roadmap).
+> **Estado atual: Fase 3 (Reprodução e licenças) concluída.** Além da fundação (contas, perfis com controle
+> parental, funções, auditoria) e do catálogo (TMDB, Wikidata, Internet Archive, busca, "onde assistir"),
+> a plataforma reproduz vídeos próprios: licenças com revisão em quatro olhos, envio ou importação do acervo,
+> conversão com FFmpeg para DASH/HLS, player Shaka com legendas e retomada, limite de telas e revogação
+> imediata. Veja o [roadmap](docs/architecture/overview.md#roadmap).
 
 O Open Stream **não** implementa obtenção não autorizada de conteúdo, extração de vídeos de serviços
 pagos, compartilhamento de credenciais, contorno de DRM nem listas IPTV não autorizadas. Nenhum conteúdo
-é reproduzido sem uma licença válida registrada (Fase 3).
+é reproduzido sem uma licença válida, registrada e aprovada por revisão humana.
 
 ## Estrutura
 
@@ -21,7 +22,7 @@ apps/web        App do espectador (Next.js)
 apps/admin      Painel administrativo (Next.js)
 packages/ui           Componentes React e tokens de design (Tailwind v4)
 packages/api-client   Cliente TypeScript gerado do OpenAPI
-infra/compose   PostgreSQL 18, Valkey, Meilisearch e Mailpit para desenvolvimento
+infra/compose   PostgreSQL 18, Valkey, Meilisearch, SeaweedFS (S3) e Mailpit para desenvolvimento
 tests/e2e       Testes ponta a ponta (Playwright)
 docs/           Arquitetura, ADRs, instalação, API, modelo de dados, manual administrativo
 ```
@@ -77,7 +78,7 @@ Detalhes em [docs/installation.md](docs/installation.md) e [docs/development.md]
 
 - [Visão de arquitetura e roadmap](docs/architecture/overview.md)
 - [Decisões de arquitetura (ADRs)](docs/adr/)
-- [API](docs/api.md) · Modelo de dados: [identidade](docs/data-model/identity.md), [catálogo](docs/data-model/catalog.md) · [Retenção de dados](docs/architecture/data-retention.md)
+- [API](docs/api.md) · Modelo de dados: [identidade](docs/data-model/identity.md), [catálogo](docs/data-model/catalog.md), [reprodução](docs/data-model/playback.md) · [Retenção de dados](docs/architecture/data-retention.md)
 - [Manual administrativo](docs/admin-manual.md)
 - [Como contribuir](CONTRIBUTING.md) · [Política de segurança](SECURITY.md)
 

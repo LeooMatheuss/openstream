@@ -1,5 +1,5 @@
 # Serviços de infraestrutura para desenvolvimento local.
-# Somente o que a fase atual usa: armazenamento S3 e Nginx entram na Fase 3.
+# Somente o que a fase atual usa.
 name: openstream
 
 services:
@@ -61,7 +61,31 @@ services:
       timeout: 3s
       retries: 20
 
+  # Armazenamento de objetos compatível com S3 (vídeos e documentos de licença). Credenciais só de
+  # desenvolvimento, em seaweedfs/s3.json; em produção use um S3 próprio com chaves fora do repositório.
+  seaweedfs:
+    image: chrislusf/seaweedfs:4.57
+    command:
+      - server
+      - -dir=/data
+      - -s3
+      - -s3.port=8333
+      - -s3.config=/etc/seaweedfs/s3.json
+      - -master.volumeSizeLimitMB=1024
+      - -volume.max=0
+    ports:
+      - '127.0.0.1:${S3_PORT:-58333}:8333'
+    volumes:
+      - seaweedfs-data:/data
+      - ./seaweedfs/s3.json:/etc/seaweedfs/s3.json:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'wget -q -O /dev/null http://127.0.0.1:8333/healthz || exit 1']
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
 volumes:
   postgres-data:
   valkey-data:
   meili-data:
+  seaweedfs-data:
