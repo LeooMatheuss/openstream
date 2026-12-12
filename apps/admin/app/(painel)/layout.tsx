@@ -10,6 +10,9 @@ import { api, errorMessage } from '@/lib/api';
 
 const NAV = [
   { href: '/usuarios', label: 'Usuários', permission: 'users.read' },
+  { href: '/catalogo', label: 'Catálogo', permission: 'catalog.read' },
+  { href: '/revisao', label: 'Revisão do acervo', permission: 'catalog.read' },
+  { href: '/sincronizacao', label: 'Sincronização', permission: 'catalog.read' },
   { href: '/auditoria', label: 'Auditoria', permission: 'audit.read' },
   { href: '/configuracoes', label: 'Configurações', permission: 'settings.manage' },
 ];

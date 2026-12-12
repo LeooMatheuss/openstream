@@ -32,6 +32,32 @@ export const configSchema = z.object({
   SMTP_URL: z.string().min(1),
   MAIL_FROM: z.string().min(3),
   SWAGGER_ENABLED: booleanString.default(false),
+  /** Meilisearch (busca do catálogo). */
+  SEARCH_URL: z.url(),
+  SEARCH_API_KEY: z.string().min(16, 'SEARCH_API_KEY deve ter ao menos 16 caracteres'),
+  /** Token de leitura da API do TMDB (v4). Sem ele, a sincronização com o TMDB fica desligada. */
+  TMDB_API_TOKEN: z
+    .string()
+    .optional()
+    .transform((value) => value || undefined),
+  TMDB_API_URL: z.url().default('https://api.themoviedb.org/3'),
+  TMDB_IMAGE_URL: z.url().default('https://image.tmdb.org/t/p'),
+  WIKIDATA_SPARQL_URL: z.url().default('https://query.wikidata.org/sparql'),
+  INTERNET_ARCHIVE_URL: z.url().default('https://archive.org'),
+  /** Identificação nas APIs externas (a política do Wikimedia exige um User-Agent descritivo). */
+  CATALOG_USER_AGENT: z.string().min(3).default('OpenStream/0.2 (open source streaming platform)'),
+  CATALOG_REGION: z
+    .string()
+    .regex(/^[A-Z]{2}$/)
+    .default('BR'),
+  CATALOG_LANGUAGE: z
+    .string()
+    .regex(/^[a-z]{2}-[A-Z]{2}$/)
+    .default('pt-BR'),
+  /** Páginas (20 títulos cada) lidas de cada lista do TMDB por sincronização diária. */
+  CATALOG_TMDB_LIST_PAGES: z.coerce.number().int().min(1).max(50).default(5),
+  /** Itens do Internet Archive lidos por sincronização semanal. */
+  CATALOG_IA_MAX_ITEMS: z.coerce.number().int().min(1).max(10_000).default(300),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
 });
 

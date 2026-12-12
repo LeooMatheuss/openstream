@@ -182,8 +182,11 @@ export class ProfileService {
     });
   }
 
-  /** Confirma a seleção de um perfil, exigindo o PIN quando houver. */
-  async select(userId: string, profileId: string, pin: string | undefined) {
+  /**
+   * Seleciona o perfil ativo da sessão, exigindo o PIN quando houver. O perfil ativo fica no
+   * servidor: é ele que define o filtro de classificação indicativa do catálogo.
+   */
+  async select(userId: string, sessionId: string, profileId: string, pin: string | undefined) {
     const profile = await this.get(userId, profileId);
     if (profile.pin_hash) {
       const subject = `${userId}:${profileId}`;
@@ -194,6 +197,12 @@ export class ProfileService {
       }
       await this.limiter.reset(PIN_RULE, subject);
     }
+    await this.db
+      .updateTable('sessions')
+      .set({ active_profile_id: profile.id })
+      .where('id', '=', sessionId)
+      .where('user_id', '=', userId)
+      .execute();
     return toProfileView(profile);
   }
 

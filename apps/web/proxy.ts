@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 
 /** Cookie indicador de sessão emitido pela API (não contém credenciais). */
 const SESSION_HINT = 'os_auth';
-const PROTECTED = ['/perfis', '/conta'];
+const PROTECTED = ['/perfis', '/conta', '/navegar', '/buscar', '/titulo', '/pessoa'];
 const GUEST_ONLY = ['/entrar', '/cadastro'];
 
 export function proxy(request: NextRequest) {
@@ -21,5 +21,15 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/', '/perfis/:path*', '/conta/:path*', '/entrar', '/cadastro'],
+  matcher: [
+    '/',
+    '/perfis/:path*',
+    '/conta/:path*',
+    '/navegar/:path*',
+    '/buscar/:path*',
+    '/titulo/:path*',
+    '/pessoa/:path*',
+    '/entrar',
+    '/cadastro',
+  ],
 };

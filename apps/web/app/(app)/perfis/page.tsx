@@ -4,7 +4,7 @@ import { ApiError, unwrap, type Schemas } from '@openstream/api-client';
 import { Alert, Avatar, Button, Spinner, TextField } from '@openstream/ui';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { ProfileEditor } from '@/components/profile-editor';
-import { api, errorMessage } from '@/lib/api';
+import { api, errorMessage, safeNext } from '@/lib/api';
 import { selectedProfile } from '@/lib/profile';
 
 type Profile = Schemas['ProfileDto'];
@@ -49,8 +49,8 @@ export default function ProfilesPage() {
       }),
     );
     selectedProfile.set(profile.id);
-    // O catálogo chega na Fase 2; até lá, o destino após escolher o perfil é a conta.
-    window.location.assign('/conta');
+    const next = new URLSearchParams(window.location.search).get('next');
+    window.location.assign(safeNext(next, '/navegar'));
   }
 
   if (error) return <Alert tone="error">{error}</Alert>;

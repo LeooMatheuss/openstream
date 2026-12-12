@@ -23,6 +23,6 @@ const health = createServer((req, res) => {
 }).listen(config.WORKER_HEALTH_PORT, '127.0.0.1');
 app
   .get(Logger)
-  .log(`Worker iniciado (outbox e manutenção); saúde em :${config.WORKER_HEALTH_PORT}`);
+  .log(`Worker iniciado (outbox, tarefas e manutenção); saúde em :${config.WORKER_HEALTH_PORT}`);
 process.once('SIGTERM', () => health.close());
 process.once('SIGINT', () => health.close());

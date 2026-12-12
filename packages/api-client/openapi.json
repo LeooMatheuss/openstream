@@ -969,6 +969,664 @@
           "admin"
         ]
       }
+    },
+    "/v1/catalog/home": {
+      "get": {
+        "operationId": "Catalog_home",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HomeDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Página inicial: fileiras de títulos para o perfil ativo",
+        "tags": [
+          "catalog"
+        ]
+      }
+    },
+    "/v1/titles/{id}": {
+      "get": {
+        "operationId": "Catalog_title",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TitleDetailDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Detalhes de um título",
+        "tags": [
+          "catalog"
+        ]
+      }
+    },
+    "/v1/titles/{id}/seasons/{number}": {
+      "get": {
+        "operationId": "Catalog_season",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "number",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SeasonDetailDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Episódios de uma temporada",
+        "tags": [
+          "catalog"
+        ]
+      }
+    },
+    "/v1/people/{id}": {
+      "get": {
+        "operationId": "Catalog_person",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PersonDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Pessoa e seus títulos no catálogo",
+        "tags": [
+          "catalog"
+        ]
+      }
+    },
+    "/v1/search": {
+      "get": {
+        "operationId": "Catalog_search",
+        "parameters": [
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "description": "Texto (título, elenco, sinopse). Vazio = navegar por filtros.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "kind",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "movie",
+                "series"
+              ]
+            }
+          },
+          {
+            "name": "genreId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "providerId",
+            "required": false,
+            "in": "query",
+            "description": "Id do serviço (ex.: tmdb-8, internet-archive).",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "free",
+            "required": false,
+            "in": "query",
+            "description": "Somente títulos gratuitos.",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "yearFrom",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "yearTo",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 60,
+              "default": 24,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SearchResultDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Buscar e filtrar títulos",
+        "tags": [
+          "catalog"
+        ]
+      }
+    },
+    "/v1/genres": {
+      "get": {
+        "operationId": "Catalog_genres",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/GenreDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "Gêneros com títulos disponíveis para o perfil ativo",
+        "tags": [
+          "catalog"
+        ]
+      }
+    },
+    "/v1/watch-providers": {
+      "get": {
+        "operationId": "Catalog_watchProviders",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/WatchProviderDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "Serviços com títulos disponíveis na região",
+        "tags": [
+          "catalog"
+        ]
+      }
+    },
+    "/v1/admin/catalog/titles": {
+      "get": {
+        "operationId": "CatalogAdmin_list",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25,
+              "type": "number"
+            }
+          },
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "published",
+                "hidden"
+              ]
+            }
+          },
+          {
+            "name": "kind",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "movie",
+                "series"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminTitlePageDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Listar títulos do catálogo",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/catalog/titles/{id}": {
+      "get": {
+        "operationId": "CatalogAdmin_detail",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminTitleDetailDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Detalhes de um título (ids externos, ofertas, indícios de direitos)",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/catalog/titles/{id}/status": {
+      "post": {
+        "operationId": "CatalogAdmin_setStatus",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetTitleStatusDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminTitleDetailDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Publicar ou ocultar um título (ocultar exige motivo)",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/catalog/tmdb/search": {
+      "get": {
+        "operationId": "CatalogAdmin_searchTmdb",
+        "parameters": [
+          {
+            "name": "kind",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "movie",
+                "series"
+              ]
+            }
+          },
+          {
+            "name": "q",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TmdbSearchResultDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "Buscar títulos no TMDB para importar",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/catalog/import": {
+      "post": {
+        "operationId": "CatalogAdmin_importTitle",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImportTitleDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportResultDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Importar (ou atualizar) um título do TMDB",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/catalog/sync": {
+      "get": {
+        "operationId": "CatalogAdmin_syncOverview",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SyncOverviewDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Execuções de sincronização e situação da fila",
+        "tags": [
+          "admin"
+        ]
+      },
+      "post": {
+        "operationId": "CatalogAdmin_triggerSync",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TriggerSyncDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TriggerSyncResultDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Enfileirar uma sincronização",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/catalog/matches": {
+      "get": {
+        "operationId": "CatalogAdmin_matches",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25,
+              "type": "number"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "pending",
+              "type": "string",
+              "enum": [
+                "pending",
+                "accepted",
+                "rejected",
+                "created"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MatchPageDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Correspondências do Internet Archive para revisão",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/catalog/matches/{id}/resolve": {
+      "post": {
+        "operationId": "CatalogAdmin_resolve",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResolveMatchDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResolveMatchResultDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Resolver uma correspondência (ligar, criar título ou descartar)",
+        "tags": [
+          "admin"
+        ]
+      }
     }
   },
   "info": {
@@ -1812,6 +2470,1273 @@
           "isSystem",
           "permissions"
         ]
+      },
+      "TitleCardDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "movie",
+              "series"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "year": {
+            "type": "number",
+            "nullable": true
+          },
+          "posterUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "maturityRatingId": {
+            "type": "string",
+            "nullable": true
+          },
+          "free": {
+            "type": "boolean",
+            "description": "Disponível gratuitamente (acervo aberto ou serviço com anúncios)."
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "title",
+          "free"
+        ]
+      },
+      "HomeRowDto": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "genreId": {
+            "type": "number",
+            "nullable": true
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TitleCardDto"
+            }
+          }
+        },
+        "required": [
+          "key",
+          "title",
+          "items"
+        ]
+      },
+      "HomeDto": {
+        "type": "object",
+        "properties": {
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HomeRowDto"
+            }
+          }
+        },
+        "required": [
+          "rows"
+        ]
+      },
+      "MaturityDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "label"
+        ]
+      },
+      "GenreDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ]
+      },
+      "CastDto": {
+        "type": "object",
+        "properties": {
+          "personId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "character": {
+            "type": "string",
+            "nullable": true
+          },
+          "profileUrl": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "personId",
+          "name"
+        ]
+      },
+      "CrewDto": {
+        "type": "object",
+        "properties": {
+          "personId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "job": {
+            "type": "string"
+          },
+          "profileUrl": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "personId",
+          "name",
+          "job"
+        ]
+      },
+      "SeasonSummaryDto": {
+        "type": "object",
+        "properties": {
+          "number": {
+            "type": "number"
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          },
+          "episodeCount": {
+            "type": "number",
+            "nullable": true
+          },
+          "airDate": {
+            "type": "string",
+            "nullable": true
+          },
+          "posterUrl": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "number"
+        ]
+      },
+      "WatchProviderOfferDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "logoUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "types": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "flatrate",
+                "free",
+                "ads",
+                "rent",
+                "buy"
+              ]
+            }
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "types"
+        ]
+      },
+      "ArchiveOfferDto": {
+        "type": "object",
+        "properties": {
+          "identifier": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string",
+            "nullable": true
+          },
+          "licenseUrl": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "identifier",
+          "url"
+        ]
+      },
+      "WatchOptionsDto": {
+        "type": "object",
+        "properties": {
+          "region": {
+            "type": "string"
+          },
+          "link": {
+            "type": "string",
+            "nullable": true,
+            "description": "Página \"onde assistir\" do TMDB (dados da JustWatch)."
+          },
+          "providers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WatchProviderOfferDto"
+            }
+          },
+          "archive": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ArchiveOfferDto"
+            }
+          }
+        },
+        "required": [
+          "region",
+          "providers",
+          "archive"
+        ]
+      },
+      "ExternalLinkDto": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": "string",
+            "enum": [
+              "tmdb",
+              "imdb",
+              "wikidata",
+              "internet_archive"
+            ]
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "source",
+          "url"
+        ]
+      },
+      "TitleDetailDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "movie",
+              "series"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "originalTitle": {
+            "type": "string"
+          },
+          "overview": {
+            "type": "string",
+            "nullable": true
+          },
+          "tagline": {
+            "type": "string",
+            "nullable": true
+          },
+          "year": {
+            "type": "number",
+            "nullable": true
+          },
+          "releaseDate": {
+            "type": "string",
+            "nullable": true
+          },
+          "endDate": {
+            "type": "string",
+            "nullable": true
+          },
+          "runtimeMinutes": {
+            "type": "number",
+            "nullable": true
+          },
+          "seriesStatus": {
+            "type": "string",
+            "nullable": true
+          },
+          "seasonCount": {
+            "type": "number",
+            "nullable": true
+          },
+          "episodeCount": {
+            "type": "number",
+            "nullable": true
+          },
+          "voteAverage": {
+            "type": "number",
+            "nullable": true
+          },
+          "voteCount": {
+            "type": "number",
+            "nullable": true
+          },
+          "maturityRating": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MaturityDto"
+              }
+            ]
+          },
+          "genres": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GenreDto"
+            }
+          },
+          "posterUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "backdropUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "cast": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CastDto"
+            }
+          },
+          "crew": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CrewDto"
+            }
+          },
+          "seasons": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SeasonSummaryDto"
+            }
+          },
+          "watch": {
+            "$ref": "#/components/schemas/WatchOptionsDto"
+          },
+          "externalLinks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExternalLinkDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "title",
+          "originalTitle",
+          "genres",
+          "cast",
+          "crew",
+          "seasons",
+          "watch",
+          "externalLinks"
+        ]
+      },
+      "EpisodeDto": {
+        "type": "object",
+        "properties": {
+          "number": {
+            "type": "number"
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          },
+          "overview": {
+            "type": "string",
+            "nullable": true
+          },
+          "airDate": {
+            "type": "string",
+            "nullable": true
+          },
+          "runtimeMinutes": {
+            "type": "number",
+            "nullable": true
+          },
+          "stillUrl": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "number"
+        ]
+      },
+      "SeasonDetailDto": {
+        "type": "object",
+        "properties": {
+          "number": {
+            "type": "number"
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          },
+          "overview": {
+            "type": "string",
+            "nullable": true
+          },
+          "airDate": {
+            "type": "string",
+            "nullable": true
+          },
+          "posterUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "episodes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EpisodeDto"
+            }
+          }
+        },
+        "required": [
+          "number",
+          "episodes"
+        ]
+      },
+      "PersonCreditDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "movie",
+              "series"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "year": {
+            "type": "number",
+            "nullable": true
+          },
+          "posterUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "maturityRatingId": {
+            "type": "string",
+            "nullable": true
+          },
+          "free": {
+            "type": "boolean",
+            "description": "Disponível gratuitamente (acervo aberto ou serviço com anúncios)."
+          },
+          "character": {
+            "type": "string",
+            "nullable": true
+          },
+          "job": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "title",
+          "free"
+        ]
+      },
+      "PersonDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "knownForDepartment": {
+            "type": "string",
+            "nullable": true
+          },
+          "profileUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "credits": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PersonCreditDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "credits"
+        ]
+      },
+      "SearchResultDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TitleCardDto"
+            }
+          },
+          "page": {
+            "type": "number"
+          },
+          "pageSize": {
+            "type": "number"
+          },
+          "total": {
+            "type": "number"
+          },
+          "totalPages": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "total",
+          "totalPages"
+        ]
+      },
+      "WatchProviderDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "logoUrl": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ]
+      },
+      "AdminTitleSummaryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "movie",
+              "series"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "published",
+              "hidden"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "originalTitle": {
+            "type": "string"
+          },
+          "year": {
+            "type": "number",
+            "nullable": true
+          },
+          "posterUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "maturityRatingId": {
+            "type": "string",
+            "nullable": true
+          },
+          "popularity": {
+            "type": "number"
+          },
+          "lastSyncedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "status",
+          "title",
+          "originalTitle",
+          "popularity"
+        ]
+      },
+      "AdminTitlePageDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminTitleSummaryDto"
+            }
+          },
+          "total": {
+            "type": "number"
+          },
+          "page": {
+            "type": "number"
+          },
+          "pageSize": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "page",
+          "pageSize"
+        ]
+      },
+      "AdminExternalIdDto": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": "string"
+          },
+          "externalId": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string",
+            "nullable": true
+          },
+          "licenseUrl": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "source",
+          "externalId"
+        ]
+      },
+      "CopyrightHintDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Item do Wikidata (ex.: Q19652 = domínio público)."
+          },
+          "label": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "label"
+        ]
+      },
+      "AdminOfferDto": {
+        "type": "object",
+        "properties": {
+          "provider": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "flatrate",
+              "free",
+              "ads",
+              "rent",
+              "buy"
+            ]
+          },
+          "region": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "link": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "provider",
+          "type",
+          "region",
+          "source",
+          "link"
+        ]
+      },
+      "AdminTitleDetailDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "movie",
+              "series"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "published",
+              "hidden"
+            ]
+          },
+          "hiddenReason": {
+            "type": "string",
+            "nullable": true
+          },
+          "title": {
+            "type": "string"
+          },
+          "originalTitle": {
+            "type": "string"
+          },
+          "year": {
+            "type": "number",
+            "nullable": true
+          },
+          "maturityRatingId": {
+            "type": "string",
+            "nullable": true
+          },
+          "posterUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "lastSyncedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "externalIds": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminExternalIdDto"
+            }
+          },
+          "copyrightHints": {
+            "description": "Situação de direitos segundo o Wikidata. Apenas indício para revisão humana.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CopyrightHintDto"
+            }
+          },
+          "offers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminOfferDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "status",
+          "title",
+          "originalTitle",
+          "createdAt",
+          "externalIds",
+          "copyrightHints",
+          "offers"
+        ]
+      },
+      "SetTitleStatusDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "published",
+              "hidden"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "description": "Obrigatório para ocultar."
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "TmdbSearchResultDto": {
+        "type": "object",
+        "properties": {
+          "tmdbId": {
+            "type": "string",
+            "example": "movie/653"
+          },
+          "title": {
+            "type": "string"
+          },
+          "originalTitle": {
+            "type": "string"
+          },
+          "year": {
+            "type": "number",
+            "nullable": true
+          },
+          "posterUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "overview": {
+            "type": "string",
+            "nullable": true
+          },
+          "titleId": {
+            "type": "string",
+            "nullable": true,
+            "description": "Já está no catálogo."
+          }
+        },
+        "required": [
+          "tmdbId",
+          "title",
+          "originalTitle"
+        ]
+      },
+      "ImportTitleDto": {
+        "type": "object",
+        "properties": {
+          "tmdbId": {
+            "type": "string",
+            "example": "movie/653",
+            "description": "Tipo e id do TMDB (movie/ID ou tv/ID)."
+          }
+        },
+        "required": [
+          "tmdbId"
+        ]
+      },
+      "ImportResultDto": {
+        "type": "object",
+        "properties": {
+          "titleId": {
+            "type": "string"
+          },
+          "created": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "titleId",
+          "created"
+        ]
+      },
+      "SyncRunDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "running",
+              "succeeded",
+              "failed"
+            ]
+          },
+          "startedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "finishedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "stats": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "number"
+            }
+          },
+          "error": {
+            "type": "string",
+            "nullable": true
+          },
+          "triggeredBy": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "status",
+          "startedAt",
+          "stats"
+        ]
+      },
+      "QueueStatDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "queued",
+              "running",
+              "succeeded",
+              "failed"
+            ]
+          },
+          "count": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "type",
+          "status",
+          "count"
+        ]
+      },
+      "JobFailureDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "payload": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "attempts": {
+            "type": "number"
+          },
+          "error": {
+            "type": "string",
+            "nullable": true
+          },
+          "finishedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "payload",
+          "attempts"
+        ]
+      },
+      "SyncOverviewDto": {
+        "type": "object",
+        "properties": {
+          "tmdbConfigured": {
+            "type": "boolean"
+          },
+          "runs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SyncRunDto"
+            }
+          },
+          "queue": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QueueStatDto"
+            }
+          },
+          "failures": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/JobFailureDto"
+            }
+          }
+        },
+        "required": [
+          "tmdbConfigured",
+          "runs",
+          "queue",
+          "failures"
+        ]
+      },
+      "TriggerSyncDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "tmdb-lists",
+              "tmdb-changes",
+              "tmdb-reference",
+              "internet-archive",
+              "wikidata",
+              "search-reindex"
+            ]
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "TriggerSyncResultDto": {
+        "type": "object",
+        "properties": {
+          "queued": {
+            "type": "boolean",
+            "description": "Falso se uma execução igual já foi enfileirada há menos de 1 minuto."
+          }
+        },
+        "required": [
+          "queued"
+        ]
+      },
+      "MatchSuggestionDto": {
+        "type": "object",
+        "properties": {
+          "titleId": {
+            "type": "string",
+            "nullable": true
+          },
+          "tmdbId": {
+            "type": "string",
+            "nullable": true
+          },
+          "title": {
+            "type": "string"
+          },
+          "year": {
+            "type": "number",
+            "nullable": true
+          }
+        },
+        "required": [
+          "title"
+        ]
+      },
+      "MatchCandidateDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "internet_archive"
+            ]
+          },
+          "externalId": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "year": {
+            "type": "number",
+            "nullable": true
+          },
+          "licenseUrl": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "posterUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "score": {
+            "type": "number",
+            "nullable": true
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "accepted",
+              "rejected",
+              "created"
+            ]
+          },
+          "suggestion": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MatchSuggestionDto"
+              }
+            ]
+          },
+          "resolvedTitleId": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "source",
+          "externalId",
+          "url",
+          "title",
+          "licenseUrl",
+          "status",
+          "createdAt"
+        ]
+      },
+      "MatchPageDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MatchCandidateDto"
+            }
+          },
+          "total": {
+            "type": "number"
+          },
+          "page": {
+            "type": "number"
+          },
+          "pageSize": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "page",
+          "pageSize"
+        ]
+      },
+      "ResolveMatchDto": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "link",
+              "create",
+              "reject"
+            ],
+            "description": "link: ligar a um título; create: criar título com os dados do acervo; reject: descartar."
+          },
+          "titleId": {
+            "type": "string",
+            "description": "Título do catálogo (para link)."
+          },
+          "tmdbId": {
+            "type": "string",
+            "example": "movie/653",
+            "description": "Importar do TMDB e ligar (para link)."
+          }
+        },
+        "required": [
+          "action"
+        ]
+      },
+      "ResolveMatchResultDto": {
+        "type": "object",
+        "properties": {
+          "titleId": {
+            "type": "string",
+            "nullable": true
+          }
+        }
       }
     }
   }

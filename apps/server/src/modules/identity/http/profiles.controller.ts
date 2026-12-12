@@ -83,7 +83,7 @@ export class ProfilesController {
     @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: SelectProfileDto,
   ): Promise<ProfileDto> {
-    return this.profiles.select(auth.userId, id, dto.pin);
+    return this.profiles.select(auth.userId, auth.sessionId, id, dto.pin);
   }
 }
 

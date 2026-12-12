@@ -1,0 +1,28 @@
+{
+  "results": [
+    {
+      "provider_id": 8,
+      "provider_name": "Netflix",
+      "logo_path": "/logo8.jpg",
+      "display_priorities": {
+        "BR": 1
+      }
+    },
+    {
+      "provider_id": 2,
+      "provider_name": "Apple TV",
+      "logo_path": "/logo2.jpg",
+      "display_priorities": {
+        "BR": 3
+      }
+    },
+    {
+      "provider_id": 300,
+      "provider_name": "Pluto TV",
+      "logo_path": "/logo300.jpg",
+      "display_priorities": {
+        "BR": 10
+      }
+    }
+  ]
+}

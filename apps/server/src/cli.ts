@@ -3,6 +3,12 @@ import { writeFileSync } from 'node:fs';
 import { NestFactory } from '@nestjs/core';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { ApiModule } from './api.module.js';
+import { CatalogCliModule } from './modules/catalog/catalog-cli.module.js';
+import { CatalogSyncService } from './modules/catalog/application/catalog-sync.service.js';
+import { SearchIndexer } from './modules/catalog/application/search-indexer.service.js';
+import { SEARCH_INDEX_EVENT } from './modules/catalog/application/title-importer.service.js';
+import { createFixtureFetch } from './modules/catalog/sources/fixture-fetch.js';
+import type { AppConfig } from './platform/config/config.js';
 import { buildOpenApi, configureApp } from './app.setup.js';
 import { loadEnvFile, parseConfig } from './platform/config/config.js';
 import type { Kysely } from 'kysely';
@@ -13,7 +19,30 @@ const USAGE = `Uso: node dist/cli.js <comando>
   migrate:latest            aplica as migrations pendentes
   migrate:down              reverte a última migration
   grant-role <email> <role> atribui uma função a um usuário (ex.: admin)
-  openapi <arquivo>         gera a especificação OpenAPI em JSON`;
+  openapi <arquivo>         gera a especificação OpenAPI em JSON
+  catalog:import <id...>    importa títulos do TMDB (ex.: movie/653 tv/1399)
+  search:reindex            recria o índice de busca a partir do banco
+  catalog:seed-fixtures <dir>  (fora de produção) importa os títulos fictícios de teste
+  catalog:remove-fixtures   remove os títulos fictícios de teste (ids 1999990001+)`;
+
+/** Ids do TMDB reservados aos títulos fictícios das fixtures de teste. */
+const FIXTURE_IDS = ['movie/1999990001', 'movie/1999990002', 'tv/1999990003'];
+
+async function withCatalog<T>(
+  config: AppConfig,
+  fetchImpl: typeof fetch | undefined,
+  fn: (app: Awaited<ReturnType<typeof NestFactory.createApplicationContext>>) => Promise<T>,
+): Promise<T> {
+  const app = await NestFactory.createApplicationContext(
+    CatalogCliModule.forRoot(config, fetchImpl),
+    { logger: ['error', 'warn'] },
+  );
+  try {
+    return await fn(app);
+  } finally {
+    await app.close();
+  }
+}
 
 loadEnvFile();
 const [command, ...args] = process.argv.slice(2);
@@ -89,6 +118,86 @@ switch (command) {
     writeFileSync(out, `${JSON.stringify(buildOpenApi(app), null, 2)}\n`);
     await app.close();
     console.log(`OpenAPI gerado em ${out}`);
+    break;
+  }
+  case 'catalog:import':
+  case 'catalog:seed-fixtures': {
+    const config = parseConfig();
+    const seeding = command === 'catalog:seed-fixtures';
+    if (seeding && config.NODE_ENV === 'production') {
+      throw new Error('catalog:seed-fixtures não pode ser usado em produção.');
+    }
+    if (seeding && !args[0]) throw new Error(USAGE);
+    const ids = seeding ? FIXTURE_IDS : args;
+    if (!ids.length) throw new Error(USAGE);
+    // Com fixtures, o cliente do TMDB precisa estar "configurado" mesmo sem token real.
+    const effective = seeding
+      ? { ...config, TMDB_API_TOKEN: config.TMDB_API_TOKEN ?? 'fixtures' }
+      : config;
+    await withCatalog(
+      effective,
+      seeding ? createFixtureFetch(args[0]!) : undefined,
+      async (app) => {
+        const sync = app.get(CatalogSyncService);
+        for (const id of ids) {
+          const result = await sync.importFromTmdb(id);
+          console.log(
+            result
+              ? `${id}: ${result.created ? 'criado' : 'atualizado'} (${result.titleId})`
+              : `${id}: ignorado`,
+          );
+        }
+      },
+    );
+    break;
+  }
+  case 'catalog:remove-fixtures': {
+    await withDb(async (db) => {
+      await db.transaction().execute(async (trx) => {
+        const rows = await trx
+          .selectFrom('title_external_ids')
+          .select('title_id')
+          .where('source', '=', 'tmdb')
+          .where('external_id', 'in', FIXTURE_IDS)
+          .execute();
+        const ids = rows.map((r) => r.title_id);
+        if (!ids.length) return;
+        await trx.deleteFrom('titles').where('id', 'in', ids).execute();
+        // O worker remove os títulos do índice de busca.
+        await trx
+          .insertInto('outbox_events')
+          .values(
+            ids.map((titleId) => ({
+              type: SEARCH_INDEX_EVENT,
+              payload: JSON.stringify({ titleId }),
+            })),
+          )
+          .execute();
+      });
+      // Pessoas fictícias usam ids negativos; remove as que ficaram sem créditos.
+      await db
+        .deleteFrom('people')
+        .where('tmdb_id', '<', 0)
+        .where((eb) =>
+          eb.not(
+            eb.exists(
+              eb
+                .selectFrom('title_credits')
+                .select('person_id')
+                .whereRef('person_id', '=', 'people.id'),
+            ),
+          ),
+        )
+        .execute();
+    });
+    console.log('Títulos fictícios removidos.');
+    break;
+  }
+  case 'search:reindex': {
+    const total = await withCatalog(parseConfig(), undefined, (app) =>
+      app.get(SearchIndexer).reindexAll(),
+    );
+    console.log(`${total} títulos indexados.`);
     break;
   }
   default:

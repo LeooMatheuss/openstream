@@ -1,0 +1,12 @@
+{
+  "results": [
+    {
+      "provider_id": 119,
+      "provider_name": "Prime Video",
+      "logo_path": "/logo119.jpg",
+      "display_priorities": {
+        "BR": 2
+      }
+    }
+  ]
+}
