@@ -12,3 +12,9 @@ autorização é sempre da API. O painel é um app separado (superfície de ataq
 
 Apps Android, TV e desktop terão exatamente os mesmos recursos e regras. Renderização no servidor (Fase 2)
 encaminhará os cookies do usuário à API, sem atalhos internos.
+
+## Atualização (Fase 2)
+
+As páginas do catálogo continuam renderizadas no cliente: o conteúdo depende do perfil ativo e não precisa
+ser indexado por buscadores nesta fase. Renderização no servidor será reavaliada quando houver páginas
+públicas.

@@ -6,15 +6,18 @@ import {
 } from '@nestjs/common';
 import { AuditController } from './modules/audit/audit.controller.js';
 import { AuditModule } from './modules/audit/audit.module.js';
+import { CatalogModule } from './modules/catalog/catalog.module.js';
 import { IdentityModule } from './modules/identity/identity.module.js';
 import type { AppConfig } from './platform/config/config.js';
 import { ConfigModule } from './platform/config/config.module.js';
 import { DatabaseModule } from './platform/database/database.module.js';
 import { HealthController } from './platform/health/health.controller.js';
+import { JobsModule } from './platform/jobs/jobs.module.js';
 import { OriginCheckMiddleware } from './platform/http/origin-check.middleware.js';
 import { loggerModule } from './platform/logging.js';
 import { PlatformModule, RateLimitModule } from './platform/platform.module.js';
 import { RedisModule } from './platform/redis/redis.module.js';
+import { SearchModule } from './platform/search/search.client.js';
 import { SettingsController } from './platform/settings/settings.controller.js';
 
 @Module({})
@@ -28,9 +31,12 @@ export class ApiModule implements NestModule {
         DatabaseModule,
         RedisModule,
         PlatformModule,
+        JobsModule,
+        SearchModule,
         RateLimitModule,
         AuditModule,
         IdentityModule,
+        CatalogModule,
       ],
       controllers: [HealthController, AuditController, SettingsController],
     };

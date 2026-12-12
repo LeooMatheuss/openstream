@@ -1,0 +1,57 @@
+{
+  "head": {
+    "vars": ["item", "tmdb", "status", "statusLabel"]
+  },
+  "results": {
+    "bindings": [
+      {
+        "tmdb": {
+          "type": "literal",
+          "value": "653"
+        },
+        "item": {
+          "type": "uri",
+          "value": "http://www.wikidata.org/entity/Q151895"
+        },
+        "status": {
+          "type": "uri",
+          "value": "http://www.wikidata.org/entity/Q50423863"
+        },
+        "statusLabel": {
+          "xml:lang": "pt-br",
+          "type": "literal",
+          "value": "protegido por direitos autorais"
+        }
+      },
+      {
+        "tmdb": {
+          "type": "literal",
+          "value": "598"
+        },
+        "item": {
+          "type": "uri",
+          "value": "http://www.wikidata.org/entity/Q220741"
+        }
+      },
+      {
+        "tmdb": {
+          "type": "literal",
+          "value": "10331"
+        },
+        "item": {
+          "type": "uri",
+          "value": "http://www.wikidata.org/entity/Q623051"
+        },
+        "status": {
+          "type": "uri",
+          "value": "http://www.wikidata.org/entity/Q19652"
+        },
+        "statusLabel": {
+          "xml:lang": "pt-br",
+          "type": "literal",
+          "value": "domínio público"
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,86 @@
+{
+  "id": 1999990001,
+  "adult": false,
+  "title": "Aventura no Jardim",
+  "original_title": "Aventura no Jardim",
+  "original_language": "pt",
+  "overview": "Título fictício de teste: duas formigas atravessam um jardim enorme.",
+  "tagline": "Pequenas, mas corajosas.",
+  "release_date": "2024-03-10",
+  "runtime": 82,
+  "popularity": 40.0,
+  "vote_average": 7.1,
+  "vote_count": 120,
+  "poster_path": null,
+  "backdrop_path": null,
+  "genres": [
+    {
+      "id": 16,
+      "name": "Animação"
+    },
+    {
+      "id": 10751,
+      "name": "Família"
+    }
+  ],
+  "credits": {
+    "cast": [
+      {
+        "id": -21,
+        "name": "Atriz Fictícia",
+        "known_for_department": "Acting",
+        "profile_path": "/p9021.jpg",
+        "character": "Formiga Lia",
+        "order": 0
+      }
+    ],
+    "crew": [
+      {
+        "id": -22,
+        "name": "Diretora Fictícia",
+        "known_for_department": "Directing",
+        "profile_path": "/p9022.jpg",
+        "job": "Director",
+        "department": "Directing"
+      }
+    ]
+  },
+  "release_dates": {
+    "results": [
+      {
+        "iso_3166_1": "BR",
+        "release_dates": [
+          {
+            "certification": "L"
+          }
+        ]
+      }
+    ]
+  },
+  "external_ids": {
+    "imdb_id": null
+  },
+  "watch/providers": {
+    "results": {
+      "BR": {
+        "link": "https://www.themoviedb.org/movie/1999990001/watch?locale=BR",
+        "flatrate": [
+          {
+            "provider_id": 8,
+            "provider_name": "Netflix",
+            "logo_path": "/logo8.jpg",
+            "display_priority": 1
+          }
+        ],
+        "rent": [
+          {
+            "provider_id": 2,
+            "provider_name": "Apple TV",
+            "logo_path": "/logo2.jpg",
+            "display_priority": 3
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,79 @@
+{
+  "id": 653,
+  "adult": false,
+  "title": "Nosferatu",
+  "original_title": "Nosferatu, eine Symphonie des Grauens",
+  "original_language": "de",
+  "overview": "O agente imobiliário Hutter viaja à Transilvânia para vender uma casa ao misterioso Conde Orlok.",
+  "tagline": "",
+  "release_date": "1922-02-16",
+  "runtime": 94,
+  "popularity": 18.2,
+  "vote_average": 7.8,
+  "vote_count": 1900,
+  "poster_path": "/nosferatu-poster.jpg",
+  "backdrop_path": "/nosferatu-backdrop.jpg",
+  "genres": [
+    {
+      "id": 27,
+      "name": "Terror"
+    },
+    {
+      "id": 14,
+      "name": "Fantasia"
+    }
+  ],
+  "credits": {
+    "cast": [
+      {
+        "id": 9011,
+        "name": "Max Schreck",
+        "known_for_department": "Acting",
+        "profile_path": "/p9011.jpg",
+        "character": "Conde Orlok",
+        "order": 0
+      }
+    ],
+    "crew": [
+      {
+        "id": 9012,
+        "name": "F. W. Murnau",
+        "known_for_department": "Directing",
+        "profile_path": "/p9012.jpg",
+        "job": "Director",
+        "department": "Directing"
+      }
+    ]
+  },
+  "release_dates": {
+    "results": [
+      {
+        "iso_3166_1": "BR",
+        "release_dates": [
+          {
+            "certification": "14"
+          }
+        ]
+      }
+    ]
+  },
+  "external_ids": {
+    "imdb_id": "tt0013442"
+  },
+  "watch/providers": {
+    "results": {}
+  },
+  "translations": {
+    "translations": [
+      {
+        "iso_3166_1": "US",
+        "iso_639_1": "en",
+        "data": {
+          "title": "Nosferatu",
+          "overview": "Vampire Count Orlok expresses interest in a new residence.",
+          "tagline": ""
+        }
+      }
+    ]
+  }
+}

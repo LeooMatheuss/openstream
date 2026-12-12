@@ -1,0 +1,118 @@
+{
+  "id": 10331,
+  "adult": false,
+  "title": "A Noite dos Mortos-Vivos",
+  "original_title": "Night of the Living Dead",
+  "original_language": "en",
+  "overview": "Um grupo de pessoas se refugia em uma casa de fazenda enquanto mortos voltam à vida.",
+  "tagline": "",
+  "release_date": "1968-10-01",
+  "runtime": 96,
+  "popularity": 25.4,
+  "vote_average": 7.4,
+  "vote_count": 2100,
+  "poster_path": "/notld-poster.jpg",
+  "backdrop_path": "/notld-backdrop.jpg",
+  "genres": [
+    {
+      "id": 27,
+      "name": "Terror"
+    },
+    {
+      "id": 53,
+      "name": "Thriller"
+    }
+  ],
+  "credits": {
+    "cast": [
+      {
+        "id": 9001,
+        "name": "Duane Jones",
+        "known_for_department": "Acting",
+        "profile_path": "/p9001.jpg",
+        "character": "Ben",
+        "order": 0
+      },
+      {
+        "id": 9002,
+        "name": "Judith O'Dea",
+        "known_for_department": "Acting",
+        "profile_path": "/p9002.jpg",
+        "character": "Barbra",
+        "order": 1
+      }
+    ],
+    "crew": [
+      {
+        "id": 9003,
+        "name": "George A. Romero",
+        "known_for_department": "Directing",
+        "profile_path": "/p9003.jpg",
+        "job": "Director",
+        "department": "Directing"
+      },
+      {
+        "id": 9004,
+        "name": "Equipe Técnica",
+        "known_for_department": "Crew",
+        "profile_path": "/p9004.jpg",
+        "job": "Gaffer",
+        "department": "Writing"
+      }
+    ]
+  },
+  "release_dates": {
+    "results": [
+      {
+        "iso_3166_1": "BR",
+        "release_dates": [
+          {
+            "certification": "16"
+          },
+          {
+            "certification": ""
+          }
+        ]
+      },
+      {
+        "iso_3166_1": "US",
+        "release_dates": [
+          {
+            "certification": "R"
+          }
+        ]
+      }
+    ]
+  },
+  "external_ids": {
+    "imdb_id": "tt0063350"
+  },
+  "watch/providers": {
+    "results": {
+      "BR": {
+        "link": "https://www.themoviedb.org/movie/10331-night-of-the-living-dead/watch?locale=BR",
+        "ads": [
+          {
+            "provider_id": 300,
+            "provider_name": "Pluto TV",
+            "logo_path": "/logo300.jpg",
+            "display_priority": 10
+          }
+        ]
+      }
+    }
+  },
+  "translations": {
+    "translations": [
+      {
+        "iso_3166_1": "US",
+        "iso_639_1": "en",
+        "data": {
+          "title": "Night of the Living Dead",
+          "overview": "A group of people hide from bloodthirsty zombies in a farmhouse.",
+          "tagline": ""
+        }
+      }
+    ]
+  }
+}

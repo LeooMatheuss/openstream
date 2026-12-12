@@ -1,0 +1,90 @@
+{
+  "id": 1999990003,
+  "adult": false,
+  "name": "Crônicas do Vale",
+  "original_name": "Crônicas do Vale",
+  "original_language": "pt",
+  "overview": "Série fictícia de teste sobre uma vila no interior.",
+  "tagline": "",
+  "first_air_date": "2022-05-01",
+  "last_air_date": "2023-06-01",
+  "status": "Ended",
+  "number_of_seasons": 2,
+  "number_of_episodes": 4,
+  "episode_run_time": [45],
+  "popularity": 30.0,
+  "vote_average": 8.0,
+  "vote_count": 60,
+  "poster_path": null,
+  "backdrop_path": null,
+  "genres": [
+    {
+      "id": 18,
+      "name": "Drama"
+    }
+  ],
+  "created_by": [
+    {
+      "id": -31,
+      "name": "Criador Fictício",
+      "profile_path": null
+    }
+  ],
+  "credits": {
+    "cast": [
+      {
+        "id": -32,
+        "name": "Ator Fictício",
+        "known_for_department": "Acting",
+        "profile_path": "/p9032.jpg",
+        "character": "Prefeito",
+        "order": 0
+      }
+    ],
+    "crew": []
+  },
+  "content_ratings": {
+    "results": [
+      {
+        "iso_3166_1": "BR",
+        "rating": "12"
+      }
+    ]
+  },
+  "external_ids": {
+    "imdb_id": null
+  },
+  "watch/providers": {
+    "results": {
+      "BR": {
+        "link": "https://www.themoviedb.org/tv/1999990003/watch?locale=BR",
+        "flatrate": [
+          {
+            "provider_id": 119,
+            "provider_name": "Prime Video",
+            "logo_path": "/logo119.jpg",
+            "display_priority": 2
+          }
+        ]
+      }
+    }
+  },
+  "seasons": [
+    {
+      "season_number": 1,
+      "name": "Temporada 1",
+      "overview": "",
+      "air_date": "2022-05-01",
+      "episode_count": 2,
+      "poster_path": null
+    },
+    {
+      "season_number": 2,
+      "name": "Temporada 2",
+      "overview": "",
+      "air_date": "2023-05-01",
+      "episode_count": 2,
+      "poster_path": null
+    }
+  ]
+}

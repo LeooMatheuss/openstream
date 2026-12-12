@@ -1,0 +1,57 @@
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { normalizeTitle } from '../domain/normalize.js';
+
+/**
+ * `fetch` que responde com arquivos de fixtures em vez de chamar as APIs externas.
+ * Usado pelos testes de integração e pelo comando `catalog:seed-fixtures` (fora de produção).
+ * O código de mapeamento e importação é exatamente o mesmo do uso real.
+ */
+export function createFixtureFetch(dir: string): typeof fetch {
+  const json = (data: unknown, status = 200) =>
+    new Response(JSON.stringify(data), {
+      status,
+      headers: { 'content-type': 'application/json' },
+    });
+  const file = (name: string, fallback?: unknown) => {
+    const path = join(dir, name);
+    if (existsSync(path)) return json(JSON.parse(readFileSync(path, 'utf8')));
+    return fallback === undefined ? json({ status_message: 'not found' }, 404) : json(fallback);
+  };
+  const emptyPage = { page: 1, total_pages: 0, results: [] };
+
+  return async (input: string | URL | Request) => {
+    const url = new URL(input instanceof Request ? input.url : input);
+    const path = url.pathname.replace(/^\/3(?=\/)/, '');
+    const page = url.searchParams.get('page') ?? '1';
+    let m: RegExpMatchArray | null;
+
+    if (path.endsWith('/advancedsearch.php')) {
+      return page === '1'
+        ? file('internet-archive-search.json')
+        : json({ response: { numFound: 0, docs: [] } });
+    }
+    if (path.endsWith('/sparql')) {
+      const query = url.searchParams.get('query') ?? '';
+      return query.includes('P4947')
+        ? file('wikidata-movies.json')
+        : json({ results: { bindings: [] } });
+    }
+    if ((m = path.match(/^\/(movie|tv)\/(\d+)\/season\/(\d+)$/))) {
+      return file(`tmdb-tv-${m[2]}-season-${m[3]}.json`);
+    }
+    if ((m = path.match(/^\/(movie|tv)\/(popular|top_rated|changes)$/))) {
+      return file(`tmdb-${m[1]}-${m[2]}-${page}.json`, emptyPage);
+    }
+    if ((m = path.match(/^\/(movie|tv)\/(\d+)$/))) return file(`tmdb-${m[1]}-${m[2]}.json`);
+    if ((m = path.match(/^\/genre\/(movie|tv)\/list$/))) return file(`tmdb-genre-${m[1]}.json`);
+    if ((m = path.match(/^\/watch\/providers\/(movie|tv)$/))) {
+      return file(`tmdb-providers-${m[1]}.json`);
+    }
+    if ((m = path.match(/^\/search\/(movie|tv)$/))) {
+      const slug = normalizeTitle(url.searchParams.get('query') ?? '').replace(/\s+/g, '-');
+      return file(`tmdb-search-${m[1]}-${slug}.json`, emptyPage);
+    }
+    return json({ status_message: `fixture ausente para ${path}` }, 404);
+  };
+}

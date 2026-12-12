@@ -1,0 +1,34 @@
+# Modelo de dados — Fase 2 (Catálogo)
+
+Migration: `apps/server/src/platform/database/migrations/0002_catalog.ts` (reversível; mantém só a extensão
+`pg_trgm`). Decisões em [ADR 0009](../adr/0009-modelo-de-catalogo-e-ids-externos.md) e
+[ADR 0010](../adr/0010-fila-de-tarefas-no-postgresql.md).
+
+```
+titles 1─N title_localizations         (título e sinopse por idioma)
+   │   1─N title_external_ids          (tmdb · imdb · wikidata · internet_archive)
+   │   N─N genres (title_genres)
+   │   1─N seasons 1─N episodes
+   │   N─N people (title_credits: cast/crew)
+   │   1─N title_offers N─1 watch_providers
+   └── N─1 maturity_ratings
+
+match_candidates (revisão de itens do Internet Archive)   sync_runs   jobs
+sessions.active_profile_id → profiles
+```
+
+## Tabelas
+
+| Tabela                | Destaques                                                                                                                                      |
+| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `titles`              | `kind` movie/series; `status` published/hidden (oculto exige `hidden_reason`); `normalized_title` com índice trigram; imagens como referências |
+| `title_localizations` | Chave `title_id` + `locale` (pt-BR e en-US como reserva)                                                                                       |
+| `title_external_ids`  | Chave `source` + `external_id`: um id externo pertence a um único título; `metadata` jsonb (ex.: licença declarada no acervo)                  |
+| `title_offers`        | Onde assistir por região e tipo (`flatrate`, `free`, `ads`, `rent`, `buy`); link obrigatoriamente `https`; origem `tmdb` ou `internet_archive` |
+| `people`              | `tmdb_id` único; créditos com personagem (elenco) ou função (equipe)                                                                           |
+| `watch_providers`     | Id textual (`tmdb-8`, `internet-archive`)                                                                                                      |
+| `match_candidates`    | Item do acervo, sugestão com pontuação e situação (`pending`, `accepted`, `created`, `rejected`); decisão de quem revisou                      |
+| `sync_runs`           | Cada sincronização: tipo, início/fim, situação, estatísticas, erro e quem disparou                                                             |
+| `jobs`                | Fila: tipo, payload, `status`, tentativas, `run_at`, `locked_until`, `dedupe_key` único                                                        |
+
+Datas sem hora (`release_date`, `air_date`) são lidas como texto `AAAA-MM-DD`, sem conversão de fuso.

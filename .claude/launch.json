@@ -8,6 +8,13 @@
       "port": 4000
     },
     {
+      "name": "worker",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": ["--dir", "apps/server", "start:worker"],
+      "port": 4100,
+      "url": "http://127.0.0.1:4100"
+    },
+    {
       "name": "web",
       "runtimeExecutable": "pnpm",
       "runtimeArgs": ["--dir", "apps/web", "dev"],

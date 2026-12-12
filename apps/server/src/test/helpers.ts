@@ -8,6 +8,11 @@ import { ApiModule } from '../api.module.js';
 import { configureApp } from '../app.setup.js';
 import { parseConfig, type AppConfig } from '../platform/config/config.js';
 import { createDatabase, type Db } from '../platform/database/database.js';
+import { CATALOG_FETCH } from '../modules/catalog/application/catalog-sources.js';
+import { createFixtureFetch } from '../modules/catalog/sources/fixture-fetch.js';
+import { TEST_SEARCH_KEY } from './global-setup.js';
+
+export const FIXTURES_DIR = new URL('../modules/catalog/test/fixtures/', import.meta.url).pathname;
 
 export const ORIGIN = 'http://localhost:3000';
 export const PASSWORD = 'cavalo bateria grampo correto';
@@ -23,6 +28,10 @@ export function testConfig(): AppConfig {
     JWT_SECRET: 'segredo-de-teste-com-mais-de-32-caracteres',
     SMTP_URL: 'smtp://localhost:1025',
     MAIL_FROM: 'Open Stream <teste@openstream.local>',
+    SEARCH_URL: inject('searchUrl'),
+    SEARCH_API_KEY: TEST_SEARCH_KEY,
+    // As APIs externas respondem com fixtures (CATALOG_FETCH); o token só habilita o cliente do TMDB.
+    TMDB_API_TOKEN: 'token-de-teste',
     LOG_LEVEL: 'silent',
   });
 }
@@ -39,7 +48,10 @@ export async function createTestContext(): Promise<TestContext> {
   const config = testConfig();
   const moduleRef = await Test.createTestingModule({
     imports: [ApiModule.forRoot(config)],
-  }).compile();
+  })
+    .overrideProvider(CATALOG_FETCH)
+    .useValue(createFixtureFetch(FIXTURES_DIR))
+    .compile();
   const app = moduleRef.createNestApplication<NestExpressApplication>({ logger: ['error'] });
   configureApp(app, config);
   await app.init();
@@ -62,7 +74,10 @@ export async function createTestContext(): Promise<TestContext> {
 export async function resetState(ctx: TestContext): Promise<void> {
   // DELETE (e não TRUNCATE ... CASCADE): respeita ON DELETE SET NULL de system_settings.updated_by.
   await ctx.db.deleteFrom('users').execute();
-  await sql`TRUNCATE outbox_events, audit_logs`.execute(ctx.db);
+  await sql`TRUNCATE outbox_events, audit_logs, jobs, sync_runs, match_candidates, titles, people, genres CASCADE`.execute(
+    ctx.db,
+  );
+  await ctx.db.deleteFrom('watch_providers').where('id', '<>', 'internet-archive').execute();
   await sql`
     UPDATE system_settings SET value = CASE key
       WHEN 'auth.registration_enabled' THEN 'true'::jsonb

@@ -71,6 +71,7 @@ export interface SessionsTable {
   expires_at: Date;
   revoked_at: Date | null;
   revoked_reason: string | null;
+  active_profile_id: string | null;
 }
 
 export interface RefreshTokensTable {
@@ -152,6 +153,173 @@ export interface OutboxEventsTable {
   failed_at: Date | null;
 }
 
+// ---------- Fase 2: fila de tarefas e catálogo ----------
+
+type JsonObject = ColumnType<Record<string, unknown>, string | undefined, string>;
+type DateOnly = ColumnType<string, string | null | undefined, string | null>;
+
+export type JobStatus = 'queued' | 'running' | 'succeeded' | 'failed';
+export type TitleKind = 'movie' | 'series';
+export type TitleStatus = 'published' | 'hidden';
+export type ExternalSource = 'tmdb' | 'imdb' | 'wikidata' | 'internet_archive';
+export type OfferType = 'flatrate' | 'free' | 'ads' | 'rent' | 'buy';
+export type CreditKind = 'cast' | 'crew';
+export type SyncRunStatus = 'running' | 'succeeded' | 'failed';
+export type MatchStatus = 'pending' | 'accepted' | 'rejected' | 'created';
+
+export interface JobsTable {
+  id: Generated<string>;
+  type: string;
+  payload: JsonObject;
+  status: Generated<JobStatus>;
+  dedupe_key: string | null;
+  run_at: Generated<Date>;
+  locked_until: Date | null;
+  attempts: Generated<number>;
+  max_attempts: Generated<number>;
+  last_error: string | null;
+  created_at: CreatedAt;
+  finished_at: Date | null;
+}
+
+export interface GenresTable {
+  id: number;
+  name: string;
+}
+
+export interface TitlesTable {
+  id: Generated<string>;
+  kind: TitleKind;
+  status: Generated<TitleStatus>;
+  hidden_reason: string | null;
+  original_title: string;
+  normalized_title: string;
+  original_language: string | null;
+  release_date: DateOnly | null;
+  release_year: number | null;
+  end_date: DateOnly | null;
+  runtime_minutes: number | null;
+  maturity_rating_id: string | null;
+  series_status: string | null;
+  season_count: number | null;
+  episode_count: number | null;
+  popularity: Generated<number>;
+  vote_average: ColumnType<string | null, number | null | undefined, number | null>;
+  vote_count: number | null;
+  poster_ref: string | null;
+  backdrop_ref: string | null;
+  last_synced_at: Date | null;
+  wikidata_checked_at: Date | null;
+  created_at: CreatedAt;
+  updated_at: Generated<Date>;
+}
+
+export interface TitleLocalizationsTable {
+  title_id: string;
+  locale: string;
+  title: string;
+  normalized_title: string;
+  overview: string | null;
+  tagline: string | null;
+}
+
+export interface TitleExternalIdsTable {
+  source: ExternalSource;
+  external_id: string;
+  title_id: string;
+  metadata: JsonObject;
+  created_at: CreatedAt;
+}
+
+export interface TitleGenresTable {
+  title_id: string;
+  genre_id: number;
+}
+
+export interface SeasonsTable {
+  id: Generated<string>;
+  title_id: string;
+  season_number: number;
+  name: string | null;
+  overview: string | null;
+  air_date: DateOnly | null;
+  episode_count: number | null;
+  poster_ref: string | null;
+}
+
+export interface EpisodesTable {
+  id: Generated<string>;
+  season_id: string;
+  episode_number: number;
+  name: string | null;
+  overview: string | null;
+  air_date: DateOnly | null;
+  runtime_minutes: number | null;
+  still_ref: string | null;
+}
+
+export interface PeopleTable {
+  id: Generated<string>;
+  tmdb_id: number | null;
+  name: string;
+  known_for_department: string | null;
+  profile_ref: string | null;
+  updated_at: Generated<Date>;
+}
+
+export interface TitleCreditsTable {
+  id: Generated<string>;
+  title_id: string;
+  person_id: string;
+  kind: CreditKind;
+  character: string | null;
+  job: string | null;
+  sort_order: Generated<number>;
+}
+
+export interface WatchProvidersTable {
+  id: string;
+  name: string;
+  logo_ref: string | null;
+  display_priority: Generated<number>;
+}
+
+export interface TitleOffersTable {
+  title_id: string;
+  provider_id: string;
+  region: string;
+  type: OfferType;
+  link: string;
+  source: 'tmdb' | 'internet_archive';
+  external_ref: Generated<string>;
+  updated_at: Generated<Date>;
+}
+
+export interface SyncRunsTable {
+  id: Generated<string>;
+  kind: string;
+  status: Generated<SyncRunStatus>;
+  triggered_by: string | null;
+  started_at: Generated<Date>;
+  finished_at: Date | null;
+  stats: JsonObject;
+  error: string | null;
+}
+
+export interface MatchCandidatesTable {
+  id: Generated<string>;
+  source: 'internet_archive';
+  external_id: string;
+  source_data: ColumnType<Record<string, unknown>, string, string>;
+  suggested_title_id: string | null;
+  score: number | null;
+  status: Generated<MatchStatus>;
+  resolved_title_id: string | null;
+  reviewed_by: string | null;
+  reviewed_at: Date | null;
+  created_at: CreatedAt;
+}
+
 export interface Database {
   users: UsersTable;
   maturity_ratings: MaturityRatingsTable;
@@ -167,9 +335,25 @@ export interface Database {
   system_settings: SystemSettingsTable;
   audit_logs: AuditLogsTable;
   outbox_events: OutboxEventsTable;
+  jobs: JobsTable;
+  genres: GenresTable;
+  titles: TitlesTable;
+  title_localizations: TitleLocalizationsTable;
+  title_external_ids: TitleExternalIdsTable;
+  title_genres: TitleGenresTable;
+  seasons: SeasonsTable;
+  episodes: EpisodesTable;
+  people: PeopleTable;
+  title_credits: TitleCreditsTable;
+  watch_providers: WatchProvidersTable;
+  title_offers: TitleOffersTable;
+  sync_runs: SyncRunsTable;
+  match_candidates: MatchCandidatesTable;
 }
 
 export type User = Selectable<UsersTable>;
 export type Profile = Selectable<ProfilesTable>;
 export type Session = Selectable<SessionsTable>;
 export type NewAuditLog = Insertable<AuditLogsTable>;
+export type Title = Selectable<TitlesTable>;
+export type Job = Selectable<JobsTable>;

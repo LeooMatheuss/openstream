@@ -8,6 +8,8 @@ import { api } from '@/lib/api';
 import { selectedProfile } from '@/lib/profile';
 
 const LINKS = [
+  { href: '/navegar', label: 'Início' },
+  { href: '/buscar', label: 'Buscar' },
   { href: '/perfis', label: 'Perfis' },
   { href: '/conta', label: 'Conta' },
 ];
@@ -26,7 +28,7 @@ export function AppHeader() {
   return (
     <header className="border-b border-border bg-bg/80 backdrop-blur">
       <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
-        <Link href="/perfis" aria-label="Open Stream">
+        <Link href="/navegar" aria-label="Open Stream, início">
           <Logo className="text-lg" />
         </Link>
         <nav aria-label="Principal" className="flex items-center gap-1 text-sm">

@@ -1,0 +1,188 @@
+import { Inject, Injectable } from '@nestjs/common';
+import { KYSELY, type Db } from '../../../platform/database/database.js';
+import type { OutboxHandler } from '../../../platform/outbox/outbox.processor.js';
+import { SearchClient } from '../../../platform/search/search.client.js';
+import { CatalogSources } from './catalog-sources.js';
+import { pickLocalization } from './localization.js';
+import { SEARCH_INDEX_EVENT } from './title-importer.service.js';
+
+export const TITLES_INDEX = 'titles';
+
+/** Documento do índice de busca: só o necessário para buscar, filtrar e exibir o cartão. */
+export interface TitleDocument {
+  id: string;
+  kind: 'movie' | 'series';
+  title: string;
+  originalTitle: string;
+  otherTitles: string[];
+  overview: string | null;
+  year: number | null;
+  genreIds: number[];
+  genres: string[];
+  /** Ausente quando o título não tem classificação (fica fora dos perfis com limite). */
+  maturityAge?: number;
+  maturityRatingId: string | null;
+  providerIds: string[];
+  free: boolean;
+  people: string[];
+  popularity: number;
+  posterRef: string | null;
+}
+
+export const TITLES_INDEX_SETTINGS = {
+  searchableAttributes: ['title', 'originalTitle', 'otherTitles', 'people', 'overview'],
+  filterableAttributes: ['kind', 'genreIds', 'year', 'maturityAge', 'providerIds', 'free'],
+  sortableAttributes: ['popularity', 'year'],
+  rankingRules: ['words', 'typo', 'proximity', 'attribute', 'sort', 'exactness', 'popularity:desc'],
+  typoTolerance: { minWordSizeForTypos: { oneTypo: 4, twoTypos: 8 } },
+  pagination: { maxTotalHits: 2000 },
+};
+
+const BATCH = 500;
+
+/** Mantém o índice de busca em sincronia com o banco (eventos da outbox e reindexação completa). */
+@Injectable()
+export class SearchIndexer {
+  constructor(
+    @Inject(KYSELY) private readonly db: Db,
+    private readonly search: SearchClient,
+    private readonly sources: CatalogSources,
+  ) {}
+
+  async ensureIndex(): Promise<void> {
+    await this.search.ensureIndex(TITLES_INDEX, 'id', TITLES_INDEX_SETTINGS);
+  }
+
+  /** Atualiza um título no índice; títulos ocultos ou removidos saem do índice. */
+  async indexTitle(titleId: string): Promise<void> {
+    const [doc] = await this.buildDocuments([titleId]);
+    if (doc)
+      await this.search.addDocuments(TITLES_INDEX, [doc as unknown as Record<string, unknown>]);
+    else await this.search.deleteDocument(TITLES_INDEX, titleId);
+  }
+
+  /** Recria o índice inteiro a partir do banco. Retorna quantos títulos foram indexados. */
+  async reindexAll(): Promise<number> {
+    await this.ensureIndex();
+    const clear = await this.search.deleteAllDocuments(TITLES_INDEX);
+    await this.search.waitForTask(clear.taskUid);
+    let total = 0;
+    let lastId: string | null = null;
+    for (;;) {
+      const ids = await this.db
+        .selectFrom('titles')
+        .select('id')
+        .where('status', '=', 'published')
+        .$if(lastId !== null, (qb) => qb.where('id', '>', lastId!))
+        .orderBy('id')
+        .limit(BATCH)
+        .execute();
+      if (!ids.length) break;
+      const docs = await this.buildDocuments(ids.map((r) => r.id));
+      const task = await this.search.addDocuments(
+        TITLES_INDEX,
+        docs as unknown as Record<string, unknown>[],
+      );
+      await this.search.waitForTask(task.taskUid, { timeoutMs: 120_000 });
+      total += docs.length;
+      lastId = ids[ids.length - 1]!.id;
+    }
+    return total;
+  }
+
+  async buildDocuments(ids: string[]): Promise<TitleDocument[]> {
+    if (!ids.length) return [];
+    const titles = await this.db
+      .selectFrom('titles as t')
+      .leftJoin('maturity_ratings as m', 'm.id', 't.maturity_rating_id')
+      .select([
+        't.id',
+        't.kind',
+        't.original_title',
+        't.release_year',
+        't.maturity_rating_id',
+        't.popularity',
+        't.poster_ref',
+        'm.min_age',
+      ])
+      .where('t.id', 'in', ids)
+      .where('t.status', '=', 'published')
+      .execute();
+    if (!titles.length) return [];
+    const found = titles.map((t) => t.id);
+
+    const [localizations, genres, offers, people] = await Promise.all([
+      this.db
+        .selectFrom('title_localizations')
+        .select(['title_id', 'locale', 'title', 'overview'])
+        .where('title_id', 'in', found)
+        .execute(),
+      this.db
+        .selectFrom('title_genres as tg')
+        .innerJoin('genres as g', 'g.id', 'tg.genre_id')
+        .select(['tg.title_id', 'g.id', 'g.name'])
+        .where('tg.title_id', 'in', found)
+        .execute(),
+      this.db
+        .selectFrom('title_offers')
+        .select(['title_id', 'provider_id', 'type'])
+        .where('title_id', 'in', found)
+        .where('region', '=', this.sources.region)
+        .execute(),
+      this.db
+        .selectFrom('title_credits as c')
+        .innerJoin('people as p', 'p.id', 'c.person_id')
+        .select(['c.title_id', 'p.name'])
+        .where('c.title_id', 'in', found)
+        .where((eb) =>
+          eb.or([eb('c.sort_order', '<', 8), eb('c.job', 'in', ['Director', 'Creator'])]),
+        )
+        .execute(),
+    ]);
+    const group = <T extends { title_id: string }>(rows: T[]) => {
+      const map = new Map<string, T[]>();
+      for (const row of rows) map.set(row.title_id, [...(map.get(row.title_id) ?? []), row]);
+      return map;
+    };
+    const locByTitle = group(localizations);
+    const genresByTitle = group(genres);
+    const offersByTitle = group(offers);
+    const peopleByTitle = group(people);
+
+    return titles.map((t) => {
+      const locs = locByTitle.get(t.id) ?? [];
+      const main = pickLocalization(locs, 'pt-BR');
+      const titleOffers = offersByTitle.get(t.id) ?? [];
+      const titleGenres = genresByTitle.get(t.id) ?? [];
+      return {
+        id: t.id,
+        kind: t.kind,
+        title: main?.title ?? t.original_title,
+        originalTitle: t.original_title,
+        otherTitles: [...new Set(locs.map((l) => l.title))].filter((n) => n !== main?.title),
+        overview: main?.overview?.slice(0, 500) ?? null,
+        year: t.release_year,
+        genreIds: titleGenres.map((g) => g.id),
+        genres: titleGenres.map((g) => g.name),
+        ...(t.min_age !== null ? { maturityAge: t.min_age } : {}),
+        maturityRatingId: t.maturity_rating_id,
+        providerIds: [...new Set(titleOffers.map((o) => o.provider_id))],
+        free: titleOffers.some((o) => o.type === 'free' || o.type === 'ads'),
+        people: [...new Set((peopleByTitle.get(t.id) ?? []).map((p) => p.name))],
+        popularity: t.popularity,
+        posterRef: t.poster_ref,
+      };
+    });
+  }
+}
+
+/** Handler da outbox: cada mudança de título atualiza o índice. */
+@Injectable()
+export class SearchIndexOutboxHandler implements OutboxHandler {
+  readonly type = SEARCH_INDEX_EVENT;
+  constructor(private readonly indexer: SearchIndexer) {}
+
+  async handle(payload: Record<string, unknown>): Promise<void> {
+    await this.indexer.indexTitle(String(payload.titleId));
+  }
+}

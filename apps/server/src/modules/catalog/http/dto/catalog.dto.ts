@@ -1,0 +1,239 @@
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { Transform, Type } from 'class-transformer';
+import {
+  IsBoolean,
+  IsIn,
+  IsInt,
+  IsOptional,
+  IsString,
+  Matches,
+  Max,
+  MaxLength,
+  Min,
+} from 'class-validator';
+
+export const TITLE_KINDS = ['movie', 'series'] as const;
+export const OFFER_TYPES = ['flatrate', 'free', 'ads', 'rent', 'buy'] as const;
+
+export class TitleCardDto {
+  @ApiProperty() id: string;
+  @ApiProperty({ enum: TITLE_KINDS }) kind: 'movie' | 'series';
+  @ApiProperty() title: string;
+  @ApiPropertyOptional({ nullable: true, type: Number }) year: number | null;
+  @ApiPropertyOptional({ nullable: true, type: String }) posterUrl: string | null;
+  @ApiPropertyOptional({ nullable: true, type: String }) maturityRatingId: string | null;
+  @ApiProperty({ description: 'Disponível gratuitamente (acervo aberto ou serviço com anúncios).' })
+  free: boolean;
+}
+
+export class HomeRowDto {
+  @ApiProperty() key: string;
+  @ApiProperty() title: string;
+  @ApiPropertyOptional({ nullable: true, type: Number }) genreId: number | null;
+  @ApiProperty({ type: [TitleCardDto] }) items: TitleCardDto[];
+}
+
+export class HomeDto {
+  @ApiProperty({ type: [HomeRowDto] }) rows: HomeRowDto[];
+}
+
+export class GenreDto {
+  @ApiProperty() id: number;
+  @ApiProperty() name: string;
+}
+
+export class MaturityDto {
+  @ApiProperty() id: string;
+  @ApiProperty() code: string;
+  @ApiProperty() label: string;
+}
+
+export class CastDto {
+  @ApiProperty() personId: string;
+  @ApiProperty() name: string;
+  @ApiPropertyOptional({ nullable: true, type: String }) character: string | null;
+  @ApiPropertyOptional({ nullable: true, type: String }) profileUrl: string | null;
+}
+
+export class CrewDto {
+  @ApiProperty() personId: string;
+  @ApiProperty() name: string;
+  @ApiProperty() job: string;
+  @ApiPropertyOptional({ nullable: true, type: String }) profileUrl: string | null;
+}
+
+export class SeasonSummaryDto {
+  @ApiProperty() number: number;
+  @ApiPropertyOptional({ nullable: true, type: String }) name: string | null;
+  @ApiPropertyOptional({ nullable: true, type: Number }) episodeCount: number | null;
+  @ApiPropertyOptional({ nullable: true, type: String }) airDate: string | null;
+  @ApiPropertyOptional({ nullable: true, type: String }) posterUrl: string | null;
+}
+
+export class WatchProviderOfferDto {
+  @ApiProperty() id: string;
+  @ApiProperty() name: string;
+  @ApiPropertyOptional({ nullable: true, type: String }) logoUrl: string | null;
+  @ApiProperty({ enum: OFFER_TYPES, isArray: true }) types: string[];
+}
+
+export class ArchiveOfferDto {
+  @ApiProperty() identifier: string;
+  @ApiProperty() url: string;
+  @ApiPropertyOptional({ nullable: true, type: String }) title: string | null;
+  @ApiPropertyOptional({ nullable: true, type: String }) licenseUrl: string | null;
+}
+
+export class WatchOptionsDto {
+  @ApiProperty() region: string;
+  @ApiPropertyOptional({
+    nullable: true,
+    type: String,
+    description: 'Página "onde assistir" do TMDB (dados da JustWatch).',
+  })
+  link: string | null;
+  @ApiProperty({ type: [WatchProviderOfferDto] }) providers: WatchProviderOfferDto[];
+  @ApiProperty({ type: [ArchiveOfferDto] }) archive: ArchiveOfferDto[];
+}
+
+export class ExternalLinkDto {
+  @ApiProperty({ enum: ['tmdb', 'imdb', 'wikidata', 'internet_archive'] }) source: string;
+  @ApiProperty() url: string;
+}
+
+export class TitleDetailDto {
+  @ApiProperty() id: string;
+  @ApiProperty({ enum: TITLE_KINDS }) kind: 'movie' | 'series';
+  @ApiProperty() title: string;
+  @ApiProperty() originalTitle: string;
+  @ApiPropertyOptional({ nullable: true, type: String }) overview: string | null;
+  @ApiPropertyOptional({ nullable: true, type: String }) tagline: string | null;
+  @ApiPropertyOptional({ nullable: true, type: Number }) year: number | null;
+  @ApiPropertyOptional({ nullable: true, type: String }) releaseDate: string | null;
+  @ApiPropertyOptional({ nullable: true, type: String }) endDate: string | null;
+  @ApiPropertyOptional({ nullable: true, type: Number }) runtimeMinutes: number | null;
+  @ApiPropertyOptional({ nullable: true, type: String }) seriesStatus: string | null;
+  @ApiPropertyOptional({ nullable: true, type: Number }) seasonCount: number | null;
+  @ApiPropertyOptional({ nullable: true, type: Number }) episodeCount: number | null;
+  @ApiPropertyOptional({ nullable: true, type: Number }) voteAverage: number | null;
+  @ApiPropertyOptional({ nullable: true, type: Number }) voteCount: number | null;
+  @ApiPropertyOptional({ nullable: true, type: MaturityDto }) maturityRating: MaturityDto | null;
+  @ApiProperty({ type: [GenreDto] }) genres: GenreDto[];
+  @ApiPropertyOptional({ nullable: true, type: String }) posterUrl: string | null;
+  @ApiPropertyOptional({ nullable: true, type: String }) backdropUrl: string | null;
+  @ApiProperty({ type: [CastDto] }) cast: CastDto[];
+  @ApiProperty({ type: [CrewDto] }) crew: CrewDto[];
+  @ApiProperty({ type: [SeasonSummaryDto] }) seasons: SeasonSummaryDto[];
+  @ApiProperty({ type: WatchOptionsDto }) watch: WatchOptionsDto;
+  @ApiProperty({ type: [ExternalLinkDto] }) externalLinks: ExternalLinkDto[];
+}
+
+export class EpisodeDto {
+  @ApiProperty() number: number;
+  @ApiPropertyOptional({ nullable: true, type: String }) name: string | null;
+  @ApiPropertyOptional({ nullable: true, type: String }) overview: string | null;
+  @ApiPropertyOptional({ nullable: true, type: String }) airDate: string | null;
+  @ApiPropertyOptional({ nullable: true, type: Number }) runtimeMinutes: number | null;
+  @ApiPropertyOptional({ nullable: true, type: String }) stillUrl: string | null;
+}
+
+export class SeasonDetailDto {
+  @ApiProperty() number: number;
+  @ApiPropertyOptional({ nullable: true, type: String }) name: string | null;
+  @ApiPropertyOptional({ nullable: true, type: String }) overview: string | null;
+  @ApiPropertyOptional({ nullable: true, type: String }) airDate: string | null;
+  @ApiPropertyOptional({ nullable: true, type: String }) posterUrl: string | null;
+  @ApiProperty({ type: [EpisodeDto] }) episodes: EpisodeDto[];
+}
+
+export class PersonCreditDto extends TitleCardDto {
+  @ApiPropertyOptional({ nullable: true, type: String }) character: string | null;
+  @ApiPropertyOptional({ nullable: true, type: String }) job: string | null;
+}
+
+export class PersonDto {
+  @ApiProperty() id: string;
+  @ApiProperty() name: string;
+  @ApiPropertyOptional({ nullable: true, type: String }) knownForDepartment: string | null;
+  @ApiPropertyOptional({ nullable: true, type: String }) profileUrl: string | null;
+  @ApiProperty({ type: [PersonCreditDto] }) credits: PersonCreditDto[];
+}
+
+export class WatchProviderDto {
+  @ApiProperty() id: string;
+  @ApiProperty() name: string;
+  @ApiPropertyOptional({ nullable: true, type: String }) logoUrl: string | null;
+}
+
+export class SearchQueryDto {
+  @ApiPropertyOptional({
+    description: 'Texto (título, elenco, sinopse). Vazio = navegar por filtros.',
+  })
+  @IsOptional()
+  @IsString()
+  @MaxLength(200)
+  q?: string;
+
+  @ApiPropertyOptional({ enum: TITLE_KINDS })
+  @IsOptional()
+  @IsIn(TITLE_KINDS)
+  kind?: 'movie' | 'series';
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  genreId?: number;
+
+  @ApiPropertyOptional({ description: 'Id do serviço (ex.: tmdb-8, internet-archive).' })
+  @IsOptional()
+  @Matches(/^[a-z0-9-]{1,40}$/)
+  providerId?: string;
+
+  @ApiPropertyOptional({ description: 'Somente títulos gratuitos.' })
+  @IsOptional()
+  @Transform(({ value }) => value === true || value === 'true')
+  @IsBoolean()
+  free?: boolean;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1870)
+  @Max(2100)
+  yearFrom?: number;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1870)
+  @Max(2100)
+  yearTo?: number;
+
+  @ApiPropertyOptional({ default: 1, minimum: 1 })
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(100)
+  page: number = 1;
+
+  @ApiPropertyOptional({ default: 24, minimum: 1, maximum: 60 })
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(60)
+  pageSize: number = 24;
+}
+
+export class SearchResultDto {
+  @ApiProperty({ type: [TitleCardDto] }) items: TitleCardDto[];
+  @ApiProperty() page: number;
+  @ApiProperty() pageSize: number;
+  @ApiProperty() total: number;
+  @ApiProperty() totalPages: number;
+}

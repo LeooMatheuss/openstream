@@ -28,6 +28,10 @@ Formato `application/problem+json` (RFC 9457) com `code` estável para os client
 }
 ```
 
+Códigos do catálogo (Fase 2): `PROFILE_NOT_SELECTED` (409: escolha um perfil antes), `SEARCH_UNAVAILABLE` (503),
+`HIDDEN_REASON_REQUIRED`, `TMDB_NOT_CONFIGURED`, `TMDB_IMPORT_FAILED`, `TMDB_IMPORT_REJECTED`,
+`MATCH_ALREADY_RESOLVED`, `MATCH_TARGET_REQUIRED`.
+
 Códigos da Fase 1: `VALIDATION_FAILED`, `WEAK_PASSWORD`, `INVALID_CREDENTIALS`, `EMAIL_NOT_VERIFIED`,
 `ACCOUNT_BLOCKED`, `ACCOUNT_TEMPORARILY_LOCKED`, `RATE_LIMITED`, `INVALID_TOKEN`, `INVALID_CURRENT_PASSWORD`,
 `REGISTRATION_DISABLED`, `PROFILE_LIMIT_REACHED`, `PROFILE_NAME_TAKEN`, `LAST_PROFILE`,
@@ -43,6 +47,8 @@ Códigos da Fase 1: `VALIDATION_FAILED`, `WEAK_PASSWORD`, `INVALID_CREDENTIALS`,
 | `auth/reset-password`, `auth/verify-email`                          | 10 e 20 por hora                                            |
 | `auth/refresh`                                                      | 60 por minuto                                               |
 | Seleção de perfil com PIN                                           | 5 tentativas por perfil a cada 15 min                       |
+| `search`                                                            | 120 por minuto                                              |
+| `admin/catalog/tmdb/search`, `admin/catalog/import`                 | 60 e 30 por minuto                                          |
 
 Ao exceder: `429` com cabeçalho `Retry-After`.
 
@@ -52,6 +58,19 @@ Ao exceder: `429` com cabeçalho `Retry-After`.
 `me` (GET/PATCH, password, deletion, sessions), `me/profiles` (CRUD e select), `maturity-ratings`,
 `admin/users` (lista, detalhe, block, unblock, roles, sessions), `admin/roles`, `admin/audit-logs`, `admin/settings`.
 Detalhes de cada um no OpenAPI.
+
+## Endpoints da Fase 2
+
+Exigem um perfil escolhido na sessão ([ADR 0012](adr/0012-perfil-ativo-na-sessao.md)); a classificação
+indicativa do perfil é aplicada no servidor (título acima do limite responde 404):
+`catalog/home` (fileiras), `titles/:id`, `titles/:id/seasons/:number`, `people/:id`,
+`search` (`q`, `kind`, `genreId`, `providerId`, `free`, paginação), `genres`, `watch-providers`.
+
+Painel (`catalog.read` / `catalog.manage`): `admin/catalog/titles` (lista, detalhe, `status`),
+`admin/catalog/tmdb/search`, `admin/catalog/import`, `admin/catalog/sync` (GET visão geral, POST dispara —
+responde 202), `admin/catalog/matches` (lista e `resolve`).
+
+Imagens vêm como URLs absolutas das fontes (`image.tmdb.org`, `archive.org`).
 
 ## Versionamento
 

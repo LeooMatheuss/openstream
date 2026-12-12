@@ -50,7 +50,9 @@ test('cadastro, confirmação por e-mail, login, perfis e saída', async ({ page
   await page.getByRole('textbox', { name: 'PIN' }).fill('2468');
   await page.getByRole('button', { name: 'Abrir perfil' }).click();
 
-  await expect(page).toHaveURL(/\/conta$/);
+  // Depois de escolher o perfil, a pessoa chega ao catálogo.
+  await expect(page).toHaveURL(/\/navegar$/);
+  await page.getByRole('link', { name: 'Conta' }).click();
   await expect(page.getByText(email)).toBeVisible();
   await expect(page.getByText('este dispositivo')).toBeVisible();
 

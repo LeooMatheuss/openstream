@@ -483,6 +483,262 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/catalog/home": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Página inicial: fileiras de títulos para o perfil ativo */
+        get: operations["Catalog_home"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/titles/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Detalhes de um título */
+        get: operations["Catalog_title"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/titles/{id}/seasons/{number}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Episódios de uma temporada */
+        get: operations["Catalog_season"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/people/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Pessoa e seus títulos no catálogo */
+        get: operations["Catalog_person"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Buscar e filtrar títulos */
+        get: operations["Catalog_search"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/genres": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Gêneros com títulos disponíveis para o perfil ativo */
+        get: operations["Catalog_genres"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/watch-providers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Serviços com títulos disponíveis na região */
+        get: operations["Catalog_watchProviders"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/catalog/titles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Listar títulos do catálogo */
+        get: operations["CatalogAdmin_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/catalog/titles/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Detalhes de um título (ids externos, ofertas, indícios de direitos) */
+        get: operations["CatalogAdmin_detail"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/catalog/titles/{id}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Publicar ou ocultar um título (ocultar exige motivo) */
+        post: operations["CatalogAdmin_setStatus"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/catalog/tmdb/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Buscar títulos no TMDB para importar */
+        get: operations["CatalogAdmin_searchTmdb"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/catalog/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Importar (ou atualizar) um título do TMDB */
+        post: operations["CatalogAdmin_importTitle"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/catalog/sync": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Execuções de sincronização e situação da fila */
+        get: operations["CatalogAdmin_syncOverview"];
+        put?: never;
+        /** Enfileirar uma sincronização */
+        post: operations["CatalogAdmin_triggerSync"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/catalog/matches": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Correspondências do Internet Archive para revisão */
+        get: operations["CatalogAdmin_matches"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/catalog/matches/{id}/resolve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Resolver uma correspondência (ligar, criar título ou descartar) */
+        post: operations["CatalogAdmin_resolve"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -722,6 +978,336 @@ export interface components {
             description?: string | null;
             isSystem: boolean;
             permissions: string[];
+        };
+        TitleCardDto: {
+            id: string;
+            /** @enum {string} */
+            kind: "movie" | "series";
+            title: string;
+            year?: number | null;
+            posterUrl?: string | null;
+            maturityRatingId?: string | null;
+            /** @description Disponível gratuitamente (acervo aberto ou serviço com anúncios). */
+            free: boolean;
+        };
+        HomeRowDto: {
+            key: string;
+            title: string;
+            genreId?: number | null;
+            items: components["schemas"]["TitleCardDto"][];
+        };
+        HomeDto: {
+            rows: components["schemas"]["HomeRowDto"][];
+        };
+        MaturityDto: {
+            id: string;
+            code: string;
+            label: string;
+        };
+        GenreDto: {
+            id: number;
+            name: string;
+        };
+        CastDto: {
+            personId: string;
+            name: string;
+            character?: string | null;
+            profileUrl?: string | null;
+        };
+        CrewDto: {
+            personId: string;
+            name: string;
+            job: string;
+            profileUrl?: string | null;
+        };
+        SeasonSummaryDto: {
+            number: number;
+            name?: string | null;
+            episodeCount?: number | null;
+            airDate?: string | null;
+            posterUrl?: string | null;
+        };
+        WatchProviderOfferDto: {
+            id: string;
+            name: string;
+            logoUrl?: string | null;
+            types: ("flatrate" | "free" | "ads" | "rent" | "buy")[];
+        };
+        ArchiveOfferDto: {
+            identifier: string;
+            url: string;
+            title?: string | null;
+            licenseUrl?: string | null;
+        };
+        WatchOptionsDto: {
+            region: string;
+            /** @description Página "onde assistir" do TMDB (dados da JustWatch). */
+            link?: string | null;
+            providers: components["schemas"]["WatchProviderOfferDto"][];
+            archive: components["schemas"]["ArchiveOfferDto"][];
+        };
+        ExternalLinkDto: {
+            /** @enum {string} */
+            source: "tmdb" | "imdb" | "wikidata" | "internet_archive";
+            url: string;
+        };
+        TitleDetailDto: {
+            id: string;
+            /** @enum {string} */
+            kind: "movie" | "series";
+            title: string;
+            originalTitle: string;
+            overview?: string | null;
+            tagline?: string | null;
+            year?: number | null;
+            releaseDate?: string | null;
+            endDate?: string | null;
+            runtimeMinutes?: number | null;
+            seriesStatus?: string | null;
+            seasonCount?: number | null;
+            episodeCount?: number | null;
+            voteAverage?: number | null;
+            voteCount?: number | null;
+            maturityRating?: components["schemas"]["MaturityDto"] | null;
+            genres: components["schemas"]["GenreDto"][];
+            posterUrl?: string | null;
+            backdropUrl?: string | null;
+            cast: components["schemas"]["CastDto"][];
+            crew: components["schemas"]["CrewDto"][];
+            seasons: components["schemas"]["SeasonSummaryDto"][];
+            watch: components["schemas"]["WatchOptionsDto"];
+            externalLinks: components["schemas"]["ExternalLinkDto"][];
+        };
+        EpisodeDto: {
+            number: number;
+            name?: string | null;
+            overview?: string | null;
+            airDate?: string | null;
+            runtimeMinutes?: number | null;
+            stillUrl?: string | null;
+        };
+        SeasonDetailDto: {
+            number: number;
+            name?: string | null;
+            overview?: string | null;
+            airDate?: string | null;
+            posterUrl?: string | null;
+            episodes: components["schemas"]["EpisodeDto"][];
+        };
+        PersonCreditDto: {
+            id: string;
+            /** @enum {string} */
+            kind: "movie" | "series";
+            title: string;
+            year?: number | null;
+            posterUrl?: string | null;
+            maturityRatingId?: string | null;
+            /** @description Disponível gratuitamente (acervo aberto ou serviço com anúncios). */
+            free: boolean;
+            character?: string | null;
+            job?: string | null;
+        };
+        PersonDto: {
+            id: string;
+            name: string;
+            knownForDepartment?: string | null;
+            profileUrl?: string | null;
+            credits: components["schemas"]["PersonCreditDto"][];
+        };
+        SearchResultDto: {
+            items: components["schemas"]["TitleCardDto"][];
+            page: number;
+            pageSize: number;
+            total: number;
+            totalPages: number;
+        };
+        WatchProviderDto: {
+            id: string;
+            name: string;
+            logoUrl?: string | null;
+        };
+        AdminTitleSummaryDto: {
+            id: string;
+            /** @enum {string} */
+            kind: "movie" | "series";
+            /** @enum {string} */
+            status: "published" | "hidden";
+            title: string;
+            originalTitle: string;
+            year?: number | null;
+            posterUrl?: string | null;
+            maturityRatingId?: string | null;
+            popularity: number;
+            /** Format: date-time */
+            lastSyncedAt?: string | null;
+        };
+        AdminTitlePageDto: {
+            items: components["schemas"]["AdminTitleSummaryDto"][];
+            total: number;
+            page: number;
+            pageSize: number;
+        };
+        AdminExternalIdDto: {
+            source: string;
+            externalId: string;
+            url?: string | null;
+            licenseUrl?: string | null;
+        };
+        CopyrightHintDto: {
+            /** @description Item do Wikidata (ex.: Q19652 = domínio público). */
+            id: string;
+            label: string;
+        };
+        AdminOfferDto: {
+            provider: string;
+            /** @enum {string} */
+            type: "flatrate" | "free" | "ads" | "rent" | "buy";
+            region: string;
+            source: string;
+            link: string;
+        };
+        AdminTitleDetailDto: {
+            id: string;
+            /** @enum {string} */
+            kind: "movie" | "series";
+            /** @enum {string} */
+            status: "published" | "hidden";
+            hiddenReason?: string | null;
+            title: string;
+            originalTitle: string;
+            year?: number | null;
+            maturityRatingId?: string | null;
+            posterUrl?: string | null;
+            /** Format: date-time */
+            lastSyncedAt?: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            externalIds: components["schemas"]["AdminExternalIdDto"][];
+            /** @description Situação de direitos segundo o Wikidata. Apenas indício para revisão humana. */
+            copyrightHints: components["schemas"]["CopyrightHintDto"][];
+            offers: components["schemas"]["AdminOfferDto"][];
+        };
+        SetTitleStatusDto: {
+            /** @enum {string} */
+            status: "published" | "hidden";
+            /** @description Obrigatório para ocultar. */
+            reason?: string;
+        };
+        TmdbSearchResultDto: {
+            /** @example movie/653 */
+            tmdbId: string;
+            title: string;
+            originalTitle: string;
+            year?: number | null;
+            posterUrl?: string | null;
+            overview?: string | null;
+            /** @description Já está no catálogo. */
+            titleId?: string | null;
+        };
+        ImportTitleDto: {
+            /**
+             * @description Tipo e id do TMDB (movie/ID ou tv/ID).
+             * @example movie/653
+             */
+            tmdbId: string;
+        };
+        ImportResultDto: {
+            titleId: string;
+            created: boolean;
+        };
+        SyncRunDto: {
+            id: string;
+            kind: string;
+            /** @enum {string} */
+            status: "running" | "succeeded" | "failed";
+            /** Format: date-time */
+            startedAt: string;
+            /** Format: date-time */
+            finishedAt?: string | null;
+            stats: {
+                [key: string]: number;
+            };
+            error?: string | null;
+            triggeredBy?: string | null;
+        };
+        QueueStatDto: {
+            type: string;
+            /** @enum {string} */
+            status: "queued" | "running" | "succeeded" | "failed";
+            count: number;
+        };
+        JobFailureDto: {
+            id: string;
+            type: string;
+            payload: {
+                [key: string]: unknown;
+            };
+            attempts: number;
+            error?: string | null;
+            /** Format: date-time */
+            finishedAt?: string | null;
+        };
+        SyncOverviewDto: {
+            tmdbConfigured: boolean;
+            runs: components["schemas"]["SyncRunDto"][];
+            queue: components["schemas"]["QueueStatDto"][];
+            failures: components["schemas"]["JobFailureDto"][];
+        };
+        TriggerSyncDto: {
+            /** @enum {string} */
+            kind: "tmdb-lists" | "tmdb-changes" | "tmdb-reference" | "internet-archive" | "wikidata" | "search-reindex";
+        };
+        TriggerSyncResultDto: {
+            /** @description Falso se uma execução igual já foi enfileirada há menos de 1 minuto. */
+            queued: boolean;
+        };
+        MatchSuggestionDto: {
+            titleId?: string | null;
+            tmdbId?: string | null;
+            title: string;
+            year?: number | null;
+        };
+        MatchCandidateDto: {
+            id: string;
+            /** @enum {string} */
+            source: "internet_archive";
+            externalId: string;
+            url: string;
+            title: string;
+            year?: number | null;
+            licenseUrl: string;
+            description?: string | null;
+            posterUrl?: string | null;
+            score?: number | null;
+            /** @enum {string} */
+            status: "pending" | "accepted" | "rejected" | "created";
+            suggestion?: components["schemas"]["MatchSuggestionDto"] | null;
+            resolvedTitleId?: string | null;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        MatchPageDto: {
+            items: components["schemas"]["MatchCandidateDto"][];
+            total: number;
+            page: number;
+            pageSize: number;
+        };
+        ResolveMatchDto: {
+            /**
+             * @description link: ligar a um título; create: criar título com os dados do acervo; reject: descartar.
+             * @enum {string}
+             */
+            action: "link" | "create" | "reject";
+            /** @description Título do catálogo (para link). */
+            titleId?: string;
+            /**
+             * @description Importar do TMDB e ligar (para link).
+             * @example movie/653
+             */
+            tmdbId?: string;
+        };
+        ResolveMatchResultDto: {
+            titleId?: string | null;
         };
     };
     responses: never;
@@ -1394,6 +1980,365 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RoleDto"][];
+                };
+            };
+        };
+    };
+    Catalog_home: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HomeDto"];
+                };
+            };
+        };
+    };
+    Catalog_title: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TitleDetailDto"];
+                };
+            };
+        };
+    };
+    Catalog_season: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                number: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SeasonDetailDto"];
+                };
+            };
+        };
+    };
+    Catalog_person: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PersonDto"];
+                };
+            };
+        };
+    };
+    Catalog_search: {
+        parameters: {
+            query?: {
+                /** @description Texto (título, elenco, sinopse). Vazio = navegar por filtros. */
+                q?: string;
+                kind?: "movie" | "series";
+                genreId?: number;
+                /** @description Id do serviço (ex.: tmdb-8, internet-archive). */
+                providerId?: string;
+                /** @description Somente títulos gratuitos. */
+                free?: boolean;
+                yearFrom?: number;
+                yearTo?: number;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SearchResultDto"];
+                };
+            };
+        };
+    };
+    Catalog_genres: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenreDto"][];
+                };
+            };
+        };
+    };
+    Catalog_watchProviders: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WatchProviderDto"][];
+                };
+            };
+        };
+    };
+    CatalogAdmin_list: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+                q?: string;
+                status?: "published" | "hidden";
+                kind?: "movie" | "series";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminTitlePageDto"];
+                };
+            };
+        };
+    };
+    CatalogAdmin_detail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminTitleDetailDto"];
+                };
+            };
+        };
+    };
+    CatalogAdmin_setStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetTitleStatusDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminTitleDetailDto"];
+                };
+            };
+        };
+    };
+    CatalogAdmin_searchTmdb: {
+        parameters: {
+            query: {
+                kind: "movie" | "series";
+                q: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TmdbSearchResultDto"][];
+                };
+            };
+        };
+    };
+    CatalogAdmin_importTitle: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ImportTitleDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportResultDto"];
+                };
+            };
+        };
+    };
+    CatalogAdmin_syncOverview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SyncOverviewDto"];
+                };
+            };
+        };
+    };
+    CatalogAdmin_triggerSync: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TriggerSyncDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TriggerSyncResultDto"];
+                };
+            };
+        };
+    };
+    CatalogAdmin_matches: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+                status?: "pending" | "accepted" | "rejected" | "created";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MatchPageDto"];
+                };
+            };
+        };
+    };
+    CatalogAdmin_resolve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResolveMatchDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResolveMatchResultDto"];
                 };
             };
         };

@@ -80,8 +80,8 @@ Até N perfis por conta (configurável, padrão 5). Perfil infantil exige classi
 | Fase                     | Escopo                                                                                                                          | Estado        |
 | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------- | ------------- |
 | 1. Fundação              | Monorepo, infraestrutura local, banco, identidade, perfis, RBAC, auditoria, admin de usuários, CI, docs                         | **Concluída** |
-| 2. Catálogo              | Títulos, temporadas, episódios, pessoas; TMDB, Wikidata, Internet Archive; deduplicação; Meilisearch; páginas de catálogo       | Próxima       |
-| 3. Reprodução + licenças | Registro de licenças e checagem antes de reproduzir; ingestão; FFmpeg + Shaka Packager (CMAF HLS/DASH); player Shaka; progresso |               |
+| 2. Catálogo              | Títulos, temporadas, episódios, pessoas; TMDB, Wikidata, Internet Archive; deduplicação; Meilisearch; páginas de catálogo       | **Concluída** |
+| 3. Reprodução + licenças | Registro de licenças e checagem antes de reproduzir; ingestão; FFmpeg + Shaka Packager (CMAF HLS/DASH); player Shaka; progresso | Próxima       |
 | 4. Experiência           | Listas, histórico, avaliações, continuar assistindo, recomendações, home personalizada, i18n                                    |               |
 | 5. Ao vivo               | Canais autorizados, MediaMTX, saúde das fontes, EPG XMLTV                                                                       |               |
 | 6. Administração         | Moderação e retirada, revisões de licença, relatórios, QoE                                                                      |               |

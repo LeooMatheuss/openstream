@@ -1,0 +1,71 @@
+{
+  "responseHeader": {
+    "status": 0,
+    "QTime": 416,
+    "params": {
+      "query": "collection:feature_films AND mediatype:movies AND licenseurl:* AND (title:Nosferatu OR title:(Night of the Living Dead) OR identifier:HisNewJobCharlesChaplin-1915)",
+      "qin": "collection:feature_films AND mediatype:movies AND licenseurl:* AND (title:(Nosferatu) OR title:(Night of the Living Dead) OR identifier:HisNewJobCharlesChaplin-1915)",
+      "fields": "identifier,title,year,date,licenseurl,description,runtime,language",
+      "wt": "json",
+      "sort": "downloads desc",
+      "rows": 6,
+      "start": 0
+    }
+  },
+  "response": {
+    "numFound": 17,
+    "start": 0,
+    "docs": [
+      {
+        "identifier": "HisNewJobCharlesChaplin-1915",
+        "licenseurl": "http://creativecommons.org/publicdomain/mark/1.0/",
+        "runtime": "20:33",
+        "title": "CUKESIM's New Job! ( Charles Chaplin-1915)"
+      },
+      {
+        "date": "1968-01-01T00:00:00Z",
+        "description": "This is the full 1080p Blu-Ray rip (m2ts) of \"Night of the Living Dead\" ( IMDB ) as well as other versions derived from it. The mkv's each have the DTS and AC3 soundtracks with the chapters info included. Please enjoy and let me know if there are problems with any of the files.",
+        "identifier": "Night.Of.The.Living.Dead_1080p",
+        "language": "English",
+        "licenseurl": "http://creativecommons.org/licenses/publicdomain/",
+        "runtime": "01:35:06",
+        "title": "Night of the Living Dead",
+        "year": 1968
+      },
+      {
+        "date": "1968-01-01T00:00:00Z",
+        "description": "I did some digital tweaking on Night of the Living Dead to make it more watchable and made it into a DVD image that you can burn.",
+        "identifier": "night_of_the_living_dead_dvd",
+        "licenseurl": "http://creativecommons.org/licenses/publicdomain/",
+        "title": "Night of the Living Dead",
+        "year": 1968
+      },
+      {
+        "date": "1922-01-01T00:00:00Z",
+        "description": "NOTE: THIS FILM IS SEPARATED INTO FOUR FILES Nosferatu, up elsewhere on archive.org, this is the highest resolution version up so far, a direct DVD rip, '.vob' files renamed '.mpg', no reformatting has taken place. This version is the Alpha Video (ALP 3151D) rip. For information on specific DVD vers",
+        "identifier": "Nosferatu_DVD_quality",
+        "language": "English",
+        "licenseurl": "http://creativecommons.org/licenses/publicdomain/",
+        "title": "Nosferatu_DVD_quality",
+        "year": 1922
+      },
+      {
+        "date": "1968-01-01T00:00:00Z",
+        "description": "Some different prints of the all-time classic. 1. Raw untouched video master - how the film has been seen on late night TV and PD video's and DVDs for years. 2. A remastered version of the film presented in HD. 3. Rare international widescreen theatrical release print presented 16:9 enhanced. Copyri",
+        "identifier": "Night_Of_The_Living_Dead_raw_HD_WS",
+        "language": "English",
+        "licenseurl": "http://creativecommons.org/publicdomain/mark/1.0/",
+        "runtime": "1:35:40",
+        "title": "Night Of The Living Dead",
+        "year": 1968
+      },
+      {
+        "description": "The classic original but with the editing mistakes and jump cuts fixed. A superior cut to any other.",
+        "identifier": "NightOfTheLivingDead1968-Restored",
+        "licenseurl": "http://creativecommons.org/publicdomain/mark/1.0/",
+        "runtime": "1:35:50",
+        "title": "Night of the Living Dead (1968) - restored"
+      }
+    ]
+  }
+}

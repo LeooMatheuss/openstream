@@ -4,13 +4,13 @@
 
 - Node.js 22.12+ (`.nvmrc`), pnpm 9 (`corepack enable`)
 - Docker com Compose v2
-- Portas livres: 55432 (PostgreSQL), 56379 (Valkey), 1025/8025 (Mailpit), 4000, 4100, 3000, 3001
+- Portas livres: 55432 (PostgreSQL), 56379 (Valkey), 57700 (Meilisearch), 1025/8025 (Mailpit), 4000, 4100, 3000, 3001
 
 ## Passo a passo
 
 ```bash
 pnpm install
-pnpm infra:up                                   # PostgreSQL 18, Valkey 8, Mailpit
+pnpm infra:up                                   # PostgreSQL 18, Valkey 8, Meilisearch, Mailpit
 cp apps/server/.env.example apps/server/.env    # edite JWT_SECRET
 cp apps/web/.env.example apps/web/.env.local
 cp apps/admin/.env.example apps/admin/.env.local
@@ -21,7 +21,7 @@ pnpm db:migrate
 Suba API, worker, web e admin (veja o README). Verifique:
 
 ```bash
-curl http://localhost:4000/health/ready       # {"status":"ok","database":"ok","valkey":"ok"}
+curl http://localhost:4000/health/ready       # status da API, banco e Valkey
 curl http://127.0.0.1:4100/health/live        # worker
 ```
 
@@ -39,8 +39,28 @@ curl http://127.0.0.1:4100/health/live        # worker
 | `TRUST_PROXY`                                                      | produção    | Quantos proxies reversos confiáveis há à frente da API |
 | `SWAGGER_ENABLED`                                                  | não         | Publica `/docs`                                        |
 | `LOG_LEVEL`, `API_PORT`, `WORKER_HEALTH_PORT`, `DATABASE_POOL_MAX` | não         | Ajustes                                                |
+| `SEARCH_URL`, `SEARCH_API_KEY`                                     | sim         | Meilisearch (chave mestra ≥ 16 caracteres)             |
+| `TMDB_API_TOKEN`                                                   | não         | Token de leitura do TMDB; vazio desliga o TMDB         |
+| `CATALOG_REGION`, `CATALOG_LANGUAGE`                               | não         | Padrão `BR` e `pt-BR`                                  |
+| `CATALOG_TMDB_LIST_PAGES`, `CATALOG_IA_MAX_ITEMS`                  | não         | Volume de cada sincronização                           |
+| `CATALOG_USER_AGENT`                                               | não         | Identificação nas chamadas às fontes                   |
 
 O processo recusa iniciar se alguma variável for inválida e informa qual.
+
+## Catálogo
+
+1. Crie uma conta em themoviedb.org, peça acesso à API (uso não comercial) e copie o **API Read Access
+   Token**. Coloque-o em `TMDB_API_TOKEN` no `apps/server/.env` (nunca no código nem no repositório).
+2. Reinicie API e worker. O worker agenda as sincronizações; para começar já, use o painel
+   (Sincronização → Executar agora) ou importe títulos pontuais:
+
+```bash
+pnpm --dir apps/server cli catalog:import movie/653 tv/1399
+pnpm --dir apps/server cli search:reindex     # recria o índice de busca a partir do banco
+```
+
+O uso comercial do TMDB exige licença própria ([ADR 0013](adr/0013-fontes-externas-atribuicao-e-termos.md)).
+Em produção, troque `MEILI_MASTER_KEY`/`SEARCH_API_KEY` por um valor aleatório.
 
 ## Produção (antes da Fase 8)
 

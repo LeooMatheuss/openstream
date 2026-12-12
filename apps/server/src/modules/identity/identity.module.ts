@@ -9,6 +9,7 @@ import { LoginThrottleService } from './application/login-throttle.service.js';
 import { PasswordHasher } from './application/password-hasher.js';
 import { ProfileService } from './application/profile.service.js';
 import { SessionService } from './application/session.service.js';
+import { ViewerService } from './application/viewer.service.js';
 import { AdminUsersController } from './http/admin-users.controller.js';
 import { AuthController } from './http/auth.controller.js';
 import { AuthGuard, PermissionsGuard } from './http/auth.guard.js';
@@ -33,10 +34,11 @@ import { MaturityRatingsController, ProfilesController } from './http/profiles.c
     PasswordHasher,
     ProfileService,
     SessionService,
+    ViewerService,
     // A ordem importa: autenticação antes da verificação de permissões.
     { provide: APP_GUARD, useClass: AuthGuard },
     { provide: APP_GUARD, useClass: PermissionsGuard },
   ],
-  exports: [AuthorizationService, SessionService],
+  exports: [AuthorizationService, SessionService, ViewerService],
 })
 export class IdentityModule {}
