@@ -1,0 +1,32 @@
+{
+  "name": "openstream",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "packageManager": "pnpm@9.15.4",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "infra:up": "docker compose -f infra/compose/docker-compose.yml up -d --wait",
+    "infra:down": "docker compose -f infra/compose/docker-compose.yml down",
+    "dev": "pnpm -r --parallel --filter ./apps/** dev",
+    "build": "pnpm -r build",
+    "lint": "eslint . && prettier --check .",
+    "format": "prettier --write .",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test",
+    "test:integration": "pnpm --filter @openstream/server test:integration",
+    "test:e2e": "playwright test -c tests/e2e/playwright.config.ts",
+    "db:migrate": "pnpm --filter @openstream/server db:migrate",
+    "openapi": "pnpm --filter @openstream/server openapi && pnpm --filter @openstream/api-client generate"
+  },
+  "devDependencies": {
+    "@eslint/js": "10",
+    "@playwright/test": "^1.66.0",
+    "@types/node": "22",
+    "eslint": "10",
+    "prettier": "^3.10.2",
+    "typescript": "6.0.3",
+    "typescript-eslint": "^8.75.0"
+  }
+}

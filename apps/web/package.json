@@ -1,0 +1,26 @@
+{
+  "name": "@openstream/web",
+  "version": "0.1.0",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "scripts": {
+    "dev": "next dev --port 3000",
+    "build": "next build",
+    "start": "next start --port 3000",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@openstream/api-client": "workspace:^",
+    "@openstream/ui": "workspace:^",
+    "next": "16",
+    "react": "19",
+    "react-dom": "19"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "4",
+    "@types/react": "19",
+    "@types/react-dom": "19",
+    "tailwindcss": "4"
+  }
+}

@@ -1,0 +1,11 @@
+packages:
+  - apps/*
+  - packages/*
+onlyBuiltDependencies:
+  - argon2
+  - '@swc/core'
+  - esbuild
+  - sharp
+  - cpu-features
+  - ssh2
+  - protobufjs

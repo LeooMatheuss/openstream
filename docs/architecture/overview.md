@@ -1,0 +1,96 @@
+# Arquitetura do Open Stream
+
+## Objetivo
+
+Plataforma open source de streaming com dois modos:
+
+1. **Catálogo unificado**: descoberta de conteúdos de vários serviços, com direcionamento ao provedor original.
+2. **Streaming próprio**: reprodução de conteúdos cuja hospedagem e distribuição estejam autorizadas
+   e registradas no módulo de licenciamento.
+
+## Princípios de conteúdo
+
+- Nenhuma reprodução própria sem licença válida (estado aprovado, vigência, território e permissões).
+- Sem extração de vídeos de serviços pagos, sem contorno de DRM, sem listas IPTV não autorizadas.
+- APIs de metadados (TMDB, Wikidata) **não** dão acesso a vídeos. O YouTube só entra como player oficial embutido.
+- "Domínio público" é avaliado por país; etiquetas do Internet Archive são revisadas por uma pessoa.
+
+## Visão geral
+
+```
+ Web (Next.js)   Admin (Next.js)   Android/TV/RN (futuro)
+        └──────────────┬──────────────┘
+                REST /v1 (OpenAPI) ← mesmo contrato para todos os clientes
+                       │
+             ┌──── apps/server (NestJS) ─────────────────────────┐
+             │  entrada "api"          entrada "worker"           │
+             │  identity · audit · platform        (Fase 1)       │
+             │  catalog · providers · search       (Fase 2)       │
+             │  licensing · media · playback       (Fase 3)       │
+             │  engagement · live · moderation     (Fases 4–6)    │
+             └──┬──────────┬───────────┬───────────┬─────────────┘
+           PostgreSQL   Valkey     Meilisearch   Armazenamento S3 ← FFmpeg + Shaka Packager
+                                    (Fase 2)        (Fase 3)
+```
+
+**Monólito modular** ([ADR 0001](../adr/0001-monolito-modular.md)): um código, dois processos
+(API e worker) que escalam separadamente. Cada módulo de domínio tem
+`domain/` (regras puras), `application/` (casos de uso), `http/` (controllers e DTOs)
+e se comunica com os outros pelos serviços exportados ou por eventos na outbox.
+
+## Módulos da Fase 1
+
+| Módulo                     | Responsabilidade                                                                                     |
+| -------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `platform/config`          | Variáveis de ambiente validadas com zod (o processo não sobe com configuração inválida)              |
+| `platform/database`        | Kysely, tipos das tabelas, migrations reversíveis                                                    |
+| `platform/http`            | Erros problem+json, validação, verificação de origem (CSRF), metadados da requisição                 |
+| `platform/rate-limit`      | Limite por IP em janela fixa no Valkey                                                               |
+| `platform/outbox` + `mail` | Outbox transacional e envio de e-mails pelo worker                                                   |
+| `platform/settings`        | Configurações do sistema tipadas e auditadas                                                         |
+| `modules/audit`            | Trilha de auditoria particionada por mês                                                             |
+| `modules/identity`         | Contas, verificação de e-mail, login, sessões, dispositivos, perfis, RBAC, administração de usuários |
+
+## Fluxos principais
+
+### Cadastro e verificação
+
+1. `POST /v1/auth/register` cria usuário, função `viewer`, perfil padrão e token de verificação, **na mesma transação** que grava o e-mail na outbox.
+2. O worker envia o e-mail. O link leva o token no fragmento (`#token=`), que não é enviado a servidores.
+3. `POST /v1/auth/verify-email` consome o token (uso único, 24 h).
+
+Se o e-mail já existe, a resposta é idêntica e o titular recebe um aviso (evita enumeração de contas).
+
+### Login e sessão
+
+1. `POST /v1/auth/login` verifica o bloqueio por conta, a senha (Argon2id), o status e a verificação.
+2. Cria dispositivo e sessão; se exceder o limite, encerra a sessão mais antiga.
+3. Emite o token de acesso (JWT, 15 min) e o refresh token opaco (30 dias, rotativo; sessão máx. 90 dias).
+   Navegadores recebem cookies `HttpOnly`; apps nativos pedem `delivery: "body"` e usam `Authorization: Bearer`.
+4. `POST /v1/auth/refresh` troca o refresh token. **Reuso** de um token já trocado encerra a sessão inteira.
+5. Revogar uma sessão publica o id no Valkey por 15 min: tokens de acesso ainda válidos são recusados na hora.
+
+### Perfis
+
+Até N perfis por conta (configurável, padrão 5). Perfil infantil exige classificação indicativa máxima
+(ClassInd). PIN opcional (Argon2id) com limite de tentativas.
+
+## Roadmap
+
+| Fase                     | Escopo                                                                                                                          | Estado        |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------- | ------------- |
+| 1. Fundação              | Monorepo, infraestrutura local, banco, identidade, perfis, RBAC, auditoria, admin de usuários, CI, docs                         | **Concluída** |
+| 2. Catálogo              | Títulos, temporadas, episódios, pessoas; TMDB, Wikidata, Internet Archive; deduplicação; Meilisearch; páginas de catálogo       | Próxima       |
+| 3. Reprodução + licenças | Registro de licenças e checagem antes de reproduzir; ingestão; FFmpeg + Shaka Packager (CMAF HLS/DASH); player Shaka; progresso |               |
+| 4. Experiência           | Listas, histórico, avaliações, continuar assistindo, recomendações, home personalizada, i18n                                    |               |
+| 5. Ao vivo               | Canais autorizados, MediaMTX, saúde das fontes, EPG XMLTV                                                                       |               |
+| 6. Administração         | Moderação e retirada, revisões de licença, relatórios, QoE                                                                      |               |
+| 7. Aplicações            | Login por código para TVs, SDK estável, apps React Native / Media3                                                              |               |
+| 8. Produção              | Imagens Docker, CSP, DAST, carga (k6), observabilidade (OTel, Loki), políticas públicas                                         |               |
+
+## Riscos acompanhados
+
+- **Custo de banda** domina a operação: CDN econômica e escada de bitrates ajustada (Fase 3).
+- **Geolocalização por IP** é imprecisa: controle "razoável", documentado.
+- **TMDB** é gratuito apenas para uso não comercial; exige atribuição (Fase 2).
+- **LGPD**: histórico de reprodução é dado pessoal; perfis infantis exigem consentimento do responsável.

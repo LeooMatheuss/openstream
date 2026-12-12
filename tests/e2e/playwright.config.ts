@@ -1,0 +1,50 @@
+import { defineConfig, devices } from '@playwright/test';
+
+/**
+ * Testes ponta a ponta contra a stack real: navegador → Next.js → API → PostgreSQL/Valkey → worker → SMTP (Mailpit).
+ * Pré-requisitos: `pnpm infra:up`, migrations aplicadas e `pnpm build`.
+ * Servidores já em execução são reaproveitados localmente.
+ */
+const reuse = !process.env.CI;
+
+export default defineConfig({
+  testDir: '.',
+  globalSetup: './global-setup.ts',
+  timeout: 60_000,
+  fullyParallel: false,
+  retries: process.env.CI ? 1 : 0,
+  reporter: process.env.CI ? [['github'], ['html', { open: 'never' }]] : 'list',
+  use: {
+    baseURL: 'http://localhost:3000',
+    trace: 'retain-on-failure',
+    locale: 'pt-BR',
+  },
+  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
+  webServer: [
+    {
+      command: 'pnpm --dir apps/server start',
+      url: 'http://localhost:4000/health/ready',
+      reuseExistingServer: reuse,
+      cwd: '../..',
+    },
+    {
+      // Worker: envia os e-mails da outbox. Expõe apenas um endpoint de saúde.
+      command: 'pnpm --dir apps/server start:worker',
+      url: 'http://127.0.0.1:4100/health/live',
+      reuseExistingServer: reuse,
+      cwd: '../..',
+    },
+    {
+      command: 'pnpm --dir apps/web start',
+      url: 'http://localhost:3000',
+      reuseExistingServer: reuse,
+      cwd: '../..',
+    },
+    {
+      command: 'pnpm --dir apps/admin start',
+      url: 'http://localhost:3001/entrar',
+      reuseExistingServer: reuse,
+      cwd: '../..',
+    },
+  ],
+});

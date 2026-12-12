@@ -1,0 +1,36 @@
+# Desenvolvimento
+
+## Rodando em modo de desenvolvimento
+
+```bash
+pnpm infra:up
+pnpm --dir apps/server dev          # API com recompilação
+pnpm --dir apps/server start:worker # worker (use o build; o dev da API recria dist/)
+pnpm --dir apps/web dev
+pnpm --dir apps/admin dev
+```
+
+## Convenções do servidor
+
+- **Novo módulo**: `src/modules/<nome>/{domain,application,http}` + `<nome>.module.ts`, importado em `api.module.ts`.
+- **Rotas são autenticadas por padrão.** Use `@Public()` para abrir e `@RequirePermissions('x.y')` para restringir.
+- **Toda escrita relevante** em transação, com `AuditService.record(..., trx)` e efeitos externos pela outbox.
+- **Revogações** de sessão: chame `SessionService.publishRevocations(ids)` _depois_ do commit.
+- **DTOs** de entrada com `class-validator`; de saída com `@ApiProperty` e `@ApiOkResponse` para o OpenAPI.
+
+## Nova migration
+
+1. Crie `src/platform/database/migrations/000N_descricao.ts` com `up` e `down`.
+2. Registre em `migrations/index.ts` e atualize `schema.ts`.
+3. `pnpm --dir apps/server build && pnpm db:migrate`; o teste de integração verifica a reversão.
+
+## Cliente da API
+
+Depois de mudar controllers ou DTOs: `pnpm openapi` (gera `openapi.json` e `schema.d.ts`). O CI falha se estiverem desatualizados.
+
+## Testes
+
+- Unitários: `*.spec.ts` ao lado do código.
+- Integração: `*.int-spec.ts`; sobem PostgreSQL e Valkey com Testcontainers (Docker necessário).
+- E2E: `tests/e2e`; reaproveitam servidores locais em execução ou sobem os builds de produção (`CI=true`).
+  O setup zera os contadores de limite de taxa no Valkey local.

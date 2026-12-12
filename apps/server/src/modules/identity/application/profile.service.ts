@@ -1,0 +1,247 @@
+import { HttpStatus, Inject, Injectable } from '@nestjs/common';
+import { KYSELY, type Db } from '../../../platform/database/database.js';
+import type { Profile } from '../../../platform/database/schema.js';
+import { AppError, Errors } from '../../../platform/http/problem.js';
+import type { RequestMeta } from '../../../platform/http/request-meta.js';
+import { RateLimiter } from '../../../platform/rate-limit/rate-limit.js';
+import { SettingsService } from '../../../platform/settings/settings.service.js';
+import { AuditService } from '../../audit/audit.service.js';
+import { PasswordHasher } from './password-hasher.js';
+
+export interface ProfileInput {
+  name?: string;
+  avatar?: string;
+  isKids?: boolean;
+  maxMaturityRatingId?: string | null;
+  preferredLocale?: string | null;
+  /** String de 4 a 6 dígitos para definir; null para remover. */
+  pin?: string | null;
+}
+
+const PIN_RULE = { name: 'profile.pin', limit: 5, windowSeconds: 15 * 60 };
+
+export function toProfileView(p: Profile) {
+  return {
+    id: p.id,
+    name: p.name,
+    avatar: p.avatar,
+    isKids: p.is_kids,
+    maxMaturityRatingId: p.max_maturity_rating_id,
+    preferredLocale: p.preferred_locale,
+    hasPin: p.pin_hash !== null,
+    createdAt: p.created_at,
+  };
+}
+
+const isUniqueViolation = (error: unknown) =>
+  typeof error === 'object' && error !== null && 'code' in error && error.code === '23505';
+
+@Injectable()
+export class ProfileService {
+  constructor(
+    @Inject(KYSELY) private readonly db: Db,
+    private readonly settings: SettingsService,
+    private readonly hasher: PasswordHasher,
+    private readonly limiter: RateLimiter,
+    private readonly audit: AuditService,
+  ) {}
+
+  async list(userId: string) {
+    const rows = await this.db
+      .selectFrom('profiles')
+      .selectAll()
+      .where('user_id', '=', userId)
+      .orderBy('created_at')
+      .execute();
+    return rows.map(toProfileView);
+  }
+
+  async create(userId: string, input: ProfileInput & { name: string }, meta: RequestMeta) {
+    this.assertKidsRule(input);
+    const pinHash = input.pin ? await this.hasher.hash(input.pin) : null;
+    return this.withNameGuard(() =>
+      this.db.transaction().execute(async (trx) => {
+        // Bloqueia a linha do usuário para que o limite de perfis valha sob concorrência.
+        await trx.selectFrom('users').select('id').where('id', '=', userId).forUpdate().execute();
+        const max = await this.settings.get('profiles.max_per_account', trx);
+        const { count } = await trx
+          .selectFrom('profiles')
+          .select((eb) => eb.fn.countAll<string>().as('count'))
+          .where('user_id', '=', userId)
+          .executeTakeFirstOrThrow();
+        if (Number(count) >= max) {
+          throw Errors.conflict(
+            'PROFILE_LIMIT_REACHED',
+            `Limite de ${max} perfis por conta atingido.`,
+          );
+        }
+        const profile = await trx
+          .insertInto('profiles')
+          .values({
+            user_id: userId,
+            name: input.name.trim(),
+            ...(input.avatar ? { avatar: input.avatar } : {}),
+            is_kids: input.isKids ?? false,
+            max_maturity_rating_id: input.maxMaturityRatingId ?? null,
+            preferred_locale: input.preferredLocale ?? null,
+            pin_hash: pinHash,
+          })
+          .returningAll()
+          .executeTakeFirstOrThrow();
+        await this.audit.record(
+          {
+            actorUserId: userId,
+            action: 'profile.created',
+            entityType: 'profile',
+            entityId: profile.id,
+            meta,
+          },
+          trx,
+        );
+        return toProfileView(profile);
+      }),
+    );
+  }
+
+  async update(userId: string, profileId: string, input: ProfileInput, meta: RequestMeta) {
+    const current = await this.get(userId, profileId);
+    this.assertKidsRule({
+      isKids: input.isKids ?? current.is_kids,
+      maxMaturityRatingId:
+        input.maxMaturityRatingId !== undefined
+          ? input.maxMaturityRatingId
+          : current.max_maturity_rating_id,
+    });
+    const changes = {
+      ...(input.name !== undefined ? { name: input.name.trim() } : {}),
+      ...(input.avatar !== undefined ? { avatar: input.avatar } : {}),
+      ...(input.isKids !== undefined ? { is_kids: input.isKids } : {}),
+      ...(input.maxMaturityRatingId !== undefined
+        ? { max_maturity_rating_id: input.maxMaturityRatingId }
+        : {}),
+      ...(input.preferredLocale !== undefined ? { preferred_locale: input.preferredLocale } : {}),
+      ...(input.pin !== undefined
+        ? { pin_hash: input.pin === null ? null : await this.hasher.hash(input.pin) }
+        : {}),
+    };
+    if (!Object.keys(changes).length) return toProfileView(current);
+
+    return this.withNameGuard(() =>
+      this.db.transaction().execute(async (trx) => {
+        const profile = await trx
+          .updateTable('profiles')
+          .set(changes)
+          .where('id', '=', profileId)
+          .where('user_id', '=', userId)
+          .returningAll()
+          .executeTakeFirstOrThrow();
+        await this.audit.record(
+          {
+            actorUserId: userId,
+            action: 'profile.updated',
+            entityType: 'profile',
+            entityId: profileId,
+            // Registra quais campos mudaram, nunca os valores do PIN.
+            metadata: { fields: Object.keys(input) },
+            meta,
+          },
+          trx,
+        );
+        return toProfileView(profile);
+      }),
+    );
+  }
+
+  async remove(userId: string, profileId: string, meta: RequestMeta) {
+    await this.get(userId, profileId);
+    await this.db.transaction().execute(async (trx) => {
+      await trx.selectFrom('users').select('id').where('id', '=', userId).forUpdate().execute();
+      const { count } = await trx
+        .selectFrom('profiles')
+        .select((eb) => eb.fn.countAll<string>().as('count'))
+        .where('user_id', '=', userId)
+        .executeTakeFirstOrThrow();
+      if (Number(count) <= 1) {
+        throw Errors.conflict('LAST_PROFILE', 'A conta precisa ter ao menos um perfil.');
+      }
+      await trx
+        .deleteFrom('profiles')
+        .where('id', '=', profileId)
+        .where('user_id', '=', userId)
+        .execute();
+      await this.audit.record(
+        {
+          actorUserId: userId,
+          action: 'profile.deleted',
+          entityType: 'profile',
+          entityId: profileId,
+          meta,
+        },
+        trx,
+      );
+    });
+  }
+
+  /** Confirma a seleção de um perfil, exigindo o PIN quando houver. */
+  async select(userId: string, profileId: string, pin: string | undefined) {
+    const profile = await this.get(userId, profileId);
+    if (profile.pin_hash) {
+      const subject = `${userId}:${profileId}`;
+      const retryAfter = await this.limiter.consume(PIN_RULE, subject);
+      if (retryAfter !== null) throw Errors.tooManyRequests(retryAfter);
+      if (!pin || !(await this.hasher.verify(profile.pin_hash, pin))) {
+        throw new AppError(HttpStatus.FORBIDDEN, 'INVALID_PIN', 'PIN incorreto.');
+      }
+      await this.limiter.reset(PIN_RULE, subject);
+    }
+    return toProfileView(profile);
+  }
+
+  async maturityRatings() {
+    return this.db
+      .selectFrom('maturity_ratings')
+      .select(['id', 'system', 'code', 'min_age', 'label'])
+      .orderBy('system')
+      .orderBy('sort_order')
+      .execute();
+  }
+
+  private async get(userId: string, profileId: string): Promise<Profile> {
+    const profile = await this.db
+      .selectFrom('profiles')
+      .selectAll()
+      .where('id', '=', profileId)
+      .where('user_id', '=', userId)
+      .executeTakeFirst();
+    if (!profile) throw Errors.notFound('Perfil não encontrado.');
+    return profile;
+  }
+
+  private assertKidsRule(input: Pick<ProfileInput, 'isKids' | 'maxMaturityRatingId'>) {
+    if (input.isKids && !input.maxMaturityRatingId) {
+      throw Errors.badRequest(
+        'KIDS_PROFILE_NEEDS_RATING',
+        'Perfis infantis precisam de uma classificação indicativa máxima.',
+      );
+    }
+  }
+
+  private async withNameGuard<T>(fn: () => Promise<T>): Promise<T> {
+    try {
+      return await fn();
+    } catch (error) {
+      if (isUniqueViolation(error)) {
+        throw Errors.conflict('PROFILE_NAME_TAKEN', 'Já existe um perfil com este nome.');
+      }
+      if (
+        typeof error === 'object' &&
+        error !== null &&
+        'code' in error &&
+        error.code === '23503'
+      ) {
+        throw Errors.badRequest('INVALID_MATURITY_RATING', 'Classificação indicativa inválida.');
+      }
+      throw error;
+    }
+  }
+}
