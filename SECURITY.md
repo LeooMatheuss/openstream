@@ -2,8 +2,9 @@
 
 ## Como relatar uma vulnerabilidade
 
-**Não abra issue pública.** Use o recurso "Report a vulnerability" (GitHub Security Advisories) do
-repositório. Inclua passos para reproduzir, impacto e versão/commit afetado.
+**Não abra issue pública.** Quando o repositório for público, use o recurso "Report a vulnerability"
+(GitHub Security Advisories). Enquanto estiver privado, contate o mantenedor (@LeooMatheuss) diretamente.
+Inclua passos para reproduzir, impacto e versão/commit afetado.
 
 Prazos de referência: confirmação em até 3 dias úteis; avaliação inicial em até 10 dias úteis;
 correção de falhas críticas priorizada sobre qualquer outro trabalho. Damos crédito a quem relatar,
@@ -29,7 +30,7 @@ Instâncias operadas por terceiros são responsabilidade de quem as opera.
 | Cabeçalhos   | Helmet na API; `X-Frame-Options`, `nosniff`, `Referrer-Policy` nos apps                                                                                                              |
 | Logs         | Redação de `authorization`, `cookie`, senhas e tokens; id de requisição em todas as respostas de erro                                                                                |
 | Auditoria    | Eventos de segurança e administração na mesma transação da mudança                                                                                                                   |
-| Dependências | Renovate + `pnpm audit` no CI                                                                                                                                                        |
+| Dependências | Dependabot (alertas, correções de segurança e atualizações semanais) + `pnpm audit` no CI                                                                                            |
 
 Pendente para a Fase 8: CSP com nonce, varredura DAST (OWASP ZAP), Trivy nas imagens,
 verificação de senhas vazadas (k-anonimato) e 2FA.

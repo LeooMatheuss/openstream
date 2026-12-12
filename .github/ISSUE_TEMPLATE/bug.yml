@@ -1,0 +1,35 @@
+name: Erro
+description: Algo não funciona como deveria
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: O que aconteceu
+      description: Inclua a mensagem de erro e o requestId, se houver.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Passos para reproduzir
+      placeholder: "1. Acesse...\n2. Clique em...\n3. Veja o erro"
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: O que era esperado
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Versão ou commit
+  - type: dropdown
+    id: area
+    attributes:
+      label: Área
+      options: [API, App web, Painel admin, Worker, Infraestrutura, Documentação]
+    validations:
+      required: true

@@ -1,0 +1,23 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      timezone: America/Sao_Paulo
+    open-pull-requests-limit: 5
+    labels: [dependências]
+    groups:
+      # Atualizações menores agrupadas em um único PR por semana.
+      minor-e-patch:
+        update-types: [minor, patch]
+    ignore:
+      # TypeScript 7 aguarda suporte do NestJS CLI e do typescript-eslint.
+      - dependency-name: typescript
+        versions: ['>=7']
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    labels: [dependências]

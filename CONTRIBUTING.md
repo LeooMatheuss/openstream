@@ -39,3 +39,18 @@ descrevendo o efeito ("Adiciona limite de perfis por conta").
 ## Código de conduta
 
 Seja respeitoso. Assédio e discriminação não são tolerados.
+
+## Configuração do repositório (mantenedores)
+
+- Merge apenas por _squash_; branches apagados após o merge.
+- Dependabot: alertas, correções de segurança e atualizações semanais (`.github/dependabot.yml`).
+- Proteção da `main` (PR obrigatório, CI verde nos 3 jobs, histórico linear, sem force-push nem exclusão)
+  está em `.github/rulesets/main.json`. Em repositório privado exige GitHub Pro; quando o repositório
+  for público (ou com Pro), aplique com:
+
+  ```bash
+  gh api -X POST repos/LeooMatheuss/openstream/rulesets --input .github/rulesets/main.json
+  ```
+
+- Ao tornar o repositório público, ative também a varredura de segredos com proteção de push e o
+  relato privado de vulnerabilidades (Settings → Code security).

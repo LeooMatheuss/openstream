@@ -1,0 +1,21 @@
+name: Sugestão
+description: Proponha uma funcionalidade ou melhoria
+labels: [melhoria]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problema ou necessidade
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposta
+  - type: checkboxes
+    id: content
+    attributes:
+      label: Conteúdo
+      options:
+        - label: A proposta não depende de fontes de conteúdo não autorizadas
+          required: true

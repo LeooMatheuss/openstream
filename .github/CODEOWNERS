@@ -1,0 +1,5 @@
+# Revisão obrigatória do mantenedor em áreas sensíveis.
+*                                   @LeooMatheuss
+/apps/server/src/modules/identity/  @LeooMatheuss
+/apps/server/src/platform/database/ @LeooMatheuss
+/.github/                           @LeooMatheuss
