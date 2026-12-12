@@ -8,7 +8,6 @@ import { CatalogQueryService } from '../application/catalog-query.service.js';
 import { CatalogSearchService } from '../application/catalog-search.service.js';
 import {
   GenreDto,
-  HomeDto,
   PersonDto,
   SearchQueryDto,
   SearchResultDto,
@@ -30,14 +29,6 @@ export class CatalogController {
     private readonly searchService: CatalogSearchService,
     private readonly playback: PlaybackAvailability,
   ) {}
-
-  @Get('catalog/home')
-  @ApiOperation({ summary: 'Página inicial: fileiras de títulos para o perfil ativo' })
-  @ApiOkResponse({ type: HomeDto })
-  async home(@CurrentAuth() auth: AuthContext): Promise<HomeDto> {
-    const viewer = await this.viewers.resolve(auth.userId, auth.sessionId);
-    return { rows: await this.catalog.home(viewer) };
-  }
 
   @Get('titles/:id')
   @ApiOperation({ summary: 'Detalhes de um título' })

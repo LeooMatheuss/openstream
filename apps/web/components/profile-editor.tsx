@@ -11,8 +11,11 @@ import {
   TextField,
   cx,
 } from '@openstream/ui';
+import { useTranslations } from 'next-intl';
 import { useState, type FormEvent } from 'react';
-import { api, errorMessage } from '@/lib/api';
+import { api } from '@/lib/api';
+import { LOCALE_NAMES, LOCALES } from '@/lib/locale';
+import { useErrorMessage } from '@/lib/use-error-message';
 
 type Profile = Schemas['ProfileDto'];
 type Rating = Schemas['MaturityRatingDto'];
@@ -23,9 +26,21 @@ interface Props {
   canDelete: boolean;
   onSaved: () => void;
   onCancel: () => void;
+  /** Chamado com o idioma salvo para o perfil (para aplicá-lo se for o perfil em uso). */
+  onLocaleSaved?: (locale: string | null) => void;
 }
 
-export function ProfileEditor({ profile, ratings, canDelete, onSaved, onCancel }: Props) {
+export function ProfileEditor({
+  profile,
+  ratings,
+  canDelete,
+  onSaved,
+  onCancel,
+  onLocaleSaved,
+}: Props) {
+  const t = useTranslations('profileEditor');
+  const errorMessage = useErrorMessage();
+  const [locale, setLocale] = useState(profile?.preferredLocale ?? '');
   const [name, setName] = useState(profile?.name ?? '');
   const [avatar, setAvatar] = useState(profile?.avatar ?? AVATARS[0]!);
   const [isKids, setIsKids] = useState(profile?.isKids ?? false);
@@ -46,6 +61,7 @@ export function ProfileEditor({ profile, ratings, canDelete, onSaved, onCancel }
       avatar,
       isKids,
       maxMaturityRatingId: rating || null,
+      preferredLocale: locale || null,
       ...(pinMode === 'set' ? { pin } : pinMode === 'remove' ? { pin: null } : {}),
     };
     try {
@@ -56,6 +72,7 @@ export function ProfileEditor({ profile, ratings, canDelete, onSaved, onCancel }
       } else {
         await unwrap(api.POST('/v1/me/profiles', { body }));
       }
+      onLocaleSaved?.(locale || null);
       onSaved();
     } catch (e) {
       setError(e instanceof ApiError ? e : errorMessage(e));
@@ -64,7 +81,7 @@ export function ProfileEditor({ profile, ratings, canDelete, onSaved, onCancel }
   }
 
   async function remove() {
-    if (!profile || !window.confirm(`Excluir o perfil “${profile.name}”?`)) return;
+    if (!profile || !window.confirm(t('confirmDelete', { name: profile.name }))) return;
     setBusy(true);
     try {
       await unwrap(api.DELETE('/v1/me/profiles/{id}', { params: { path: { id: profile.id } } }));
@@ -77,17 +94,19 @@ export function ProfileEditor({ profile, ratings, canDelete, onSaved, onCancel }
 
   return (
     <form onSubmit={save} className="mx-auto flex max-w-lg flex-col gap-5" noValidate>
-      <h1 className="text-2xl font-bold">{profile ? 'Editar perfil' : 'Novo perfil'}</h1>
-      {error && <Alert tone="error">{typeof error === 'string' ? error : error.message}</Alert>}
+      <h1 className="text-2xl font-bold">{profile ? t('editTitle') : t('newTitle')}</h1>
+      {error && (
+        <Alert tone="error">{typeof error === 'string' ? error : errorMessage(error)}</Alert>
+      )}
 
       <fieldset>
-        <legend className="mb-2 text-sm font-medium">Avatar</legend>
+        <legend className="mb-2 text-sm font-medium">{t('avatar')}</legend>
         <div className="flex flex-wrap gap-2">
           {AVATARS.map((a) => (
             <button
               key={a}
               type="button"
-              aria-label={`Avatar ${a.slice(-2)}`}
+              aria-label={t('avatarOption', { n: a.slice(-2) })}
               aria-pressed={avatar === a}
               onClick={() => setAvatar(a)}
               className={cx(
@@ -102,7 +121,7 @@ export function ProfileEditor({ profile, ratings, canDelete, onSaved, onCancel }
       </fieldset>
 
       <TextField
-        label="Nome"
+        label={t('name')}
         required
         maxLength={40}
         value={name}
@@ -110,62 +129,66 @@ export function ProfileEditor({ profile, ratings, canDelete, onSaved, onCancel }
         errors={fieldErrors('name')}
       />
 
-      <Checkbox
-        label="Perfil infantil"
-        checked={isKids}
-        onChange={(e) => setIsKids(e.target.checked)}
-      />
+      <Checkbox label={t('kids')} checked={isKids} onChange={(e) => setIsKids(e.target.checked)} />
 
       <SelectField
-        label="Classificação indicativa máxima"
+        label={t('maxRating')}
         value={rating}
         onChange={(e) => setRating(e.target.value)}
-        hint={
-          isKids
-            ? 'Obrigatória para perfis infantis.'
-            : 'Deixe sem limite para ver todo o catálogo.'
-        }
+        hint={isKids ? t('maxRatingKidsHint') : t('maxRatingHint')}
       >
-        <option value="">Sem limite</option>
+        <option value="">{t('noLimit')}</option>
         {ratings.map((r) => (
           <option key={r.id} value={r.id}>
-            {r.code === 'L' ? 'Livre' : `${r.code} anos`} — {r.label}
+            {r.code === 'L' ? t('ratingFree') : t('ratingAge', { age: r.code })}
+          </option>
+        ))}
+      </SelectField>
+
+      <SelectField
+        label={t('language')}
+        value={locale}
+        onChange={(e) => setLocale(e.target.value)}
+        hint={t('languageHint')}
+      >
+        <option value="">{t('sameAsAccount')}</option>
+        {LOCALES.map((l) => (
+          <option key={l} value={l}>
+            {LOCALE_NAMES[l]}
           </option>
         ))}
       </SelectField>
 
       <fieldset className="flex flex-col gap-2">
-        <legend className="mb-1 text-sm font-medium">PIN do perfil</legend>
+        <legend className="mb-1 text-sm font-medium">{t('pin')}</legend>
         <p className="text-xs text-muted">
-          {profile?.hasPin
-            ? 'Este perfil está protegido por PIN.'
-            : 'Exige um PIN para abrir este perfil.'}
+          {profile?.hasPin ? t('pinProtected') : t('pinExplain')}
         </p>
         <div className="flex flex-wrap gap-2">
           <Button
             variant={pinMode === 'keep' ? 'secondary' : 'ghost'}
             onClick={() => setPinMode('keep')}
           >
-            {profile?.hasPin ? 'Manter PIN' : 'Sem PIN'}
+            {profile?.hasPin ? t('keepPin') : t('noPin')}
           </Button>
           <Button
             variant={pinMode === 'set' ? 'secondary' : 'ghost'}
             onClick={() => setPinMode('set')}
           >
-            {profile?.hasPin ? 'Trocar PIN' : 'Definir PIN'}
+            {profile?.hasPin ? t('changePin') : t('setPin')}
           </Button>
           {profile?.hasPin && (
             <Button
               variant={pinMode === 'remove' ? 'secondary' : 'ghost'}
               onClick={() => setPinMode('remove')}
             >
-              Remover PIN
+              {t('removePin')}
             </Button>
           )}
         </div>
         {pinMode === 'set' && (
           <TextField
-            label="Novo PIN (4 a 6 dígitos)"
+            label={t('newPin')}
             inputMode="numeric"
             autoComplete="off"
             pattern="[0-9]{4,6}"
@@ -179,14 +202,14 @@ export function ProfileEditor({ profile, ratings, canDelete, onSaved, onCancel }
 
       <div className="flex flex-wrap items-center gap-3 pt-2">
         <Button type="submit" loading={busy}>
-          Salvar
+          {t('save')}
         </Button>
         <Button variant="secondary" onClick={onCancel} disabled={busy}>
-          Cancelar
+          {t('cancel')}
         </Button>
         {profile && canDelete && (
           <Button variant="danger" onClick={remove} disabled={busy} className="ml-auto">
-            Excluir perfil
+            {t('delete')}
           </Button>
         )}
       </div>

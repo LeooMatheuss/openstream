@@ -1,6 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { resolve } from 'node:path';
-import { CLIP_PATH } from './media';
+import { resetRateLimits } from './admin';
+import { CLIP_PATH, LONG_CLIP_PATH } from './media';
 
 const root = resolve(__dirname, '../..');
 const server = resolve(root, 'apps/server');
@@ -11,29 +12,21 @@ const server = resolve(root, 'apps/server');
  *   não sejam barradas pela proteção anti-abuso (ex.: 5 cadastros/hora por IP);
  * - importa os títulos fictícios das fixtures do catálogo (sem chamar o TMDB). A indexação
  *   na busca é feita pelo worker, a partir da outbox;
- * - gera com o FFmpeg o clipe sintético enviado pelo painel no teste de reprodução.
+ * - gera com o FFmpeg os clipes sintéticos: o curto, enviado pelo painel no teste de reprodução, e o
+ *   longo, que permite parar no meio ("Continuar assistindo" pede ao menos 30 s e menos de 90%).
  */
 export default function globalSetup() {
-  execFileSync(
-    'docker',
-    [
-      'compose',
-      '-f',
-      resolve(root, 'infra/compose/docker-compose.yml'),
-      'exec',
-      '-T',
-      'valkey',
-      'sh',
-      '-c',
-      "valkey-cli --scan --pattern 'rl:*' | xargs -r valkey-cli del; valkey-cli --scan --pattern 'auth:login-fail:*' | xargs -r valkey-cli del",
-    ],
-    { stdio: 'inherit' },
-  );
+  resetRateLimits();
   execFileSync(
     'node',
     ['dist/cli.js', 'catalog:seed-fixtures', 'src/modules/catalog/test/fixtures'],
     { cwd: server, stdio: 'inherit' },
   );
+  clip(CLIP_PATH, 12);
+  clip(LONG_CLIP_PATH, 90);
+}
+
+function clip(path: string, seconds: number) {
   execFileSync('ffmpeg', [
     '-hide_banner',
     '-loglevel',
@@ -48,7 +41,7 @@ export default function globalSetup() {
     '-i',
     'sine=frequency=440:sample_rate=48000',
     '-t',
-    '12',
+    String(seconds),
     '-c:v',
     'libx264',
     '-preset',
@@ -58,6 +51,6 @@ export default function globalSetup() {
     '-c:a',
     'aac',
     '-shortest',
-    CLIP_PATH,
+    path,
   ]);
 }

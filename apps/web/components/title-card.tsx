@@ -1,4 +1,5 @@
 import type { Schemas } from '@openstream/api-client';
+import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { RatingBadge } from './rating-badge';
 
@@ -33,6 +34,7 @@ export function Poster({
 }
 
 export function TitleCard({ item, extra }: { item: Card; extra?: string | null }) {
+  const t = useTranslations('titleCard');
   return (
     <Link
       href={`/titulo/${item.id}`}
@@ -44,7 +46,7 @@ export function TitleCard({ item, extra }: { item: Card; extra?: string | null }
         <div className="absolute left-2 top-2 flex gap-1">
           {item.free && (
             <span className="rounded bg-success px-1.5 py-0.5 text-[11px] font-bold text-black">
-              Grátis
+              {t('free')}
             </span>
           )}
         </div>
@@ -53,7 +55,9 @@ export function TitleCard({ item, extra }: { item: Card; extra?: string | null }
       <div className="min-w-0">
         <p className="truncate text-sm font-medium group-hover:text-fg">{item.title}</p>
         <p className="truncate text-xs text-muted">
-          {[item.year, item.kind === 'series' ? 'Série' : null, extra].filter(Boolean).join(' · ')}
+          {[item.year, item.kind === 'series' ? t('series') : null, extra]
+            .filter(Boolean)
+            .join(' · ')}
         </p>
       </div>
     </Link>
@@ -81,6 +85,7 @@ export function TitleRow({
   items: Card[];
   moreHref?: string;
 }) {
+  const t = useTranslations('titleCard');
   const id = `fileira-${title.toLowerCase().replace(/\W+/g, '-')}`;
   return (
     <section aria-labelledby={id} className="space-y-3">
@@ -90,7 +95,7 @@ export function TitleRow({
         </h2>
         {moreHref && (
           <Link href={moreHref} className="text-sm text-muted hover:text-fg">
-            Ver tudo
+            {t('seeAll')}
           </Link>
         )}
       </div>

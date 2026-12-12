@@ -4,11 +4,12 @@ Plataforma **open source** de streaming. Reúne em um só lugar o catálogo de v
 com links para o provedor original, e reproduz conteúdos próprios, de domínio público, Creative Commons
 ou devidamente licenciados.
 
-> **Estado atual: Fase 3 (Reprodução e licenças) concluída.** Além da fundação (contas, perfis com controle
-> parental, funções, auditoria) e do catálogo (TMDB, Wikidata, Internet Archive, busca, "onde assistir"),
-> a plataforma reproduz vídeos próprios: licenças com revisão em quatro olhos, envio ou importação do acervo,
-> conversão com FFmpeg para DASH/HLS, player Shaka com legendas e retomada, limite de telas e revogação
-> imediata. Veja o [roadmap](docs/architecture/overview.md#roadmap).
+> **Estado atual: Fase 4 (Experiência) concluída.** Além da fundação (contas, perfis com controle
+> parental, funções, auditoria), do catálogo (TMDB, Wikidata, Internet Archive, busca, "onde assistir") e da
+> reprodução própria licenciada (revisão em quatro olhos, FFmpeg DASH/HLS, player Shaka, limite de telas),
+> cada perfil tem "Continuar assistindo", Minha lista, avaliações privadas, histórico apagável, buscas
+> recentes e recomendações por conteúdo; o app está em português e inglês. Veja o
+> [roadmap](docs/architecture/overview.md#roadmap).
 
 O Open Stream **não** implementa obtenção não autorizada de conteúdo, extração de vídeos de serviços
 pagos, compartilhamento de credenciais, contorno de DRM nem listas IPTV não autorizadas. Nenhum conteúdo
@@ -78,7 +79,7 @@ Detalhes em [docs/installation.md](docs/installation.md) e [docs/development.md]
 
 - [Visão de arquitetura e roadmap](docs/architecture/overview.md)
 - [Decisões de arquitetura (ADRs)](docs/adr/)
-- [API](docs/api.md) · Modelo de dados: [identidade](docs/data-model/identity.md), [catálogo](docs/data-model/catalog.md), [reprodução](docs/data-model/playback.md) · [Retenção de dados](docs/architecture/data-retention.md)
+- [API](docs/api.md) · Modelo de dados: [identidade](docs/data-model/identity.md), [catálogo](docs/data-model/catalog.md), [reprodução](docs/data-model/playback.md), [experiência](docs/data-model/experience.md) · [Retenção de dados](docs/architecture/data-retention.md)
 - [Manual administrativo](docs/admin-manual.md)
 - [Como contribuir](CONTRIBUTING.md) · [Política de segurança](SECURITY.md)
 

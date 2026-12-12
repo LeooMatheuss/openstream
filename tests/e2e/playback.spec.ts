@@ -1,7 +1,5 @@
-import { execFileSync } from 'node:child_process';
-import { resolve } from 'node:path';
-import { expect, test, type Browser, type Page } from '@playwright/test';
-import { waitForMailLink } from './mailpit';
+import { expect, test, type Page } from '@playwright/test';
+import { adminAccount, ADMIN, API } from './admin';
 import { CLIP_PATH } from './media';
 
 /*
@@ -9,29 +7,6 @@ import { CLIP_PATH } from './media';
  * vídeo no painel; outra aprova (regra de quatro olhos) e assiste no app; a revogação corta o
  * player. O vídeo é o clipe sintético do global-setup, processado pelo worker com FFmpeg real.
  */
-const API = 'http://localhost:4000';
-const ADMIN = 'http://localhost:3001';
-const password = 'luar sobre o rio doce';
-const server = resolve(__dirname, '../../apps/server');
-
-async function adminAccount(browser: Browser, name: string) {
-  const email = `e2e-licencas-${name.toLowerCase()}-${Date.now()}@exemplo.org`;
-  const context = await browser.newContext();
-  const page = await context.newPage();
-  await page.request.post(`${API}/v1/auth/register`, {
-    data: { email, password, displayName: name },
-  });
-  await page.goto(await waitForMailLink(email, 'Confirme seu e-mail'));
-  await expect(page.getByText('E-mail confirmado')).toBeVisible();
-  execFileSync('node', ['dist/cli.js', 'grant-role', email, 'admin'], { cwd: server });
-  await page.goto(`${ADMIN}/entrar`);
-  await page.getByLabel('E-mail').fill(email);
-  await page.getByLabel('Senha').fill(password);
-  await page.getByRole('button', { name: 'Entrar' }).click();
-  await expect(page).toHaveURL(`${ADMIN}/usuarios`);
-  return { page, email };
-}
-
 async function fixtureTitleId(page: Page) {
   const res = await page.request.get(`${API}/v1/admin/catalog/titles?q=Aventura no Jardim`);
   const { items } = (await res.json()) as { items: { id: string; title: string }[] };
@@ -42,8 +17,8 @@ test('licença com quatro olhos, envio pelo painel, reprodução no app e revoga
   browser,
 }) => {
   test.setTimeout(240_000);
-  const ana = await adminAccount(browser, 'Ana');
-  const bia = await adminAccount(browser, 'Bia');
+  const ana = await adminAccount(browser, 'Ana', 'licencas');
+  const bia = await adminAccount(browser, 'Bia', 'licencas');
   const titleId = await fixtureTitleId(ana.page);
 
   // Ana cadastra a licença pelo título no catálogo e a envia para revisão.

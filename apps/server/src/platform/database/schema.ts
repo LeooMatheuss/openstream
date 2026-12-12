@@ -453,6 +453,30 @@ export interface PlaybackProgressTable {
   duration_seconds: Numeric;
   completed: Generated<boolean>;
   updated_at: Generated<Date>;
+  /** Tirado de "Continuar assistindo"; volta ao assistir de novo. */
+  dismissed_at: Date | null;
+}
+
+export interface ProfileListItemsTable {
+  profile_id: string;
+  title_id: string;
+  added_at: Generated<Date>;
+}
+
+export interface TitleRatingsTable {
+  profile_id: string;
+  title_id: string;
+  /** 1 = gostei, -1 = não gostei. */
+  rating: number;
+  updated_at: Generated<Date>;
+}
+
+export interface SearchHistoryTable {
+  id: Generated<string>;
+  profile_id: string;
+  query: string;
+  normalized: string;
+  searched_at: Generated<Date>;
 }
 
 export interface Database {
@@ -491,6 +515,9 @@ export interface Database {
   text_tracks: TextTracksTable;
   playback_sessions: PlaybackSessionsTable;
   playback_progress: PlaybackProgressTable;
+  profile_list_items: ProfileListItemsTable;
+  title_ratings: TitleRatingsTable;
+  search_history: SearchHistoryTable;
 }
 
 export type User = Selectable<UsersTable>;

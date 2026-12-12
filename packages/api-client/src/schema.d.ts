@@ -483,23 +483,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/catalog/home": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Página inicial: fileiras de títulos para o perfil ativo */
-        get: operations["Catalog_home"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/v1/titles/{id}": {
         parameters: {
             query?: never;
@@ -1072,6 +1055,181 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/catalog/home": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Página inicial do perfil: continuar assistindo e fileiras */
+        get: operations["Experience_homePage"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me/list": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Minha lista (mais recentes primeiro) */
+        get: operations["Experience_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me/list/{titleId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Adicionar à minha lista (até 500 títulos) */
+        put: operations["Experience_addToList"];
+        post?: never;
+        /** Tirar da minha lista */
+        delete: operations["Experience_removeFromList"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me/titles/{titleId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Estado do título para o perfil (na lista, avaliação) */
+        get: operations["Experience_titleState"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me/ratings/{titleId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Avaliar: gostei ou não gostei (privado, usado nas recomendações) */
+        put: operations["Experience_rate"];
+        post?: never;
+        /** Remover avaliação */
+        delete: operations["Experience_clearRating"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me/continue-watching/{titleId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Tirar de "Continuar assistindo" (o histórico continua) */
+        delete: operations["Experience_dismiss"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Histórico de reprodução do perfil */
+        get: operations["Experience_history"];
+        put?: never;
+        post?: never;
+        /** Apagar todo o histórico do perfil */
+        delete: operations["Experience_clearHistory"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me/history/{entryId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Apagar um item do histórico (e o progresso dele) */
+        delete: operations["Experience_deleteHistoryEntry"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me/search-history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Buscas recentes do perfil (até 20) */
+        get: operations["Experience_searches"];
+        put?: never;
+        /** Guardar uma busca feita (ao enviar, não a cada tecla) */
+        post: operations["Experience_recordSearch"];
+        /** Apagar todas as buscas recentes */
+        delete: operations["Experience_clearSearches"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me/search-history/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Apagar uma busca recente */
+        delete: operations["Experience_deleteSearch"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1312,26 +1470,6 @@ export interface components {
             isSystem: boolean;
             permissions: string[];
         };
-        TitleCardDto: {
-            id: string;
-            /** @enum {string} */
-            kind: "movie" | "series";
-            title: string;
-            year?: number | null;
-            posterUrl?: string | null;
-            maturityRatingId?: string | null;
-            /** @description Disponível gratuitamente (acervo aberto ou serviço com anúncios). */
-            free: boolean;
-        };
-        HomeRowDto: {
-            key: string;
-            title: string;
-            genreId?: number | null;
-            items: components["schemas"]["TitleCardDto"][];
-        };
-        HomeDto: {
-            rows: components["schemas"]["HomeRowDto"][];
-        };
         MaturityDto: {
             id: string;
             code: string;
@@ -1467,6 +1605,17 @@ export interface components {
             knownForDepartment?: string | null;
             profileUrl?: string | null;
             credits: components["schemas"]["PersonCreditDto"][];
+        };
+        TitleCardDto: {
+            id: string;
+            /** @enum {string} */
+            kind: "movie" | "series";
+            title: string;
+            year?: number | null;
+            posterUrl?: string | null;
+            maturityRatingId?: string | null;
+            /** @description Disponível gratuitamente (acervo aberto ou serviço com anúncios). */
+            free: boolean;
         };
         SearchResultDto: {
             items: components["schemas"]["TitleCardDto"][];
@@ -1946,6 +2095,67 @@ export interface components {
         };
         StopPlaybackDto: {
             positionSeconds?: number;
+        };
+        ContinueItemDto: {
+            title: components["schemas"]["TitleCardDto"];
+            /**
+             * @description Retomar de onde parou ou próximo episódio
+             * @enum {string}
+             */
+            kind: "resume" | "next";
+            seasonNumber?: number | null;
+            episodeNumber?: number | null;
+            episodeName?: string | null;
+            positionSeconds: number;
+            durationSeconds?: number | null;
+        };
+        HomeRowDto: {
+            key: string;
+            title: string;
+            genreId?: number | null;
+            /** @description Título de referência (fileira "Porque você assistiu …") */
+            sourceTitle?: string | null;
+            items: components["schemas"]["TitleCardDto"][];
+        };
+        HomeDto: {
+            continueWatching: components["schemas"]["ContinueItemDto"][];
+            rows: components["schemas"]["HomeRowDto"][];
+        };
+        TitleStateDto: {
+            inMyList: boolean;
+            /** @enum {string|null} */
+            rating?: "like" | "dislike" | null;
+        };
+        RateDto: {
+            /** @enum {string} */
+            rating: "like" | "dislike";
+        };
+        HistoryEntryDto: {
+            id: string;
+            title: components["schemas"]["TitleCardDto"];
+            seasonNumber?: number | null;
+            episodeNumber?: number | null;
+            episodeName?: string | null;
+            positionSeconds: number;
+            durationSeconds: number;
+            completed: boolean;
+            /** Format: date-time */
+            watchedAt: string;
+        };
+        HistoryPageDto: {
+            items: components["schemas"]["HistoryEntryDto"][];
+            total: number;
+            page: number;
+            pageSize: number;
+        };
+        SearchHistoryEntryDto: {
+            id: string;
+            query: string;
+            /** Format: date-time */
+            searchedAt: string;
+        };
+        RecordSearchDto: {
+            query: string;
         };
     };
     responses: never;
@@ -2618,25 +2828,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RoleDto"][];
-                };
-            };
-        };
-    };
-    Catalog_home: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HomeDto"];
                 };
             };
         };
@@ -3505,6 +3696,298 @@ export interface operations {
                 "application/json": components["schemas"]["StopPlaybackDto"];
             };
         };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    Experience_homePage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HomeDto"];
+                };
+            };
+        };
+    };
+    Experience_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TitleCardDto"][];
+                };
+            };
+        };
+    };
+    Experience_addToList: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                titleId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    Experience_removeFromList: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                titleId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    Experience_titleState: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                titleId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TitleStateDto"];
+                };
+            };
+        };
+    };
+    Experience_rate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                titleId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RateDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    Experience_clearRating: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                titleId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    Experience_dismiss: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                titleId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    Experience_history: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HistoryPageDto"];
+                };
+            };
+        };
+    };
+    Experience_clearHistory: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    Experience_deleteHistoryEntry: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                entryId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    Experience_searches: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SearchHistoryEntryDto"][];
+                };
+            };
+        };
+    };
+    Experience_recordSearch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecordSearchDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    Experience_clearSearches: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    Experience_deleteSearch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
         responses: {
             204: {
                 headers: {

@@ -125,4 +125,15 @@ export class PlaybackAvailability {
       .execute();
     return new Set(rows.map((r) => r.title_id));
   }
+
+  /** Todos os títulos com reprodução própria disponível agora (vídeo pronto e licença válida). */
+  async allAvailableTitleIds(): Promise<string[]> {
+    const ready = await this.db
+      .selectFrom('media_assets')
+      .select(sql<string>`DISTINCT title_id`.as('title_id'))
+      .where('status', '=', 'ready')
+      .execute();
+    const available = await this.availableTitleIds(ready.map((r) => r.title_id));
+    return [...available];
+  }
 }

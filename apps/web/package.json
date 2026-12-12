@@ -14,6 +14,7 @@
     "@openstream/api-client": "workspace:^",
     "@openstream/ui": "workspace:^",
     "next": "16",
+    "next-intl": "^4.17.2",
     "react": "19",
     "react-dom": "19",
     "shaka-player": "^5.3.8"

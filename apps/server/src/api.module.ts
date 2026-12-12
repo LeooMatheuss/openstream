@@ -11,6 +11,7 @@ import { IdentityModule } from './modules/identity/identity.module.js';
 import { LicensingModule } from './modules/licensing/licensing.module.js';
 import { MediaModule } from './modules/media/media.module.js';
 import { PlaybackModule } from './modules/playback/playback.module.js';
+import { ExperienceModule } from './modules/experience/experience.module.js';
 import type { AppConfig } from './platform/config/config.js';
 import { ConfigModule } from './platform/config/config.module.js';
 import { DatabaseModule } from './platform/database/database.module.js';
@@ -45,6 +46,7 @@ export class ApiModule implements NestModule {
         LicensingModule,
         MediaModule,
         PlaybackModule,
+        ExperienceModule,
       ],
       controllers: [HealthController, AuditController, SettingsController],
     };

@@ -75,7 +75,7 @@ Detalhes de cada um no OpenAPI.
 
 Exigem um perfil escolhido na sessão ([ADR 0012](adr/0012-perfil-ativo-na-sessao.md)); a classificação
 indicativa do perfil é aplicada no servidor (título acima do limite responde 404):
-`catalog/home` (fileiras), `titles/:id`, `titles/:id/seasons/:number`, `people/:id`,
+`catalog/home` ("Continuar assistindo" e fileiras, personalizadas na Fase 4), `titles/:id`, `titles/:id/seasons/:number`, `people/:id`,
 `search` (`q`, `kind`, `genreId`, `providerId`, `free`, paginação), `genres`, `watch-providers`.
 
 Painel (`catalog.read` / `catalog.manage`): `admin/catalog/titles` (lista, detalhe, `status`),
@@ -97,6 +97,24 @@ Painel: `admin/licenses` (lista, criação, detalhe, edição, `submit`, `review
 `licenses.read` / `licenses.manage` / `licenses.approve`; `admin/media` (lista por título, detalhe, pôster,
 `uploads`, partes, `complete`, `archive-imports`, exclusão, legendas) com `catalog.read` / `media.manage`.
 Arquivos (documentos, partes, legendas) vão como corpo `application/octet-stream`.
+
+## Endpoints da Fase 4
+
+Todos por perfil escolhido (`PROFILE_NOT_SELECTED` sem perfil); escritas limitadas a 120 por minuto
+(`experience.write`). Título fora da classificação do perfil responde `NOT_FOUND`.
+
+- `catalog/home`: `continueWatching` (retomar ou próximo episódio, com posição e duração) e `rows`
+  (Minha lista, Assista no Open Stream, Recomendados, Porque você assistiu — `sourceTitle` —, gerais).
+- `me/list` (GET), `me/list/:titleId` (PUT adiciona, DELETE remove; até 500 — `LIST_FULL`, 409).
+- `me/titles/:titleId`: estado pessoal do título (`inMyList`, `rating`).
+- `me/ratings/:titleId`: PUT `{ "rating": "like" | "dislike" }`, DELETE limpa.
+- `me/continue-watching/:titleId` (DELETE): tira da fileira até a próxima reprodução.
+- `me/history` (GET paginado; DELETE apaga tudo), `me/history/:entryId` (DELETE).
+- `me/search-history` (GET as 20 mais recentes; POST `{ "query" }` registra a busca enviada; DELETE
+  apaga tudo), `me/search-history/:id` (DELETE).
+
+Idioma: `PATCH me` aceita `locale` e o perfil, `preferredLocale` (`pt-BR` ou `en-US`); títulos e sinopses
+vêm no idioma do perfil quando a fonte tem tradução ([ADR 0019](adr/0019-idiomas-com-next-intl.md)).
 
 ## Versionamento
 

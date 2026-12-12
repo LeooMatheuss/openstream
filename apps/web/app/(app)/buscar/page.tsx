@@ -2,10 +2,12 @@
 
 import { unwrap, type Schemas } from '@openstream/api-client';
 import { Alert, Button, Spinner } from '@openstream/ui';
+import { useTranslations } from 'next-intl';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { Suspense, useEffect, useState, type FormEvent } from 'react';
+import { Suspense, useCallback, useEffect, useState, type FormEvent } from 'react';
 import { TitleGrid } from '@/components/title-card';
 import { api } from '@/lib/api';
+import { useGenreName } from '@/lib/genres';
 import { useCatalog } from '@/lib/use-catalog';
 
 type Filters = {
@@ -38,6 +40,8 @@ function readFilters(params: URLSearchParams): Filters {
 }
 
 function Search() {
+  const t = useTranslations('search');
+  const genreName = useGenreName();
   const params = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
@@ -88,9 +92,30 @@ function Search() {
     router.replace(`${pathname}${query.size ? `?${query}` : ''}`);
   }
 
+  const [recent, setRecent] = useState<Schemas['SearchHistoryEntryDto'][]>([]);
+  const loadRecent = useCallback(() => {
+    unwrap(api.GET('/v1/me/search-history'))
+      .then(setRecent)
+      .catch(() => setRecent([]));
+  }, []);
+  useEffect(loadRecent, [loadRecent]);
+
   function submit(event: FormEvent) {
     event.preventDefault();
-    update({ q: draft.trim() });
+    const q = draft.trim();
+    update({ q });
+    // Guarda a busca enviada (não cada tecla); falhar aqui não atrapalha a busca.
+    if (q) void api.POST('/v1/me/search-history', { body: { query: q } }).then(loadRecent);
+  }
+
+  async function forget(id: string) {
+    setRecent((list) => list.filter((r) => r.id !== id));
+    await api.DELETE('/v1/me/search-history/{id}', { params: { path: { id } } });
+  }
+
+  async function forgetAll() {
+    setRecent([]);
+    await api.DELETE('/v1/me/search-history');
   }
 
   const select = 'rounded-lg border border-border bg-surface px-3 py-2 text-sm';
@@ -98,27 +123,68 @@ function Search() {
 
   return (
     <div className="space-y-8">
-      <h1 className="text-2xl font-bold">Buscar</h1>
+      <h1 className="text-2xl font-bold">{t('title')}</h1>
       <form onSubmit={submit} role="search" className="flex gap-3">
         <label htmlFor="busca" className="sr-only">
-          Título, pessoa ou assunto
+          {t('placeholder')}
         </label>
         <input
           id="busca"
           type="search"
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
-          placeholder="Título, pessoa ou assunto"
+          placeholder={t('placeholder')}
           maxLength={200}
           className="w-full rounded-lg border border-border bg-surface px-4 py-3"
         />
-        <Button type="submit">Buscar</Button>
+        <Button type="submit">{t('submit')}</Button>
       </form>
 
+      {!applied.q && recent.length > 0 && (
+        <section aria-labelledby="recentes" className="space-y-2">
+          <div className="flex items-center gap-3">
+            <h2 id="recentes" className="text-sm font-semibold text-muted">
+              {t('recent')}
+            </h2>
+            <button
+              type="button"
+              onClick={forgetAll}
+              className="text-xs text-muted hover:text-fg hover:underline"
+            >
+              {t('clearRecent')}
+            </button>
+          </div>
+          <ul className="flex flex-wrap gap-2">
+            {recent.map((r) => (
+              <li
+                key={r.id}
+                className="flex items-center rounded-full border border-border bg-surface text-sm"
+              >
+                <button
+                  type="button"
+                  onClick={() => update({ q: r.query })}
+                  className="py-1 pl-3 pr-1 hover:text-fg"
+                >
+                  {r.query}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => forget(r.id)}
+                  aria-label={t('forget', { query: r.query })}
+                  className="px-2 py-1 text-muted hover:text-fg"
+                >
+                  ×
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       <fieldset className="flex flex-wrap items-center gap-3">
-        <legend className="sr-only">Filtros</legend>
+        <legend className="sr-only">{t('filters')}</legend>
         <label className="sr-only" htmlFor="tipo">
-          Tipo
+          {t('kind')}
         </label>
         <select
           id="tipo"
@@ -126,12 +192,12 @@ function Search() {
           value={applied.kind}
           onChange={(e) => update({ kind: e.target.value as Filters['kind'] })}
         >
-          <option value="">Filmes e séries</option>
-          <option value="movie">Filmes</option>
-          <option value="series">Séries</option>
+          <option value="">{t('allKinds')}</option>
+          <option value="movie">{t('movies')}</option>
+          <option value="series">{t('series')}</option>
         </select>
         <label className="sr-only" htmlFor="genero">
-          Gênero
+          {t('genre')}
         </label>
         <select
           id="genero"
@@ -139,15 +205,15 @@ function Search() {
           value={applied.genreId}
           onChange={(e) => update({ genreId: e.target.value })}
         >
-          <option value="">Todos os gêneros</option>
+          <option value="">{t('allGenres')}</option>
           {genres.map((g) => (
             <option key={g.id} value={String(g.id)}>
-              {g.name}
+              {genreName(g.id, g.name)}
             </option>
           ))}
         </select>
         <label className="sr-only" htmlFor="servico">
-          Serviço
+          {t('provider')}
         </label>
         <select
           id="servico"
@@ -155,7 +221,7 @@ function Search() {
           value={applied.providerId}
           onChange={(e) => update({ providerId: e.target.value })}
         >
-          <option value="">Todos os serviços</option>
+          <option value="">{t('allProviders')}</option>
           {providers.map((p) => (
             <option key={p.id} value={p.id}>
               {p.name}
@@ -168,16 +234,14 @@ function Search() {
             checked={applied.free}
             onChange={(e) => update({ free: e.target.checked })}
           />
-          Só grátis
+          {t('freeOnly')}
         </label>
       </fieldset>
 
       {result.status === 'error' && <Alert tone="error">{result.message}</Alert>}
       {result.status === 'ready' && (
         <p className="text-sm text-muted" aria-live="polite">
-          {result.data.total === 0
-            ? 'Nenhum título encontrado.'
-            : `${result.data.total} ${result.data.total === 1 ? 'título' : 'títulos'}`}
+          {result.data.total === 0 ? t('none') : t('count', { count: result.data.total })}
         </p>
       )}
       {items.length > 0 && <TitleGrid items={items} />}
@@ -185,7 +249,7 @@ function Search() {
       {result.status === 'ready' && page < result.data.totalPages && (
         <div className="flex justify-center">
           <Button variant="secondary" onClick={() => setPage((p) => p + 1)}>
-            Carregar mais
+            {t('loadMore')}
           </Button>
         </div>
       )}

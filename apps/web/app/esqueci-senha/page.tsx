@@ -3,11 +3,15 @@
 import { unwrap } from '@openstream/api-client';
 import { Alert, Button, TextField } from '@openstream/ui';
 import Link from 'next/link';
+import { useTranslations } from 'next-intl';
 import { useState, type FormEvent } from 'react';
 import { AuthShell } from '@/components/auth-shell';
-import { api, errorMessage } from '@/lib/api';
+import { api } from '@/lib/api';
+import { useErrorMessage } from '@/lib/use-error-message';
 
 export default function ForgotPasswordPage() {
+  const t = useTranslations('auth');
+  const errorMessage = useErrorMessage();
   const [email, setEmail] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -29,23 +33,23 @@ export default function ForgotPasswordPage() {
 
   return (
     <AuthShell
-      title="Redefinir senha"
-      description="Informe o e-mail da conta. Enviaremos um link válido por 1 hora."
+      title={t('forgotTitle')}
+      description={t('forgotDescription')}
       footer={
         <Link href="/entrar" className="font-semibold text-fg hover:underline">
-          Voltar para a entrada
+          {t('backToSignIn')}
         </Link>
       }
     >
       {done ? (
         <Alert tone="success">
-          Se existir uma conta com <strong>{email}</strong>, você receberá o link em instantes.
+          {t.rich('forgotSent', { email, strong: (c) => <strong>{c}</strong> })}
         </Alert>
       ) : (
         <form onSubmit={submit} className="flex flex-col gap-4" noValidate>
           {error && <Alert tone="error">{error}</Alert>}
           <TextField
-            label="E-mail"
+            label={t('email')}
             type="email"
             autoComplete="email"
             required
@@ -53,7 +57,7 @@ export default function ForgotPasswordPage() {
             onChange={(e) => setEmail(e.target.value)}
           />
           <Button type="submit" loading={loading} block>
-            Enviar link
+            {t('sendLink')}
           </Button>
         </form>
       )}

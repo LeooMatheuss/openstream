@@ -3,13 +3,17 @@
 import { unwrap } from '@openstream/api-client';
 import { Alert, Spinner } from '@openstream/ui';
 import Link from 'next/link';
+import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 import { AuthShell } from '@/components/auth-shell';
-import { api, errorMessage, takeTokenFromHash } from '@/lib/api';
+import { api, takeTokenFromHash } from '@/lib/api';
+import { useErrorMessage } from '@/lib/use-error-message';
 
 type State = { status: 'loading' } | { status: 'ok' } | { status: 'error'; message: string };
 
 export default function VerifyEmailPage() {
+  const t = useTranslations('auth');
+  const errorMessage = useErrorMessage();
   const [state, setState] = useState<State>({ status: 'loading' });
   const started = useRef(false);
 
@@ -20,7 +24,7 @@ export default function VerifyEmailPage() {
     if (!token) {
       setState({
         status: 'error',
-        message: 'Link incompleto. Abra o link exatamente como recebido.',
+        message: t('incompleteLink'),
       });
       return;
     }
@@ -30,16 +34,16 @@ export default function VerifyEmailPage() {
   }, []);
 
   return (
-    <AuthShell title="Confirmação de e-mail">
-      {state.status === 'loading' && <Spinner label="Confirmando…" />}
+    <AuthShell title={t('verifyTitle')}>
+      {state.status === 'loading' && <Spinner label={t('verifying')} />}
       {state.status === 'ok' && (
         <>
-          <Alert tone="success">E-mail confirmado. Sua conta está ativa.</Alert>
+          <Alert tone="success">{t('verified')}</Alert>
           <Link
             href="/entrar"
             className="mt-6 inline-flex rounded-lg bg-accent px-4 py-2.5 text-sm font-semibold text-white hover:bg-accent-hover"
           >
-            Entrar
+            {t('signIn')}
           </Link>
         </>
       )}
@@ -47,11 +51,13 @@ export default function VerifyEmailPage() {
         <>
           <Alert tone="error">{state.message}</Alert>
           <p className="mt-4 text-sm text-muted">
-            Para receber um novo link, tente{' '}
-            <Link href="/entrar" className="font-semibold text-fg hover:underline">
-              entrar
-            </Link>{' '}
-            e escolha “Reenviar e-mail de confirmação”.
+            {t.rich('newLinkHelp', {
+              link: (c) => (
+                <Link href="/entrar" className="font-semibold text-fg hover:underline">
+                  {c}
+                </Link>
+              ),
+            })}
           </p>
         </>
       )}

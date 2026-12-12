@@ -79,6 +79,9 @@ export class MaintenanceService {
       .execute();
     await this.db.deleteFrom('playback_sessions').where('ended_at', '<', days(30)).execute();
 
+    // Buscas recentes ficam 12 meses (política de retenção).
+    await this.db.deleteFrom('search_history').where('searched_at', '<', days(365)).execute();
+
     // Envios abandonados há mais de 2 dias: libera as partes no S3 e marca como falha.
     const abandoned = await this.db
       .selectFrom('media_assets')
