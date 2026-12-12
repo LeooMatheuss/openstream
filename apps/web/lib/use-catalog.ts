@@ -2,7 +2,7 @@
 
 import { ApiError } from '@openstream/api-client';
 import { useEffect, useState } from 'react';
-import { errorMessage } from './api';
+import { useErrorMessage } from './use-error-message';
 
 export type Loadable<T> =
   | { status: 'loading' }
@@ -15,6 +15,7 @@ export type Loadable<T> =
  */
 export function useCatalog<T>(load: () => Promise<T>, deps: unknown[]): Loadable<T> {
   const [state, setState] = useState<Loadable<T>>({ status: 'loading' });
+  const errorMessage = useErrorMessage();
 
   useEffect(() => {
     let active = true;
@@ -43,17 +44,10 @@ export function useCatalog<T>(load: () => Promise<T>, deps: unknown[]): Loadable
   return state;
 }
 
+/** Duração legível (ex.: "1 h 32 min"); igual nos dois idiomas da interface. */
 export function formatRuntime(minutes: number | null | undefined): string | null {
   if (!minutes) return null;
   const h = Math.floor(minutes / 60);
   const m = minutes % 60;
   return h ? `${h} h${m ? ` ${m} min` : ''}` : `${m} min`;
 }
-
-export const OFFER_LABELS: Record<string, string> = {
-  flatrate: 'Assinatura',
-  free: 'Grátis',
-  ads: 'Grátis com anúncios',
-  rent: 'Aluguel',
-  buy: 'Compra',
-};

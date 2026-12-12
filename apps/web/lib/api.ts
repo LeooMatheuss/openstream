@@ -1,6 +1,6 @@
 'use client';
 
-import { ApiError, createApiClient } from '@openstream/api-client';
+import { createApiClient } from '@openstream/api-client';
 
 export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000';
 
@@ -12,11 +12,6 @@ export const api = createApiClient({
     }
   },
 });
-
-export function errorMessage(error: unknown): string {
-  if (error instanceof ApiError) return error.message;
-  return 'Não foi possível concluir a operação. Verifique sua conexão e tente novamente.';
-}
 
 /** Lê o token enviado por e-mail no fragmento da URL (#token=...) e o remove da barra de endereço. */
 export function takeTokenFromHash(): string | null {

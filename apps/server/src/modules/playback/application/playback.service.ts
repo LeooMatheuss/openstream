@@ -301,6 +301,8 @@ export class PlaybackService {
           duration_seconds: duration,
           completed,
           updated_at: new Date(),
+          // Assistir de novo devolve o título a "Continuar assistindo".
+          dismissed_at: null,
         }),
       )
       .execute();

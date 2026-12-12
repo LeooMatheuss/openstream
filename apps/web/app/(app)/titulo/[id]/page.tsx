@@ -4,11 +4,14 @@ import { unwrap, type Schemas } from '@openstream/api-client';
 import { Alert, Badge, Spinner } from '@openstream/ui';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
-import { useState } from 'react';
+import { useFormatter, useTranslations } from 'next-intl';
+import { useEffect, useState } from 'react';
 import { RatingBadge } from '@/components/rating-badge';
 import { Poster } from '@/components/title-card';
 import { api } from '@/lib/api';
-import { formatRuntime, OFFER_LABELS, useCatalog } from '@/lib/use-catalog';
+import { useGenreName } from '@/lib/genres';
+import { useErrorMessage } from '@/lib/use-error-message';
+import { formatRuntime, useCatalog } from '@/lib/use-catalog';
 
 type Detail = Schemas['TitleDetailDto'];
 
@@ -20,6 +23,8 @@ const SOURCE_LABELS: Record<string, string> = {
 };
 
 export default function TitlePage() {
+  const tr = useTranslations('title');
+  const genreName = useGenreName();
   const { id } = useParams<{ id: string }>();
   const title = useCatalog(
     () => unwrap(api.GET('/v1/titles/{id}', { params: { path: { id } } })),
@@ -28,11 +33,7 @@ export default function TitlePage() {
 
   if (title.status === 'loading') return <Spinner />;
   if (title.status === 'error') {
-    return (
-      <Alert tone="error">
-        {title.notFound ? 'Título não encontrado ou indisponível para este perfil.' : title.message}
-      </Alert>
-    );
+    return <Alert tone="error">{title.notFound ? tr('notFound') : title.message}</Alert>;
   }
   const t = title.data;
   const directors = t.crew.filter((c) => c.job === 'Director' || c.job === 'Creator');
@@ -55,31 +56,31 @@ export default function TitlePage() {
             <div>
               <h1 className="text-3xl font-bold sm:text-4xl">{t.title}</h1>
               {t.originalTitle !== t.title && (
-                <p className="mt-1 text-sm text-muted">Título original: {t.originalTitle}</p>
+                <p className="mt-1 text-sm text-muted">
+                  {tr('originalTitle', { title: t.originalTitle })}
+                </p>
               )}
             </div>
             <div className="flex flex-wrap items-center gap-3 text-sm text-muted">
               <RatingBadge id={t.maturityRating?.id} />
               {t.year && <span>{t.year}</span>}
               {t.kind === 'series' && t.seasonCount ? (
-                <span>
-                  {t.seasonCount} {t.seasonCount === 1 ? 'temporada' : 'temporadas'}
-                </span>
+                <span>{tr('seasonCount', { count: t.seasonCount })}</span>
               ) : (
                 formatRuntime(t.runtimeMinutes) && <span>{formatRuntime(t.runtimeMinutes)}</span>
               )}
               {t.voteAverage !== null && t.voteAverage !== undefined && (
-                <span aria-label={`Nota média ${t.voteAverage} de 10 no TMDB`}>
+                <span aria-label={tr('voteAria', { vote: t.voteAverage })}>
                   ★ {t.voteAverage.toFixed(1)}
                 </span>
               )}
             </div>
             {t.genres.length > 0 && (
-              <ul className="flex flex-wrap gap-2" aria-label="Gêneros">
+              <ul className="flex flex-wrap gap-2" aria-label={tr('genres')}>
                 {t.genres.map((g) => (
                   <li key={g.id}>
                     <Link href={`/buscar?genreId=${g.id}`}>
-                      <Badge>{g.name}</Badge>
+                      <Badge>{genreName(g.id, g.name)}</Badge>
                     </Link>
                   </li>
                 ))}
@@ -89,14 +90,17 @@ export default function TitlePage() {
             {t.overview ? (
               <p className="max-w-3xl leading-relaxed">{t.overview}</p>
             ) : (
-              <p className="text-muted">Sinopse não disponível.</p>
+              <p className="text-muted">{tr('noOverview')}</p>
             )}
-            {t.kind === 'movie' && t.playback.available && (
-              <PlayButton titleId={t.id} playback={t.playback} />
-            )}
+            <div className="flex flex-wrap items-center gap-3">
+              {t.kind === 'movie' && t.playback.available && (
+                <PlayButton titleId={t.id} playback={t.playback} />
+              )}
+              <TitleActions titleId={t.id} />
+            </div>
             {directors.length > 0 && (
               <p className="text-sm text-muted">
-                {t.kind === 'series' ? 'Criação' : 'Direção'}:{' '}
+                {t.kind === 'series' ? tr('createdBy') : tr('directedBy')}:{' '}
                 {directors.map((d, i) => (
                   <span key={d.personId}>
                     {i > 0 && ', '}
@@ -119,7 +123,7 @@ export default function TitlePage() {
       {t.cast.length > 0 && (
         <section aria-labelledby="elenco" className="space-y-3">
           <h2 id="elenco" className="text-lg font-semibold">
-            Elenco
+            {tr('cast')}
           </h2>
           <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
             {t.cast.map((c) => (
@@ -159,7 +163,7 @@ export default function TitlePage() {
       {t.externalLinks.length > 0 && (
         <section aria-labelledby="mais" className="space-y-2">
           <h2 id="mais" className="text-lg font-semibold">
-            Mais informações
+            {tr('moreInfo')}
           </h2>
           <ul className="flex flex-wrap gap-3 text-sm">
             {t.externalLinks
@@ -183,43 +187,112 @@ export default function TitlePage() {
   );
 }
 
-function resumeLabel(resume: Detail['playback']['resume']) {
-  if (!resume || resume.completed || resume.positionSeconds < 30) return null;
-  const minutes = Math.floor(resume.positionSeconds / 60);
-  return `Continuar de ${minutes} min`;
-}
-
 function PlayButton({ titleId, playback }: { titleId: string; playback: Detail['playback'] }) {
-  const resume = resumeLabel(playback.resume);
+  const tr = useTranslations('title');
+  const r = playback.resume;
+  const resume =
+    r && !r.completed && r.positionSeconds >= 30
+      ? tr('resumeFrom', { minutes: Math.floor(r.positionSeconds / 60) })
+      : null;
   return (
     <div className="flex flex-wrap items-center gap-3">
       <Link
         href={`/assistir/${titleId}`}
         className="inline-flex items-center gap-2 rounded-lg bg-accent px-5 py-2.5 font-semibold text-white hover:bg-accent-hover"
       >
-        ▶ {resume ? 'Continuar' : 'Assistir no Open Stream'}
+        ▶ {resume ? tr('continue') : tr('watchHere')}
       </Link>
       {resume && <span className="text-sm text-muted">{resume}</span>}
     </div>
   );
 }
 
+/** Minha lista e avaliação do perfil (privada; alimenta as recomendações). */
+function TitleActions({ titleId }: { titleId: string }) {
+  const tr = useTranslations('title');
+  const errorMessage = useErrorMessage();
+  const [state, setState] = useState<Schemas['TitleStateDto'] | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    unwrap(api.GET('/v1/me/titles/{titleId}', { params: { path: { titleId } } }))
+      .then(setState)
+      .catch(() => setState(null));
+  }, [titleId]);
+
+  async function run(
+    next: Schemas['TitleStateDto'],
+    call: () => Promise<{ response: Response; error?: unknown }>,
+  ) {
+    const previous = state;
+    setState(next);
+    setError(null);
+    try {
+      await unwrap(call() as Promise<{ data?: unknown; error?: unknown; response: Response }>);
+    } catch (e) {
+      setState(previous);
+      setError(errorMessage(e));
+    }
+  }
+  if (!state) return null;
+  const path = { params: { path: { titleId } } };
+  const toggleList = () =>
+    run({ ...state, inMyList: !state.inMyList }, () =>
+      state.inMyList
+        ? api.DELETE('/v1/me/list/{titleId}', path)
+        : api.PUT('/v1/me/list/{titleId}', path),
+    );
+  const rate = (rating: 'like' | 'dislike') =>
+    run({ ...state, rating: state.rating === rating ? null : rating }, () =>
+      state.rating === rating
+        ? api.DELETE('/v1/me/ratings/{titleId}', path)
+        : api.PUT('/v1/me/ratings/{titleId}', { ...path, body: { rating } }),
+    );
+  const button =
+    'inline-flex items-center gap-2 rounded-lg border border-border bg-surface-2 px-4 py-2.5 text-sm font-semibold hover:border-muted aria-pressed:border-accent aria-pressed:text-accent-hover';
+  return (
+    <>
+      <button type="button" className={button} aria-pressed={state.inMyList} onClick={toggleList}>
+        {state.inMyList ? `✓ ${tr('inMyList')}` : `+ ${tr('addToList')}`}
+      </button>
+      <span className="inline-flex gap-1" role="group" aria-label={tr('ratingGroup')}>
+        <button
+          type="button"
+          className={button}
+          aria-pressed={state.rating === 'like'}
+          onClick={() => rate('like')}
+          title={tr('like')}
+        >
+          👍 <span className="sr-only sm:not-sr-only">{tr('like')}</span>
+        </button>
+        <button
+          type="button"
+          className={button}
+          aria-pressed={state.rating === 'dislike'}
+          onClick={() => rate('dislike')}
+          title={tr('dislike')}
+        >
+          👎 <span className="sr-only sm:not-sr-only">{tr('dislike')}</span>
+        </button>
+      </span>
+      {error && <span className="text-sm text-danger">{error}</span>}
+    </>
+  );
+}
+
 function WatchSection({ watch }: { watch: Detail['watch'] }) {
+  const tr = useTranslations('title');
   const hasOffers = watch.providers.length > 0 || watch.archive.length > 0;
   return (
     <section aria-labelledby="onde-assistir" className="space-y-4">
       <h2 id="onde-assistir" className="text-lg font-semibold">
-        Onde assistir
+        {tr('whereToWatch')}
       </h2>
-      {!hasOffers && (
-        <p className="text-sm text-muted">Nenhuma opção conhecida para o Brasil no momento.</p>
-      )}
+      {!hasOffers && <p className="text-sm text-muted">{tr('noOffers')}</p>}
       {watch.archive.length > 0 && (
         <div className="rounded-card border border-success/40 bg-success/10 p-4">
-          <p className="font-medium">Grátis no Internet Archive</p>
-          <p className="mt-1 text-sm text-muted">
-            Acervo aberto. A licença declarada pelo acervo está indicada em cada cópia.
-          </p>
+          <p className="font-medium">{tr('archiveFree')}</p>
+          <p className="mt-1 text-sm text-muted">{tr('archiveNote')}</p>
           <ul className="mt-3 space-y-2 text-sm">
             {watch.archive.map((a) => (
               <li key={a.identifier} className="flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -233,7 +306,7 @@ function WatchSection({ watch }: { watch: Detail['watch'] }) {
                     rel="noreferrer"
                     className="text-xs text-muted underline"
                   >
-                    licença
+                    {tr('licenseLink')}
                   </a>
                 )}
               </li>
@@ -256,17 +329,16 @@ function WatchSection({ watch }: { watch: Detail['watch'] }) {
                   <span>
                     <span className="block text-sm font-medium">{p.name}</span>
                     <span className="block text-xs text-muted">
-                      {p.types.map((type) => OFFER_LABELS[type] ?? type).join(' · ')}
+                      {p.types
+                        .map((type) => (tr.has(`offers.${type}`) ? tr(`offers.${type}`) : type))
+                        .join(' · ')}
                     </span>
                   </span>
                 </a>
               </li>
             ))}
           </ul>
-          <p className="text-xs text-muted">
-            Disponibilidade no Brasil segundo a JustWatch, via TMDB. Os links abrem a página do
-            título no TMDB com acesso a cada serviço.
-          </p>
+          <p className="text-xs text-muted">{tr('offersNote')}</p>
         </div>
       )}
     </section>
@@ -274,6 +346,8 @@ function WatchSection({ watch }: { watch: Detail['watch'] }) {
 }
 
 function Seasons({ titleId, seasons }: { titleId: string; seasons: Detail['seasons'] }) {
+  const tr = useTranslations('title');
+  const format = useFormatter();
   const [number, setNumber] = useState(
     seasons.find((s) => s.number > 0)?.number ?? seasons[0]!.number,
   );
@@ -288,10 +362,10 @@ function Seasons({ titleId, seasons }: { titleId: string; seasons: Detail['seaso
     <section aria-labelledby="temporadas" className="space-y-4">
       <div className="flex flex-wrap items-center gap-4">
         <h2 id="temporadas" className="text-lg font-semibold">
-          Episódios
+          {tr('episodes')}
         </h2>
         <label className="sr-only" htmlFor="temporada">
-          Temporada
+          {tr('season')}
         </label>
         <select
           id="temporada"
@@ -301,7 +375,7 @@ function Seasons({ titleId, seasons }: { titleId: string; seasons: Detail['seaso
         >
           {seasons.map((s) => (
             <option key={s.number} value={s.number}>
-              {s.name ?? `Temporada ${s.number}`}
+              {s.name ?? tr('seasonN', { n: s.number })}
             </option>
           ))}
         </select>
@@ -322,11 +396,12 @@ function Seasons({ titleId, seasons }: { titleId: string; seasons: Detail['seaso
               ) : null}
               <div className="min-w-0">
                 <p className="font-medium">
-                  {e.number}. {e.name ?? `Episódio ${e.number}`}
+                  {e.number}. {e.name ?? tr('episodeN', { n: e.number })}
                 </p>
                 <p className="text-xs text-muted">
                   {[
-                    e.airDate && new Date(`${e.airDate}T12:00:00`).toLocaleDateString('pt-BR'),
+                    e.airDate &&
+                      format.dateTime(new Date(`${e.airDate}T12:00:00`), { dateStyle: 'short' }),
                     formatRuntime(e.runtimeMinutes),
                   ]
                     .filter(Boolean)
@@ -340,10 +415,10 @@ function Seasons({ titleId, seasons }: { titleId: string; seasons: Detail['seaso
                   >
                     ▶{' '}
                     {e.completed
-                      ? 'Assistir de novo'
+                      ? tr('watchAgain')
                       : e.progressSeconds && e.progressSeconds >= 30
-                        ? 'Continuar'
-                        : 'Assistir'}
+                        ? tr('continue')
+                        : tr('watch')}
                   </Link>
                 )}
               </div>

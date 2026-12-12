@@ -2,20 +2,14 @@
 
 import { unwrap } from '@openstream/api-client';
 import { Alert, Spinner } from '@openstream/ui';
+import { useTranslations } from 'next-intl';
 import { useParams } from 'next/navigation';
 import { TitleCard } from '@/components/title-card';
 import { api } from '@/lib/api';
 import { useCatalog } from '@/lib/use-catalog';
 
-const DEPARTMENTS: Record<string, string> = {
-  Acting: 'Atuação',
-  Directing: 'Direção',
-  Writing: 'Roteiro',
-  Production: 'Produção',
-  Sound: 'Som',
-};
-
 export default function PersonPage() {
+  const t = useTranslations('person');
   const { id } = useParams<{ id: string }>();
   const person = useCatalog(
     () => unwrap(api.GET('/v1/people/{id}', { params: { path: { id } } })),
@@ -43,17 +37,19 @@ export default function PersonPage() {
           <h1 className="text-3xl font-bold">{p.name}</h1>
           {p.knownForDepartment && (
             <p className="mt-1 text-muted">
-              {DEPARTMENTS[p.knownForDepartment] ?? p.knownForDepartment}
+              {t.has(`departments.${p.knownForDepartment}`)
+                ? t(`departments.${p.knownForDepartment}`)
+                : p.knownForDepartment}
             </p>
           )}
         </div>
       </header>
       <section aria-labelledby="titulos" className="space-y-3">
         <h2 id="titulos" className="text-lg font-semibold">
-          No catálogo
+          {t('inCatalog')}
         </h2>
         {p.credits.length === 0 ? (
-          <p className="text-sm text-muted">Nenhum título disponível para este perfil.</p>
+          <p className="text-sm text-muted">{t('none')}</p>
         ) : (
           <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
             {p.credits.map((c) => (

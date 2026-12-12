@@ -3,24 +3,14 @@
 import 'shaka-player/dist/controls.css';
 import { ApiError, unwrap, type Schemas } from '@openstream/api-client';
 import { Alert, Spinner } from '@openstream/ui';
+import { useLocale, useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useParams, useSearchParams } from 'next/navigation';
 import { Suspense, useEffect, useRef, useState } from 'react';
-import { api, API_URL, errorMessage } from '@/lib/api';
+import { api, API_URL } from '@/lib/api';
+import { useErrorMessage } from '@/lib/use-error-message';
 
 type Session = Schemas['PlaybackSessionDto'];
-
-const LICENSE_LABELS: Record<string, string> = {
-  public_domain: 'Domínio público',
-  creative_commons: 'Creative Commons',
-  contract: 'Licenciado por contrato',
-  own_production: 'Produção própria',
-};
-
-const ENDED_MESSAGES: Record<string, string> = {
-  PLAYBACK_REVOKED: 'A licença deste título deixou de valer. A reprodução foi interrompida.',
-  PLAYBACK_ENDED: 'Esta reprodução foi encerrada, talvez por ter sido aberta em outra tela.',
-};
 
 export default function WatchPage() {
   return (
@@ -31,6 +21,8 @@ export default function WatchPage() {
 }
 
 function Watch() {
+  const tr = useTranslations('watch');
+  const errorMessage = useErrorMessage();
   const { id } = useParams<{ id: string }>();
   const params = useSearchParams();
   const season = params.get('temporada');
@@ -65,11 +57,11 @@ function Watch() {
     return () => {
       active = false;
     };
-  }, [id, season, episode]);
+  }, [id, season, episode, errorMessage]);
 
   const back = (
     <Link href={`/titulo/${id}`} className="text-sm text-muted hover:text-fg">
-      ← Voltar ao título
+      ← {tr('back')}
     </Link>
   );
   if (error) {
@@ -80,12 +72,12 @@ function Watch() {
       </div>
     );
   }
-  if (!session) return <Spinner label="Preparando o vídeo…" />;
+  if (!session) return <Spinner label={tr('preparing')} />;
 
   const t = session.title;
   const heading =
     t.seasonNumber !== null && t.seasonNumber !== undefined
-      ? `${t.name} · T${t.seasonNumber} E${t.episodeNumber}${t.episodeName ? ` · ${t.episodeName}` : ''}`
+      ? `${t.name} · ${tr('episodeLabel', { season: t.seasonNumber, episode: t.episodeNumber ?? 0 })}${t.episodeName ? ` · ${t.episodeName}` : ''}`
       : t.name;
 
   return (
@@ -103,6 +95,8 @@ function Watch() {
  * traz um novo, e um filtro de requisição o coloca em todos os pedidos seguintes.
  */
 function Player({ session }: { session: Session }) {
+  const tr = useTranslations('watch');
+  const locale = useLocale();
   const containerRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const [ended, setEnded] = useState<string | null>(null);
@@ -144,7 +138,7 @@ function Player({ session }: { session: Session }) {
           stopped = true;
           video.pause();
           await destroy?.();
-          setEnded(ENDED_MESSAGES[e.code ?? ''] ?? ENDED_MESSAGES.PLAYBACK_ENDED!);
+          setEnded(e.code === 'PLAYBACK_REVOKED' ? tr('revoked') : tr('ended'));
         }
       }
     }, session.heartbeatIntervalSeconds * 1000);
@@ -153,12 +147,14 @@ function Player({ session }: { session: Session }) {
       const { default: shaka } = await import('shaka-player/dist/shaka-player.ui');
       shaka.polyfill.installAll();
       if (!shaka.Player.isBrowserSupported()) {
-        setFailure('Este navegador não consegue reproduzir o vídeo. Atualize-o ou use outro.');
+        setFailure(tr('unsupported'));
         return;
       }
       const player = new shaka.Player();
       const ui = new shaka.ui.Overlay(player, container, video);
       destroy = () => ui.destroy();
+      // Controles do player no idioma da interface.
+      ui.getControls()?.getLocalization()?.changeLocale([locale, 'en']);
       ui.configure({
         overflowMenuButtons: ['captions', 'quality', 'language', 'playback_rate'],
       });
@@ -186,8 +182,7 @@ function Player({ session }: { session: Session }) {
           );
         }
       } catch {
-        if (!stopped)
-          setFailure('Não foi possível carregar o vídeo. Tente novamente em instantes.');
+        if (!stopped) setFailure(tr('loadFailed'));
       }
     })();
 
@@ -198,6 +193,7 @@ function Player({ session }: { session: Session }) {
       stop();
       void destroy?.();
     };
+    // Só a sessão reinicia o player; idioma e textos são lidos na montagem.
   }, [session]);
 
   if (ended) return <Alert tone="info">{ended}</Alert>;
@@ -223,7 +219,8 @@ function Player({ session }: { session: Session }) {
 }
 
 function LicenseNote({ license }: { license: Session['license'] }) {
-  const kind = LICENSE_LABELS[license.kind] ?? license.kind;
+  const t = useTranslations('license');
+  const kind = t.has(`kinds.${license.kind}`) ? t(`kinds.${license.kind}`) : license.kind;
   const variant = license.ccVariant ? ` (${license.ccVariant.toUpperCase()})` : '';
   return (
     <aside className="rounded-card border border-border bg-surface p-4 text-sm text-muted">
@@ -236,7 +233,7 @@ function LicenseNote({ license }: { license: Session['license'] }) {
       </p>
       {license.sourceUrl && (
         <a href={license.sourceUrl} target="_blank" rel="noreferrer" className="underline">
-          Fonte da obra
+          {t('source')}
         </a>
       )}
     </aside>

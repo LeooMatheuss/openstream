@@ -1,4 +1,5 @@
 import { Logo } from '@openstream/ui';
+import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 
@@ -13,10 +14,11 @@ export function AuthShell({
   children: ReactNode;
   footer?: ReactNode;
 }) {
+  const t = useTranslations('common');
   return (
     <div className="flex min-h-dvh flex-col bg-[radial-gradient(ellipse_at_top,_rgba(109,94,252,0.18),_transparent_60%)]">
       <header className="px-6 py-5">
-        <Link href="/" aria-label="Open Stream, página inicial">
+        <Link href="/" aria-label={t('homeLink')}>
           <Logo className="text-xl" />
         </Link>
       </header>

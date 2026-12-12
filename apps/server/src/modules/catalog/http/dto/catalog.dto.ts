@@ -30,11 +30,13 @@ export class HomeRowDto {
   @ApiProperty() key: string;
   @ApiProperty() title: string;
   @ApiPropertyOptional({ nullable: true, type: Number }) genreId: number | null;
+  @ApiPropertyOptional({
+    nullable: true,
+    type: String,
+    description: 'Título de referência (fileira "Porque você assistiu …")',
+  })
+  sourceTitle: string | null;
   @ApiProperty({ type: [TitleCardDto] }) items: TitleCardDto[];
-}
-
-export class HomeDto {
-  @ApiProperty({ type: [HomeRowDto] }) rows: HomeRowDto[];
 }
 
 export class GenreDto {

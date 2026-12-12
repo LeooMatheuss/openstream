@@ -970,28 +970,6 @@
         ]
       }
     },
-    "/v1/catalog/home": {
-      "get": {
-        "operationId": "Catalog_home",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HomeDto"
-                }
-              }
-            }
-          }
-        },
-        "summary": "Página inicial: fileiras de títulos para o perfil ativo",
-        "tags": [
-          "catalog"
-        ]
-      }
-    },
     "/v1/titles/{id}": {
       "get": {
         "operationId": "Catalog_title",
@@ -2515,6 +2493,376 @@
           "playback"
         ]
       }
+    },
+    "/v1/catalog/home": {
+      "get": {
+        "operationId": "Experience_homePage",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HomeDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Página inicial do perfil: continuar assistindo e fileiras",
+        "tags": [
+          "experience"
+        ]
+      }
+    },
+    "/v1/me/list": {
+      "get": {
+        "operationId": "Experience_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TitleCardDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "Minha lista (mais recentes primeiro)",
+        "tags": [
+          "experience"
+        ]
+      }
+    },
+    "/v1/me/list/{titleId}": {
+      "put": {
+        "operationId": "Experience_addToList",
+        "parameters": [
+          {
+            "name": "titleId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "summary": "Adicionar à minha lista (até 500 títulos)",
+        "tags": [
+          "experience"
+        ]
+      },
+      "delete": {
+        "operationId": "Experience_removeFromList",
+        "parameters": [
+          {
+            "name": "titleId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "summary": "Tirar da minha lista",
+        "tags": [
+          "experience"
+        ]
+      }
+    },
+    "/v1/me/titles/{titleId}": {
+      "get": {
+        "operationId": "Experience_titleState",
+        "parameters": [
+          {
+            "name": "titleId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TitleStateDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Estado do título para o perfil (na lista, avaliação)",
+        "tags": [
+          "experience"
+        ]
+      }
+    },
+    "/v1/me/ratings/{titleId}": {
+      "put": {
+        "operationId": "Experience_rate",
+        "parameters": [
+          {
+            "name": "titleId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RateDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "summary": "Avaliar: gostei ou não gostei (privado, usado nas recomendações)",
+        "tags": [
+          "experience"
+        ]
+      },
+      "delete": {
+        "operationId": "Experience_clearRating",
+        "parameters": [
+          {
+            "name": "titleId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "summary": "Remover avaliação",
+        "tags": [
+          "experience"
+        ]
+      }
+    },
+    "/v1/me/continue-watching/{titleId}": {
+      "delete": {
+        "operationId": "Experience_dismiss",
+        "parameters": [
+          {
+            "name": "titleId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "summary": "Tirar de \"Continuar assistindo\" (o histórico continua)",
+        "tags": [
+          "experience"
+        ]
+      }
+    },
+    "/v1/me/history": {
+      "get": {
+        "operationId": "Experience_history",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HistoryPageDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Histórico de reprodução do perfil",
+        "tags": [
+          "experience"
+        ]
+      },
+      "delete": {
+        "operationId": "Experience_clearHistory",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "summary": "Apagar todo o histórico do perfil",
+        "tags": [
+          "experience"
+        ]
+      }
+    },
+    "/v1/me/history/{entryId}": {
+      "delete": {
+        "operationId": "Experience_deleteHistoryEntry",
+        "parameters": [
+          {
+            "name": "entryId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "summary": "Apagar um item do histórico (e o progresso dele)",
+        "tags": [
+          "experience"
+        ]
+      }
+    },
+    "/v1/me/search-history": {
+      "get": {
+        "operationId": "Experience_searches",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SearchHistoryEntryDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "Buscas recentes do perfil (até 20)",
+        "tags": [
+          "experience"
+        ]
+      },
+      "post": {
+        "operationId": "Experience_recordSearch",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecordSearchDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "summary": "Guardar uma busca feita (ao enviar, não a cada tecla)",
+        "tags": [
+          "experience"
+        ]
+      },
+      "delete": {
+        "operationId": "Experience_clearSearches",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "summary": "Apagar todas as buscas recentes",
+        "tags": [
+          "experience"
+        ]
+      }
+    },
+    "/v1/me/search-history/{id}": {
+      "delete": {
+        "operationId": "Experience_deleteSearch",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "summary": "Apagar uma busca recente",
+        "tags": [
+          "experience"
+        ]
+      }
     }
   },
   "info": {
@@ -3359,86 +3707,6 @@
           "permissions"
         ]
       },
-      "TitleCardDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "kind": {
-            "type": "string",
-            "enum": [
-              "movie",
-              "series"
-            ]
-          },
-          "title": {
-            "type": "string"
-          },
-          "year": {
-            "type": "number",
-            "nullable": true
-          },
-          "posterUrl": {
-            "type": "string",
-            "nullable": true
-          },
-          "maturityRatingId": {
-            "type": "string",
-            "nullable": true
-          },
-          "free": {
-            "type": "boolean",
-            "description": "Disponível gratuitamente (acervo aberto ou serviço com anúncios)."
-          }
-        },
-        "required": [
-          "id",
-          "kind",
-          "title",
-          "free"
-        ]
-      },
-      "HomeRowDto": {
-        "type": "object",
-        "properties": {
-          "key": {
-            "type": "string"
-          },
-          "title": {
-            "type": "string"
-          },
-          "genreId": {
-            "type": "number",
-            "nullable": true
-          },
-          "items": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/TitleCardDto"
-            }
-          }
-        },
-        "required": [
-          "key",
-          "title",
-          "items"
-        ]
-      },
-      "HomeDto": {
-        "type": "object",
-        "properties": {
-          "rows": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/HomeRowDto"
-            }
-          }
-        },
-        "required": [
-          "rows"
-        ]
-      },
       "MaturityDto": {
         "type": "object",
         "properties": {
@@ -4002,6 +4270,46 @@
           "id",
           "name",
           "credits"
+        ]
+      },
+      "TitleCardDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "movie",
+              "series"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "year": {
+            "type": "number",
+            "nullable": true
+          },
+          "posterUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "maturityRatingId": {
+            "type": "string",
+            "nullable": true
+          },
+          "free": {
+            "type": "boolean",
+            "description": "Disponível gratuitamente (acervo aberto ou serviço com anúncios)."
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "title",
+          "free"
         ]
       },
       "SearchResultDto": {
@@ -5761,6 +6069,233 @@
             "type": "number"
           }
         }
+      },
+      "ContinueItemDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "$ref": "#/components/schemas/TitleCardDto"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "resume",
+              "next"
+            ],
+            "description": "Retomar de onde parou ou próximo episódio"
+          },
+          "seasonNumber": {
+            "type": "number",
+            "nullable": true
+          },
+          "episodeNumber": {
+            "type": "number",
+            "nullable": true
+          },
+          "episodeName": {
+            "type": "string",
+            "nullable": true
+          },
+          "positionSeconds": {
+            "type": "number"
+          },
+          "durationSeconds": {
+            "type": "number",
+            "nullable": true
+          }
+        },
+        "required": [
+          "title",
+          "kind",
+          "positionSeconds"
+        ]
+      },
+      "HomeRowDto": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "genreId": {
+            "type": "number",
+            "nullable": true
+          },
+          "sourceTitle": {
+            "type": "string",
+            "nullable": true,
+            "description": "Título de referência (fileira \"Porque você assistiu …\")"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TitleCardDto"
+            }
+          }
+        },
+        "required": [
+          "key",
+          "title",
+          "items"
+        ]
+      },
+      "HomeDto": {
+        "type": "object",
+        "properties": {
+          "continueWatching": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ContinueItemDto"
+            }
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HomeRowDto"
+            }
+          }
+        },
+        "required": [
+          "continueWatching",
+          "rows"
+        ]
+      },
+      "TitleStateDto": {
+        "type": "object",
+        "properties": {
+          "inMyList": {
+            "type": "boolean"
+          },
+          "rating": {
+            "type": "string",
+            "enum": [
+              "like",
+              "dislike"
+            ],
+            "nullable": true
+          }
+        },
+        "required": [
+          "inMyList"
+        ]
+      },
+      "RateDto": {
+        "type": "object",
+        "properties": {
+          "rating": {
+            "type": "string",
+            "enum": [
+              "like",
+              "dislike"
+            ]
+          }
+        },
+        "required": [
+          "rating"
+        ]
+      },
+      "HistoryEntryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "$ref": "#/components/schemas/TitleCardDto"
+          },
+          "seasonNumber": {
+            "type": "number",
+            "nullable": true
+          },
+          "episodeNumber": {
+            "type": "number",
+            "nullable": true
+          },
+          "episodeName": {
+            "type": "string",
+            "nullable": true
+          },
+          "positionSeconds": {
+            "type": "number"
+          },
+          "durationSeconds": {
+            "type": "number"
+          },
+          "completed": {
+            "type": "boolean"
+          },
+          "watchedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "positionSeconds",
+          "durationSeconds",
+          "completed",
+          "watchedAt"
+        ]
+      },
+      "HistoryPageDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HistoryEntryDto"
+            }
+          },
+          "total": {
+            "type": "number"
+          },
+          "page": {
+            "type": "number"
+          },
+          "pageSize": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "page",
+          "pageSize"
+        ]
+      },
+      "SearchHistoryEntryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "query": {
+            "type": "string"
+          },
+          "searchedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "query",
+          "searchedAt"
+        ]
+      },
+      "RecordSearchDto": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "query"
+        ]
       }
     }
   }

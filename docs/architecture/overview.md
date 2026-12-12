@@ -27,7 +27,8 @@ Plataforma open source de streaming com dois modos:
              │  identity · audit · platform        (Fase 1)       │
              │  catalog · providers · search       (Fase 2)       │
              │  licensing · media · playback       (Fase 3)       │
-             │  engagement · live · moderation     (Fases 4–6)    │
+             │  experience                         (Fase 4)       │
+             │  live · moderation                  (Fases 5–6)    │
              └──┬──────────┬───────────┬───────────┬─────────────┘
            PostgreSQL   Valkey     Meilisearch   Armazenamento S3 ← FFmpeg + Shaka Packager
                                     (Fase 2)        (Fase 3)
@@ -82,8 +83,8 @@ Até N perfis por conta (configurável, padrão 5). Perfil infantil exige classi
 | 1. Fundação              | Monorepo, infraestrutura local, banco, identidade, perfis, RBAC, auditoria, admin de usuários, CI, docs                                                      | **Concluída** |
 | 2. Catálogo              | Títulos, temporadas, episódios, pessoas; TMDB, Wikidata, Internet Archive; deduplicação; Meilisearch; páginas de catálogo                                    | **Concluída** |
 | 3. Reprodução + licenças | Registro de licenças e checagem antes de reproduzir; ingestão; FFmpeg (CMAF HLS/DASH, [ADR 0016](../adr/0016-pipeline-de-midia.md)); player Shaka; progresso | **Concluída** |
-| 4. Experiência           | Listas, histórico, avaliações, continuar assistindo, recomendações, home personalizada, i18n                                                                 | Próxima       |
-| 5. Ao vivo               | Canais autorizados, MediaMTX, saúde das fontes, EPG XMLTV                                                                                                    |               |
+| 4. Experiência           | Listas, histórico, avaliações, continuar assistindo, recomendações ([ADR 0018](../adr/0018-recomendacoes-por-conteudo.md)), home personalizada, i18n         | **Concluída** |
+| 5. Ao vivo               | Canais autorizados, MediaMTX, saúde das fontes, EPG XMLTV                                                                                                    | Próxima       |
 | 6. Administração         | Moderação e retirada, revisões de licença, relatórios, QoE                                                                                                   |               |
 | 7. Aplicações            | Login por código para TVs, SDK estável, apps React Native / Media3                                                                                           |               |
 | 8. Produção              | Imagens Docker, CSP, DAST, carga (k6), observabilidade (OTel, Loki), políticas públicas                                                                      |               |

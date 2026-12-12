@@ -3,11 +3,15 @@
 import { ApiError, unwrap } from '@openstream/api-client';
 import { Alert, Button, TextField } from '@openstream/ui';
 import Link from 'next/link';
+import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { AuthShell } from '@/components/auth-shell';
-import { api, errorMessage, takeTokenFromHash } from '@/lib/api';
+import { api, takeTokenFromHash } from '@/lib/api';
+import { useErrorMessage } from '@/lib/use-error-message';
 
 export default function ResetPasswordPage() {
+  const t = useTranslations('auth');
+  const errorMessage = useErrorMessage();
   const [token, setToken] = useState<string | null | undefined>(undefined);
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
@@ -27,7 +31,7 @@ export default function ResetPasswordPage() {
   async function submit(event: FormEvent) {
     event.preventDefault();
     if (password !== confirm) {
-      setError('As senhas não coincidem.');
+      setError(t('passwordsDiffer'));
       return;
     }
     setLoading(true);
@@ -43,40 +47,42 @@ export default function ResetPasswordPage() {
   }
 
   return (
-    <AuthShell title="Nova senha">
+    <AuthShell title={t('resetTitle')}>
       {done ? (
         <>
-          <Alert tone="success">
-            Senha alterada. Por segurança, todas as sessões foram encerradas.
-          </Alert>
+          <Alert tone="success">{t('resetDone')}</Alert>
           <Link href="/entrar" className="mt-6 inline-block text-sm font-semibold hover:underline">
-            Entrar com a nova senha
+            {t('signInWithNew')}
           </Link>
         </>
       ) : token === null ? (
         <Alert tone="error">
-          Link incompleto. Solicite um novo em{' '}
-          <Link href="/esqueci-senha" className="underline">
-            Esqueci minha senha
-          </Link>
-          .
+          {t.rich('resetIncomplete', {
+            link: (c) => (
+              <Link href="/esqueci-senha" className="underline">
+                {c}
+              </Link>
+            ),
+          })}
         </Alert>
       ) : (
         <form onSubmit={submit} className="flex flex-col gap-4" noValidate>
-          {error && <Alert tone="error">{typeof error === 'string' ? error : error.message}</Alert>}
+          {error && (
+            <Alert tone="error">{typeof error === 'string' ? error : errorMessage(error)}</Alert>
+          )}
           <TextField
-            label="Nova senha"
+            label={t('newPassword')}
             type="password"
             autoComplete="new-password"
             required
             minLength={10}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            hint="Mínimo de 10 caracteres."
+            hint={t('minLength')}
             errors={error instanceof ApiError ? error.fieldMessages('password') : []}
           />
           <TextField
-            label="Confirme a nova senha"
+            label={t('confirmPassword')}
             type="password"
             autoComplete="new-password"
             required
@@ -84,7 +90,7 @@ export default function ResetPasswordPage() {
             onChange={(e) => setConfirm(e.target.value)}
           />
           <Button type="submit" loading={loading} disabled={!token} block>
-            Salvar nova senha
+            {t('saveNewPassword')}
           </Button>
         </form>
       )}

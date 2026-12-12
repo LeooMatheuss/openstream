@@ -23,6 +23,8 @@ export interface HomeRow {
   key: string;
   title: string;
   genreId: number | null;
+  /** Título de referência da fileira (ex.: "Porque você assistiu …"). */
+  sourceTitle: string | null;
   items: TitleCard[];
 }
 
@@ -81,7 +83,8 @@ export class CatalogQueryService {
         .where('o.type', 'in', ['free', 'ads']),
     );
 
-  async home(viewer: Viewer): Promise<HomeRow[]> {
+  /** Fileiras iguais para todos os perfis (respeitando a classificação). */
+  async generalRows(viewer: Viewer): Promise<HomeRow[]> {
     const rows: HomeRow[] = [];
     const add = async (
       key: string,
@@ -90,7 +93,7 @@ export class CatalogQueryService {
       genreId: number | null = null,
     ) => {
       const items = await this.cards(await query.limit(ROW_SIZE).execute(), viewer);
-      if (items.length) rows.push({ key, title, genreId, items });
+      if (items.length) rows.push({ key, title, genreId, sourceTitle: null, items });
     };
 
     await add('trending', 'Em alta', this.visible(viewer).orderBy('t.popularity', 'desc'));
@@ -413,6 +416,22 @@ export class CatalogQueryService {
   private async assertVisible(viewer: Viewer, id: string) {
     const row = await this.visible(viewer).where('t.id', '=', id).executeTakeFirst();
     if (!row) throw Errors.notFound('Título não encontrado.');
+  }
+
+  /**
+   * Cartões dos títulos informados, na mesma ordem, só os visíveis para o perfil. Usado pelas
+   * fileiras pessoais (lista, histórico, recomendações), que guardam apenas ids.
+   */
+  async cardsFor(viewer: Viewer, ids: string[]): Promise<TitleCard[]> {
+    if (!ids.length) return [];
+    const rows = await this.visible(viewer)
+      .where('t.id', 'in', [...new Set(ids)])
+      .execute();
+    const byId = new Map(rows.map((r) => [r.id, r]));
+    return this.cards(
+      ids.flatMap((id) => (byId.has(id) ? [byId.get(id)!] : [])),
+      viewer,
+    );
   }
 
   /** Monta cartões (título traduzido, pôster, selo "grátis") a partir das linhas de títulos. */

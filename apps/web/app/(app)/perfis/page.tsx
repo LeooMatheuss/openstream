@@ -1,10 +1,13 @@
 'use client';
 
-import { ApiError, unwrap, type Schemas } from '@openstream/api-client';
+import { unwrap, type Schemas } from '@openstream/api-client';
 import { Alert, Avatar, Button, Spinner, TextField } from '@openstream/ui';
+import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { ProfileEditor } from '@/components/profile-editor';
-import { api, errorMessage, safeNext } from '@/lib/api';
+import { api, safeNext } from '@/lib/api';
+import { useErrorMessage } from '@/lib/use-error-message';
+import { useApplyLocale, writeLocaleCookie } from '@/lib/use-locale-switch';
 import { selectedProfile } from '@/lib/profile';
 
 type Profile = Schemas['ProfileDto'];
@@ -14,6 +17,10 @@ type Mode = { kind: 'select' } | { kind: 'manage' } | { kind: 'edit'; profile?: 
 const MAX_PROFILES = 5;
 
 export default function ProfilesPage() {
+  const t = useTranslations('profiles');
+  const errorMessage = useErrorMessage();
+  const [accountLocale, setAccountLocale] = useState<string | null>(null);
+  const applyLocale = useApplyLocale();
   const [profiles, setProfiles] = useState<Profile[] | null>(null);
   const [ratings, setRatings] = useState<Rating[]>([]);
   const [mode, setMode] = useState<Mode>({ kind: 'select' });
@@ -22,16 +29,18 @@ export default function ProfilesPage() {
 
   const load = useCallback(async () => {
     try {
-      const [p, r] = await Promise.all([
+      const [p, r, me] = await Promise.all([
         unwrap(api.GET('/v1/me/profiles')),
         unwrap(api.GET('/v1/maturity-ratings')),
+        unwrap(api.GET('/v1/me')),
       ]);
       setProfiles(p);
       setRatings(r);
+      setAccountLocale(me.locale);
     } catch (e) {
       setError(errorMessage(e));
     }
-  }, []);
+  }, [errorMessage]);
 
   useEffect(() => {
     void load();
@@ -49,6 +58,8 @@ export default function ProfilesPage() {
       }),
     );
     selectedProfile.set(profile.id);
+    // A interface passa a usar o idioma do perfil (ou o da conta); a navegação abaixo recarrega.
+    writeLocaleCookie(profile.preferredLocale ?? accountLocale);
     const next = new URLSearchParams(window.location.search).get('next');
     window.location.assign(safeNext(next, '/navegar'));
   }
@@ -63,6 +74,11 @@ export default function ProfilesPage() {
         ratings={ratings}
         canDelete={profiles.length > 1}
         onCancel={() => setMode({ kind: 'manage' })}
+        onLocaleSaved={(locale) => {
+          // Editou o perfil em uso: a interface muda de idioma na hora.
+          if (mode.profile && mode.profile.id === selectedProfile.get())
+            applyLocale(locale ?? accountLocale);
+        }}
         onSaved={async () => {
           await load();
           setMode({ kind: 'manage' });
@@ -75,9 +91,7 @@ export default function ProfilesPage() {
 
   return (
     <div className="flex flex-col items-center py-8">
-      <h1 className="text-3xl font-bold">
-        {managing ? 'Gerenciar perfis' : 'Quem está assistindo?'}
-      </h1>
+      <h1 className="text-3xl font-bold">{managing ? t('manageTitle') : t('whoIsWatching')}</h1>
       <ul className="mt-10 flex flex-wrap justify-center gap-6">
         {profiles.map((p) => (
           <li key={p.id}>
@@ -90,13 +104,13 @@ export default function ProfilesPage() {
                 <Avatar avatar={p.avatar} name={p.name} size="lg" />
                 {managing && (
                   <span className="absolute inset-0 flex items-center justify-center rounded-xl bg-black/55 text-sm font-semibold text-white">
-                    Editar
+                    {t('edit')}
                   </span>
                 )}
               </span>
               <span className="max-w-full truncate text-sm font-medium">{p.name}</span>
               <span className="flex gap-1 text-[11px]">
-                {p.isKids && <span className="rounded bg-surface-2 px-1.5">Infantil</span>}
+                {p.isKids && <span className="rounded bg-surface-2 px-1.5">{t('kids')}</span>}
                 {p.hasPin && <span className="rounded bg-surface-2 px-1.5">PIN</span>}
               </span>
             </button>
@@ -112,7 +126,7 @@ export default function ProfilesPage() {
               <span className="flex size-28 items-center justify-center rounded-xl border-2 border-dashed border-border text-4xl">
                 +
               </span>
-              <span className="text-sm font-medium">Adicionar perfil</span>
+              <span className="text-sm font-medium">{t('add')}</span>
             </button>
           </li>
         )}
@@ -122,7 +136,7 @@ export default function ProfilesPage() {
         className="mt-12"
         onClick={() => setMode(managing ? { kind: 'select' } : { kind: 'manage' })}
       >
-        {managing ? 'Concluído' : 'Gerenciar perfis'}
+        {managing ? t('done') : t('manage')}
       </Button>
 
       {pinFor && (
@@ -145,6 +159,8 @@ function PinDialog({
   onSubmit: (pin: string) => Promise<void>;
   onCancel: () => void;
 }) {
+  const t = useTranslations('profiles');
+  const errorMessage = useErrorMessage();
   const [pin, setPin] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -156,7 +172,7 @@ function PinDialog({
     try {
       await onSubmit(pin);
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : errorMessage(e));
+      setError(errorMessage(e));
       setPin('');
       setBusy(false);
     }
@@ -174,7 +190,7 @@ function PinDialog({
         className="w-full max-w-xs rounded-card border border-border bg-surface p-6"
       >
         <h2 id="pin-title" className="text-lg font-bold">
-          PIN de {profile.name}
+          {t('pinOf', { name: profile.name })}
         </h2>
         <div className="mt-4 flex flex-col gap-4">
           {error && <Alert tone="error">{error}</Alert>}
@@ -190,10 +206,10 @@ function PinDialog({
           />
           <div className="flex gap-2">
             <Button type="submit" loading={busy} disabled={pin.length < 4}>
-              Abrir perfil
+              {t('openProfile')}
             </Button>
             <Button variant="ghost" onClick={onCancel}>
-              Cancelar
+              {t('cancel')}
             </Button>
           </div>
         </div>

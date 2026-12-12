@@ -3,27 +3,34 @@
 import { ApiError, unwrap } from '@openstream/api-client';
 import { Alert, Button, TextField } from '@openstream/ui';
 import Link from 'next/link';
+import { useTranslations } from 'next-intl';
 import { useState, type FormEvent } from 'react';
 import { AuthShell } from '@/components/auth-shell';
-import { api, errorMessage, safeNext } from '@/lib/api';
+import { api, safeNext } from '@/lib/api';
+import { useErrorMessage } from '@/lib/use-error-message';
 
 export default function LoginPage() {
+  const t = useTranslations('auth');
+  const errorMessage = useErrorMessage();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<ApiError | string | null>(null);
+  const [error, setError] = useState<string | null>(null);
   const [resent, setResent] = useState(false);
+  const [notVerified, setNotVerified] = useState(false);
 
   async function submit(event: FormEvent) {
     event.preventDefault();
     setLoading(true);
     setError(null);
+    setNotVerified(false);
     try {
       await unwrap(api.POST('/v1/auth/login', { body: { email, password } }));
       const next = new URLSearchParams(window.location.search).get('next');
       window.location.assign(safeNext(next));
     } catch (e) {
-      setError(e instanceof ApiError ? e : errorMessage(e));
+      setError(errorMessage(e));
+      if (e instanceof ApiError && e.code === 'EMAIL_NOT_VERIFIED') setNotVerified(true);
       setLoading(false);
     }
   }
@@ -33,16 +40,14 @@ export default function LoginPage() {
     setResent(true);
   }
 
-  const notVerified = error instanceof ApiError && error.code === 'EMAIL_NOT_VERIFIED';
-
   return (
     <AuthShell
-      title="Entrar"
+      title={t('signInTitle')}
       footer={
         <>
-          Novo por aqui?{' '}
+          {t('newHere')}{' '}
           <Link href="/cadastro" className="font-semibold text-fg hover:underline">
-            Criar conta
+            {t('createAccount')}
           </Link>
         </>
       }
@@ -50,19 +55,17 @@ export default function LoginPage() {
       <form onSubmit={submit} className="flex flex-col gap-4" noValidate>
         {error && (
           <Alert tone="error">
-            {typeof error === 'string' ? error : error.message}
+            {error}
             {notVerified && !resent && (
               <button type="button" onClick={resend} className="mt-2 block font-semibold underline">
-                Reenviar e-mail de confirmação
+                {t('resendVerification')}
               </button>
             )}
           </Alert>
         )}
-        {resent && (
-          <Alert tone="success">Se a conta precisar de confirmação, enviamos um novo link.</Alert>
-        )}
+        {resent && <Alert tone="success">{t('resent')}</Alert>}
         <TextField
-          label="E-mail"
+          label={t('email')}
           type="email"
           autoComplete="email"
           required
@@ -70,7 +73,7 @@ export default function LoginPage() {
           onChange={(e) => setEmail(e.target.value)}
         />
         <TextField
-          label="Senha"
+          label={t('password')}
           type="password"
           autoComplete="current-password"
           required
@@ -79,11 +82,11 @@ export default function LoginPage() {
         />
         <div className="text-right text-sm">
           <Link href="/esqueci-senha" className="text-muted hover:text-fg hover:underline">
-            Esqueci minha senha
+            {t('forgotPassword')}
           </Link>
         </div>
         <Button type="submit" loading={loading} block>
-          Entrar
+          {t('signIn')}
         </Button>
       </form>
     </AuthShell>
