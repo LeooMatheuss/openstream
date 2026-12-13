@@ -23,7 +23,7 @@
   "devDependencies": {
     "@eslint/js": "10",
     "@playwright/test": "^1.66.0",
-    "@types/node": "22",
+    "@types/node": "26",
     "eslint": "10",
     "prettier": "^3.10.2",
     "typescript": "6.0.3",
