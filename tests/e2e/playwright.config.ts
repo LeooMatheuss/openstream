@@ -19,6 +19,8 @@ export default defineConfig({
     baseURL: 'http://localhost:3000',
     trace: 'retain-on-failure',
     locale: 'pt-BR',
+    // O mesmo fuso da instância (APP_TIME_ZONE): as datas do painel seguem o relógio de quem administra.
+    timezoneId: 'America/Sao_Paulo',
   },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: [
