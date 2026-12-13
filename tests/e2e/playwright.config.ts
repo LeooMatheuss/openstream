@@ -12,6 +12,9 @@ export default defineConfig({
   globalSetup: './global-setup.ts',
   globalTeardown: './global-teardown.ts',
   timeout: 60_000,
+  // Asserções e esperas de navegação (toHaveURL) com folga para a máquina carregada: com 5 s, o
+  // primeiro acesso a uma rota do Next.js às vezes passava do limite (ADR 0033).
+  expect: { timeout: 10_000 },
   fullyParallel: false,
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [['github'], ['html', { open: 'never' }]] : 'list',
@@ -22,7 +25,17 @@ export default defineConfig({
     // O mesmo fuso da instância (APP_TIME_ZONE): as datas do painel seguem o relógio de quem administra.
     timezoneId: 'America/Sao_Paulo',
   },
-  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
+  projects: [
+    {
+      name: 'chromium',
+      use: {
+        ...devices['Desktop Chrome'],
+        // O player inicia a reprodução sozinho; sem um gesto antes, a política de autoplay do
+        // Chromium podia segurar o vídeo e deixar os atalhos de teclado sem efeito.
+        launchOptions: { args: ['--autoplay-policy=no-user-gesture-required'] },
+      },
+    },
+  ],
   webServer: [
     {
       command: 'pnpm --dir apps/server start',

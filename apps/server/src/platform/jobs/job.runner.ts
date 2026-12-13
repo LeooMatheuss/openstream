@@ -43,6 +43,29 @@ export class JobRunner {
     return jobs.length;
   }
 
+  private readonly running = new Set<Promise<void>>();
+
+  /**
+   * Inicia tarefas até haver `capacity` em execução e retorna sem esperar por elas: uma tarefa longa
+   * (download de um vídeo do acervo, conversão) não segura a outbox (e-mails, índice de busca) nem as
+   * outras tarefas. Retorna quantas foram iniciadas.
+   */
+  async startAvailable(capacity = 4): Promise<number> {
+    const free = capacity - this.running.size;
+    if (free <= 0) return 0;
+    const jobs = await this.claim(free);
+    for (const job of jobs) {
+      const run = this.execute(job).finally(() => this.running.delete(run));
+      this.running.add(run);
+    }
+    return jobs.length;
+  }
+
+  /** Espera as tarefas em execução terminarem (desligamento do worker). */
+  async drain(): Promise<void> {
+    while (this.running.size) await Promise.all([...this.running]);
+  }
+
   private async claim(limit: number): Promise<Job[]> {
     const types = [...this.handlers.keys()];
     if (!types.length) return [];

@@ -1,5 +1,5 @@
 import { readFileSync, statSync } from 'node:fs';
-import { afterAll, beforeAll, beforeEach, describe, expect, inject, it } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, inject, it, vi } from 'vitest';
 import {
   bearer,
   createTestContext,
@@ -627,6 +627,59 @@ describe('mídia e reprodução', () => {
     const ready = (await ctx.http.get(`/v1/admin/media/${created.body.id}`).set(ana).expect(200))
       .body;
     expect(ready.status).toBe('ready');
+  }, 60_000);
+
+  it('importação repetida do acervo não devolve para a fila um vídeo já convertido', async () => {
+    await sync.importFromTmdb('movie/1999990001');
+    const title = await titleId('movie/1999990001');
+    const ana = await admin('ana.admin@exemplo.org');
+    await ctx.db
+      .insertInto('title_external_ids')
+      .values({
+        source: 'internet_archive',
+        external_id: 'aventura_jardim_1950',
+        title_id: title,
+        metadata: JSON.stringify({
+          licenseUrl: 'https://creativecommons.org/publicdomain/mark/1.0/',
+        }),
+      })
+      .execute();
+    // O primeiro download fica preso até ser liberado; o segundo responde na hora.
+    let release!: () => void;
+    const held = new Promise<void>((resolve) => (release = resolve));
+    let downloads = 0;
+    mediaFetchStub.handler = async (input) => {
+      const url = String(input);
+      if (url.endsWith('/metadata/aventura_jardim_1950')) {
+        return Response.json({
+          files: [{ name: 'aventura.mp4', format: 'h.264', size: String(clip.length) }],
+        });
+      }
+      if (url.endsWith('/download/aventura_jardim_1950/aventura.mp4')) {
+        if (++downloads === 1) await held;
+        return new Response(clip);
+      }
+      return new Response(null, { status: 404 });
+    };
+    const created = await ctx.http
+      .post('/v1/admin/media/archive-imports')
+      .set(ana)
+      .send({ titleId: title, identifier: 'aventura_jardim_1950' })
+      .expect(201);
+    const assetId = created.body.id as string;
+
+    // Aluguel vencido: a mesma tarefa roda de novo enquanto a primeira execução segue baixando.
+    const first = processor.importArchive(assetId, job);
+    await vi.waitFor(() => expect(downloads).toBe(1));
+    await processor.importArchive(assetId, job);
+    await processor.process(assetId, job);
+    const get = async () =>
+      (await ctx.http.get(`/v1/admin/media/${assetId}`).set(ana).expect(200)).body;
+    expect((await get()).status).toBe('ready');
+
+    release();
+    await first;
+    expect((await get()).status).toBe('ready');
   }, 60_000);
 
   it('arquivo que não é vídeo falha sem novas tentativas', async () => {

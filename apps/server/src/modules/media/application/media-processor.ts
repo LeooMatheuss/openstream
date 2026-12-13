@@ -291,7 +291,9 @@ export class MediaProcessor {
       await this.storage.completeMultipart(asset.master_key, uploadId, parts);
 
       await this.db.transaction().execute(async (trx) => {
-        await trx
+        // Só a importação em curso conclui: uma execução repetida da mesma tarefa (aluguel vencido
+        // com a anterior ainda rodando) não devolve para a fila um vídeo já convertido.
+        const updated = await trx
           .updateTable('media_assets')
           .set({
             status: 'queued',
@@ -302,7 +304,10 @@ export class MediaProcessor {
             source_ref: `${identifier}/${file.name}`.slice(0, 500),
           })
           .where('id', '=', assetId)
-          .execute();
+          .where('status', '=', 'uploading')
+          .where('upload_id', '=', uploadId!)
+          .executeTakeFirst();
+        if (!updated.numUpdatedRows) return;
         await this.jobs.enqueue(
           MEDIA_JOBS.process,
           { assetId },

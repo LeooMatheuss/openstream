@@ -149,6 +149,7 @@ export class WorkerRunner implements OnApplicationBootstrap, OnApplicationShutdo
   async onApplicationShutdown(): Promise<void> {
     this.stopping = true;
     await this.loop;
+    await this.jobs.drain();
   }
 
   private async run(): Promise<void> {
@@ -182,7 +183,7 @@ export class WorkerRunner implements OnApplicationBootstrap, OnApplicationShutdo
           await this.live.tick();
         }
         const events = await this.outbox.processBatch();
-        const jobs = await this.jobs.runBatch();
+        const jobs = await this.jobs.startAvailable();
         if (events + jobs > 0) continue;
       } catch (error) {
         this.logger.error(error);

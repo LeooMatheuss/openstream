@@ -10,7 +10,9 @@ import { LONG_CLIP_PATH } from './media';
  * apaga o histórico e passa a interface para o inglês.
  */
 const APP = 'http://localhost:3000';
-const TITLE = 'Noite Sem Fim';
+// Título só deste teste: outros testes enviam vídeos para "Noite Sem Fim" em paralelo, e um vídeo
+// novo substitui o anterior (apagando o pacote que estava sendo assistido).
+const TITLE = 'Farol do Norte';
 const origin = { origin: ADMIN };
 
 async function adminPost(page: Page, path: string, data?: unknown) {
