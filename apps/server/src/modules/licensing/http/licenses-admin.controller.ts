@@ -39,8 +39,12 @@ import {
   LicenseInputDto,
   LicensePageDto,
   LicenseQueryDto,
+  LicenseCalendarDto,
+  LicensePendingDto,
+  ReinstateLicenseDto,
   ReviewLicenseDto,
   RevokeLicenseDto,
+  SuspendLicenseDto,
 } from './dto/license.dto.js';
 
 @ApiTags('admin')
@@ -54,6 +58,22 @@ export class LicensesAdminController {
   @ApiOkResponse({ type: LicensePageDto })
   list(@Query() query: LicenseQueryDto): Promise<LicensePageDto> {
     return this.licenses.list(query);
+  }
+
+  @Get('calendar')
+  @ApiOperation({ summary: 'Hoje e região da instância (base das vigências)' })
+  @ApiOkResponse({ type: LicenseCalendarDto })
+  calendar(): LicenseCalendarDto {
+    return this.licenses.calendar();
+  }
+
+  @Get('pending')
+  @ApiOperation({
+    summary: 'Pendências: vencendo em 30 dias, revisões atrasadas, suspensas e em revisão',
+  })
+  @ApiOkResponse({ type: LicensePendingDto })
+  pending(): Promise<LicensePendingDto> {
+    return this.licenses.pending();
   }
 
   @Post()
@@ -130,6 +150,34 @@ export class LicensesAdminController {
     @ReqMeta() meta: RequestMeta,
   ): Promise<LicenseDetailDto> {
     return this.licenses.revoke(auth.userId, id, dto.reason, meta);
+  }
+
+  @Post(':id/suspend')
+  @HttpCode(200)
+  @RequirePermissions('admin.access', 'licenses.approve')
+  @ApiOperation({ summary: 'Suspender (temporário): encerra na hora as reproduções em andamento' })
+  @ApiOkResponse({ type: LicenseDetailDto })
+  suspend(
+    @CurrentAuth() auth: AuthContext,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: SuspendLicenseDto,
+    @ReqMeta() meta: RequestMeta,
+  ): Promise<LicenseDetailDto> {
+    return this.licenses.suspend(auth.userId, id, dto.reason, meta);
+  }
+
+  @Post(':id/reinstate')
+  @HttpCode(200)
+  @RequirePermissions('admin.access', 'licenses.approve')
+  @ApiOperation({ summary: 'Desfazer a suspensão' })
+  @ApiOkResponse({ type: LicenseDetailDto })
+  reinstate(
+    @CurrentAuth() auth: AuthContext,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: ReinstateLicenseDto,
+    @ReqMeta() meta: RequestMeta,
+  ): Promise<LicenseDetailDto> {
+    return this.licenses.reinstate(auth.userId, id, dto.note, meta);
   }
 
   @Post(':id/documents')

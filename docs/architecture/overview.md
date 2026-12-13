@@ -78,16 +78,16 @@ Até N perfis por conta (configurável, padrão 5). Perfil infantil exige classi
 
 ## Roadmap
 
-| Fase                     | Escopo                                                                                                                                                       | Estado        |
-| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------- |
-| 1. Fundação              | Monorepo, infraestrutura local, banco, identidade, perfis, RBAC, auditoria, admin de usuários, CI, docs                                                      | **Concluída** |
-| 2. Catálogo              | Títulos, temporadas, episódios, pessoas; TMDB, Wikidata, Internet Archive; deduplicação; Meilisearch; páginas de catálogo                                    | **Concluída** |
-| 3. Reprodução + licenças | Registro de licenças e checagem antes de reproduzir; ingestão; FFmpeg (CMAF HLS/DASH, [ADR 0016](../adr/0016-pipeline-de-midia.md)); player Shaka; progresso | **Concluída** |
-| 4. Experiência           | Listas, histórico, avaliações, continuar assistindo, recomendações ([ADR 0018](../adr/0018-recomendacoes-por-conteudo.md)), home personalizada, i18n         | **Concluída** |
-| 5. Ao vivo               | Canais autorizados por licença, MediaMTX ([ADR 0020](../adr/0020-canais-ao-vivo-com-mediamtx.md)), saúde das fontes, guia XMLTV, favoritos                   | **Concluída** |
-| 6. Administração         | Moderação e retirada, revisões de licença, relatórios, QoE                                                                                                   | Próxima       |
-| 7. Aplicações            | Login por código para TVs, SDK estável, apps React Native / Media3                                                                                           |               |
-| 8. Produção              | Imagens Docker, CSP, DAST, carga (k6), observabilidade (OTel, Loki), políticas públicas                                                                      |               |
+| Fase                     | Escopo                                                                                                                                                                  | Estado        |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- |
+| 1. Fundação              | Monorepo, infraestrutura local, banco, identidade, perfis, RBAC, auditoria, admin de usuários, CI, docs                                                                 | **Concluída** |
+| 2. Catálogo              | Títulos, temporadas, episódios, pessoas; TMDB, Wikidata, Internet Archive; deduplicação; Meilisearch; páginas de catálogo                                               | **Concluída** |
+| 3. Reprodução + licenças | Registro de licenças e checagem antes de reproduzir; ingestão; FFmpeg (CMAF HLS/DASH, [ADR 0016](../adr/0016-pipeline-de-midia.md)); player Shaka; progresso            | **Concluída** |
+| 4. Experiência           | Listas, histórico, avaliações, continuar assistindo, recomendações ([ADR 0018](../adr/0018-recomendacoes-por-conteudo.md)), home personalizada, i18n                    | **Concluída** |
+| 5. Ao vivo               | Canais autorizados por licença, MediaMTX ([ADR 0020](../adr/0020-canais-ao-vivo-com-mediamtx.md)), saúde das fontes, guia XMLTV, favoritos                              | **Concluída** |
+| 6. Administração         | Denúncias e retirada ([ADR 0023](../adr/0023-moderacao-e-retirada.md)), licenças completas, painel, QoE ([ADR 0025](../adr/0025-metricas-de-reproducao.md)), relatórios | **Concluída** |
+| 7. Aplicações            | Login por código para TVs, SDK estável, apps React Native / Media3                                                                                                      | Próxima       |
+| 8. Produção              | Imagens Docker, CSP, DAST, carga (k6), observabilidade (OTel, Loki), políticas públicas                                                                                 |               |
 
 ## Riscos acompanhados
 

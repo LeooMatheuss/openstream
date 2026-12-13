@@ -38,6 +38,11 @@ export default async function Home() {
           </Link>
         </div>
       </main>
+      <footer className="px-6 pb-6 text-center text-xs text-muted">
+        <Link href="/retirada" className="hover:text-fg hover:underline">
+          {t('takedown')}
+        </Link>
+      </footer>
     </div>
   );
 }

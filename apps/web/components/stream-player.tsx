@@ -39,6 +39,27 @@ export function StreamPlayer(props: StreamPlayerProps) {
     let token = props.token;
     let stopped = false;
     let destroy: (() => Promise<unknown>) | undefined;
+    // Qualidade medida aqui e enviada nos batimentos (ADR 0025). Nada identifica o aparelho.
+    const loadStarted = performance.now();
+    const quality: {
+      startupMs?: number;
+      rebufferCount: number;
+      rebufferMs: number;
+      bitrateKbps?: number;
+      height?: number;
+      errorCode?: string;
+    } = { rebufferCount: 0, rebufferMs: 0 };
+    let bufferingSince: number | null = null;
+    let readStats: () => void = () => undefined;
+    const snapshot = () => {
+      readStats();
+      const stalled = bufferingSince === null ? 0 : performance.now() - bufferingSince;
+      return { ...quality, rebufferMs: Math.round(quality.rebufferMs + stalled) };
+    };
+    const onPlaying = () => {
+      quality.startupMs ??= Math.round(performance.now() - loadStarted);
+    };
+    video.addEventListener('playing', onPlaying);
     const position = () => (!live && Number.isFinite(video.currentTime) ? video.currentTime : 0);
 
     const stop = () => {
@@ -50,7 +71,9 @@ export function StreamPlayer(props: StreamPlayerProps) {
         credentials: 'include',
         keepalive: true,
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify(live ? {} : { positionSeconds: position() }),
+        body: JSON.stringify(
+          live ? { quality: snapshot() } : { positionSeconds: position(), quality: snapshot() },
+        ),
       }).catch(() => undefined);
     };
 
@@ -60,7 +83,7 @@ export function StreamPlayer(props: StreamPlayerProps) {
         const renewed = await unwrap(
           api.POST('/v1/playback/sessions/{id}/heartbeat', {
             params: { path: { id: sessionId } },
-            body: { positionSeconds: position() },
+            body: { positionSeconds: position(), quality: snapshot() },
           }),
         );
         token = renewed.token;
@@ -100,6 +123,28 @@ export function StreamPlayer(props: StreamPlayerProps) {
           uri.replace(/\/v1\/(stream|live-stream)\/[^/]+\//, `/v1/$1/${token}/`),
         );
       });
+      readStats = () => {
+        const stats = player.getStats();
+        if (stats.streamBandwidth > 0)
+          quality.bitrateKbps = Math.round(stats.streamBandwidth / 1000);
+        if (stats.height > 0) quality.height = stats.height;
+      };
+      player.addEventListener('buffering', (event) => {
+        const buffering = (event as unknown as { buffering: boolean }).buffering;
+        // O carregamento inicial não conta como travamento.
+        if (quality.startupMs === undefined) return;
+        if (buffering && bufferingSince === null) {
+          bufferingSince = performance.now();
+          quality.rebufferCount++;
+        } else if (!buffering && bufferingSince !== null) {
+          quality.rebufferMs += performance.now() - bufferingSince;
+          bufferingSince = null;
+        }
+      });
+      player.addEventListener('error', (event) => {
+        const code = (event as unknown as { detail?: { code?: number } }).detail?.code;
+        quality.errorCode = `shaka.${code ?? 'unknown'}`;
+      });
       await player.attach(video);
       try {
         const manifest =
@@ -115,7 +160,9 @@ export function StreamPlayer(props: StreamPlayerProps) {
             track.label,
           );
         }
-      } catch {
+      } catch (error) {
+        const code = (error as { code?: number }).code;
+        quality.errorCode = `shaka.${code ?? 'load'}`;
         if (!stopped) setFailure(tr(live ? 'liveLoadFailed' : 'loadFailed'));
       }
     })();
@@ -124,6 +171,7 @@ export function StreamPlayer(props: StreamPlayerProps) {
     return () => {
       window.clearInterval(heartbeat);
       window.removeEventListener('pagehide', stop);
+      video.removeEventListener('playing', onPlaying);
       stop();
       void destroy?.();
     };

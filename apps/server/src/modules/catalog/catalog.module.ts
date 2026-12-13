@@ -39,6 +39,6 @@ export class CatalogCoreModule {
   imports: [CatalogCoreModule.register(), IdentityModule, AuditModule, PlaybackModule],
   controllers: [CatalogController, CatalogAdminController],
   providers: [CatalogQueryService, CatalogSearchService, CatalogAdminService],
-  exports: [CatalogQueryService],
+  exports: [CatalogQueryService, CatalogAdminService],
 })
 export class CatalogModule {}

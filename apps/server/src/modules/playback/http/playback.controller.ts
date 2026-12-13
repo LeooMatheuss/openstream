@@ -74,7 +74,7 @@ export class PlaybackController {
     @Body() dto: HeartbeatDto,
   ): Promise<PlaybackTokenDto> {
     const viewer = await this.viewers.resolve(auth.userId, auth.sessionId);
-    return this.playback.heartbeat(viewer, id, dto.positionSeconds);
+    return this.playback.heartbeat(viewer, id, dto.positionSeconds, dto.quality);
   }
 
   @Post(':id/stop')
@@ -87,6 +87,6 @@ export class PlaybackController {
     @Body() dto: StopPlaybackDto,
   ): Promise<void> {
     const viewer = await this.viewers.resolve(auth.userId, auth.sessionId);
-    await this.playback.stop(viewer, id, dto.positionSeconds);
+    await this.playback.stop(viewer, id, dto.positionSeconds, dto.quality);
   }
 }

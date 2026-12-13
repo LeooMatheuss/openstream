@@ -236,6 +236,15 @@ export class AdminUsersService {
     return this.detail(userId);
   }
 
+  /** Catálogo de permissões (a matriz função × permissão no painel). */
+  permissions() {
+    return this.db
+      .selectFrom('permissions')
+      .select(['key', 'description'])
+      .orderBy('key')
+      .execute();
+  }
+
   async roles() {
     const rows = await this.db
       .selectFrom('roles as r')

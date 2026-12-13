@@ -18,6 +18,7 @@ import {
   AdminUserDetailDto,
   AdminUserPageDto,
   BlockUserDto,
+  PermissionDto,
   RoleDto,
   SetRolesDto,
   UserListQueryDto,
@@ -107,5 +108,13 @@ export class AdminUsersController {
   @ApiOkResponse({ type: [RoleDto] })
   roles(): Promise<RoleDto[]> {
     return this.users.roles();
+  }
+
+  @Get('permissions')
+  @RequirePermissions('admin.access', 'users.read')
+  @ApiOperation({ summary: 'Permissões existentes (funções são fixas nesta versão)' })
+  @ApiOkResponse({ type: [PermissionDto] })
+  permissions(): Promise<PermissionDto[]> {
+    return this.users.permissions();
   }
 }

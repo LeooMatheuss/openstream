@@ -4,6 +4,23 @@
  */
 
 export interface paths {
+    "/v1/admin/audit-logs/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Exportar a trilha filtrada em CSV (até 10000 linhas, mais recentes primeiro) */
+        get: operations["Audit_export"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/admin/audit-logs": {
         parameters: {
             query?: never;
@@ -483,6 +500,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/admin/permissions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Permissões existentes (funções são fixas nesta versão) */
+        get: operations["AdminUsers_permissions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/titles/{id}": {
         parameters: {
             query?: never;
@@ -740,6 +774,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/admin/licenses/calendar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Hoje e região da instância (base das vigências) */
+        get: operations["LicensesAdmin_calendar"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/licenses/pending": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Pendências: vencendo em 30 dias, revisões atrasadas, suspensas e em revisão */
+        get: operations["LicensesAdmin_pending"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/admin/licenses/{id}": {
         parameters: {
             query?: never;
@@ -803,6 +871,40 @@ export interface paths {
         put?: never;
         /** Revogar: encerra na hora as reproduções em andamento */
         post: operations["LicensesAdmin_revoke"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/licenses/{id}/suspend": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Suspender (temporário): encerra na hora as reproduções em andamento */
+        post: operations["LicensesAdmin_suspend"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/licenses/{id}/reinstate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Desfazer a suspensão */
+        post: operations["LicensesAdmin_reinstate"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1218,6 +1320,290 @@ export interface paths {
         post?: never;
         /** Tirar dos favoritos */
         delete: operations["Live_unfavorite"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Denunciar um título ou canal
+         * @description Erros: REPORT_SUBJECT_REQUIRED, NOT_FOUND.
+         */
+        post: operations["Moderation_report"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/takedown-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Pedido de retirada por titular de direitos (sem conta)
+         * @description Envia um e-mail de confirmação; o pedido só entra na fila depois de confirmado. Erros: CONTENT_URL_INVALID, CONTENT_NOT_FOUND, GOOD_FAITH_REQUIRED.
+         */
+        post: operations["Moderation_takedown"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/takedown-requests/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Confirmar o e-mail do pedido de retirada
+         * @description Erros: INVALID_TOKEN.
+         */
+        post: operations["Moderation_confirm"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/moderation/reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Fila de denúncias e pedidos de retirada (pendentes por prazo) */
+        get: operations["ModerationAdmin_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/moderation/reports/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Denúncia: conteúdo, quem denunciou, histórico e retirada */
+        get: operations["ModerationAdmin_detail"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/moderation/reports/{id}/claim": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Assumir a análise */
+        post: operations["ModerationAdmin_claim"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/moderation/reports/{id}/notes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Anotação interna */
+        post: operations["ModerationAdmin_note"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/moderation/reports/{id}/action": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Retirar do ar: ocultar título, suspender canal ou suspender a licença
+         * @description Erros: MODERATION_ACTION_ACTIVE, ACTION_NOT_APPLICABLE, NO_PLAYABLE_LICENSE, MODERATION_CLOSED.
+         */
+        post: operations["ModerationAdmin_apply"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/moderation/reports/{id}/lift": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Desfazer a retirada */
+        post: operations["ModerationAdmin_lift"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/moderation/reports/{id}/resolve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Concluir: procedente ou improcedente (avisa quem denunciou) */
+        post: operations["ModerationAdmin_resolve"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/stats/dashboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Painel: agora, últimos 30 dias, qualidade, licenças, canais e denúncias */
+        get: operations["StatsAdmin_dashboard"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/stats/playback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Monitoramento: reproduções em andamento e erros das últimas 24 h */
+        get: operations["StatsAdmin_monitoring"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/reports/plays.csv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** CSV: reproduções por título ou canal no mês */
+        get: operations["ReportsAdmin_plays"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/reports/license-pending.csv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** CSV: licenças vencendo, com revisão atrasada, suspensas e em revisão */
+        get: operations["ReportsAdmin_licenses"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/reports/moderation.csv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** CSV: denúncias e pedidos de retirada do período, com prazo cumprido ou não */
+        get: operations["ReportsAdmin_moderation"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/integrations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Saúde das integrações (somente leitura; credenciais ficam no ambiente) */
+        get: operations["ReportsAdmin_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -1715,6 +2101,10 @@ export interface components {
             isSystem: boolean;
             permissions: string[];
         };
+        PermissionDto: {
+            key: string;
+            description: string;
+        };
         MaturityDto: {
             id: string;
             code: string;
@@ -2079,7 +2469,10 @@ export interface components {
             validFrom: string;
             validUntil?: string | null;
             /** @enum {string} */
-            status: "draft" | "in_review" | "approved" | "rejected" | "revoked";
+            status: "draft" | "in_review" | "approved" | "suspended" | "rejected" | "revoked";
+            /** @enum {string} */
+            effectiveStatus: "draft" | "in_review" | "approved" | "approved_with_restrictions" | "expired" | "suspended" | "rejected" | "removed";
+            reviewDueOn?: string | null;
             /** @description Autoriza reprodução agora */
             playable: boolean;
             /** Format: date-time */
@@ -2090,6 +2483,40 @@ export interface components {
             total: number;
             page: number;
             pageSize: number;
+        };
+        LicenseCalendarDto: {
+            /**
+             * @description Hoje no fuso da instância
+             * @example 2026-12-12
+             */
+            today: string;
+            /** @example America/Sao_Paulo */
+            timeZone: string;
+            /** @example BR */
+            region: string;
+        };
+        PendingSubjectDto: {
+            /** @enum {string} */
+            kind: "title" | "channel";
+            id: string;
+            name: string;
+        };
+        PendingLicenseDto: {
+            id: string;
+            subject: components["schemas"]["PendingSubjectDto"];
+            licensor: string;
+            /** @enum {string} */
+            status: "draft" | "in_review" | "approved" | "suspended" | "rejected" | "revoked";
+            validUntil?: string | null;
+            reviewDueOn?: string | null;
+        };
+        LicensePendingDto: {
+            today: string;
+            expiringWithinDays: number;
+            expiring: components["schemas"]["PendingLicenseDto"][];
+            reviewOverdue: components["schemas"]["PendingLicenseDto"][];
+            suspended: components["schemas"]["PendingLicenseDto"][];
+            inReview: components["schemas"]["PendingLicenseDto"][];
         };
         CreateLicenseDto: {
             /** @enum {string} */
@@ -2110,6 +2537,34 @@ export interface components {
             /** @example 2027-12-31 */
             validUntil?: string | null;
             allowsStreaming: boolean;
+            /**
+             * @description Hospedar o arquivo aqui (exigido para vídeos)
+             * @default true
+             */
+            allowsHosting?: boolean;
+            /** @default false */
+            allowsRedistribution?: boolean;
+            /**
+             * @description Exibição/transmissão pública
+             * @default false
+             */
+            allowsPublicPerformance?: boolean;
+            /** @default false */
+            allowsCommercialUse?: boolean;
+            /**
+             * @description Fora da licença mesmo com WW
+             * @example [
+             *       "US"
+             *     ]
+             */
+            excludedTerritories?: string[];
+            /** @description Restrições de uso */
+            restrictions?: string | null;
+            /**
+             * @description Próxima revisão
+             * @example 2027-06-30
+             */
+            reviewDueOn?: string | null;
             /** @description Crédito exibido junto do player */
             attribution?: string | null;
             /** @example https://archive.org/details/... */
@@ -2164,14 +2619,23 @@ export interface components {
             validFrom: string;
             validUntil?: string | null;
             allowsStreaming: boolean;
+            allowsHosting: boolean;
+            allowsRedistribution: boolean;
+            allowsPublicPerformance: boolean;
+            allowsCommercialUse: boolean;
+            excludedTerritories: string[];
+            restrictions?: string | null;
+            reviewDueOn?: string | null;
             attribution?: string | null;
             sourceUrl?: string | null;
             notes?: string | null;
             /** @enum {string} */
-            status: "draft" | "in_review" | "approved" | "rejected" | "revoked";
+            status: "draft" | "in_review" | "approved" | "suspended" | "rejected" | "revoked";
+            /** @enum {string} */
+            effectiveStatus: "draft" | "in_review" | "approved" | "approved_with_restrictions" | "expired" | "suspended" | "rejected" | "removed";
             playable: boolean;
             /** @enum {string|null} */
-            playabilityProblem?: "not_approved" | "streaming_not_allowed" | "not_started" | "expired" | "territory" | null;
+            playabilityProblem?: "not_approved" | "suspended" | "streaming_not_allowed" | "hosting_not_allowed" | "not_started" | "expired" | "territory" | null;
             createdBy?: components["schemas"]["PersonRefDto"] | null;
             submittedBy?: components["schemas"]["PersonRefDto"] | null;
             /** Format: date-time */
@@ -2184,6 +2648,15 @@ export interface components {
             /** Format: date-time */
             revokedAt?: string | null;
             revokeReason?: string | null;
+            suspendedBy?: components["schemas"]["PersonRefDto"] | null;
+            /** Format: date-time */
+            suspendedAt?: string | null;
+            suspendReason?: string | null;
+            /**
+             * Format: date-time
+             * @description Documentos expurgados (retenção)
+             */
+            documentsPurgedAt?: string | null;
             /** Format: date-time */
             createdAt: string;
             /** Format: date-time */
@@ -2211,6 +2684,34 @@ export interface components {
             /** @example 2027-12-31 */
             validUntil?: string | null;
             allowsStreaming: boolean;
+            /**
+             * @description Hospedar o arquivo aqui (exigido para vídeos)
+             * @default true
+             */
+            allowsHosting?: boolean;
+            /** @default false */
+            allowsRedistribution?: boolean;
+            /**
+             * @description Exibição/transmissão pública
+             * @default false
+             */
+            allowsPublicPerformance?: boolean;
+            /** @default false */
+            allowsCommercialUse?: boolean;
+            /**
+             * @description Fora da licença mesmo com WW
+             * @example [
+             *       "US"
+             *     ]
+             */
+            excludedTerritories?: string[];
+            /** @description Restrições de uso */
+            restrictions?: string | null;
+            /**
+             * @description Próxima revisão
+             * @example 2027-06-30
+             */
+            reviewDueOn?: string | null;
             /** @description Crédito exibido junto do player */
             attribution?: string | null;
             /** @example https://archive.org/details/... */
@@ -2225,6 +2726,12 @@ export interface components {
         };
         RevokeLicenseDto: {
             reason: string;
+        };
+        SuspendLicenseDto: {
+            reason: string;
+        };
+        ReinstateLicenseDto: {
+            note?: string;
         };
         RenditionDto: {
             width: number;
@@ -2501,6 +3008,268 @@ export interface components {
             schedule: components["schemas"]["ProgramDto"][];
             license: components["schemas"]["LiveLicenseDto"];
         };
+        CreateReportDto: {
+            titleId?: string;
+            channelId?: string;
+            /** @enum {string} */
+            reason: "copyright" | "inappropriate" | "wrong_rating" | "broken" | "other";
+            details?: string | null;
+        };
+        ReportCreatedDto: {
+            id: string;
+            /** @description Já havia uma denúncia sua em análise sobre este conteúdo */
+            duplicate: boolean;
+        };
+        TakedownRequestDto: {
+            /** @description Endereço da página do título ou do canal no Open Stream */
+            contentUrl: string;
+            claimantName: string;
+            claimantEmail: string;
+            claimantOrganization?: string | null;
+            /** @description Obra protegida e direito que você detém ou representa */
+            workDescription: string;
+            /** @description Comprovação (https) */
+            evidenceUrl?: string | null;
+            details?: string | null;
+            /** @description Declaração de boa-fé: as informações são verdadeiras */
+            goodFaith: boolean;
+        };
+        ConfirmTakedownDto: {
+            token: string;
+        };
+        SubjectRefDto: {
+            /** @enum {string} */
+            kind: "title" | "channel";
+            id: string;
+            name: string;
+        };
+        ModerationSummaryDto: {
+            id: string;
+            /** @enum {string} */
+            kind: "report" | "takedown";
+            /** @enum {string} */
+            reason: "copyright" | "inappropriate" | "wrong_rating" | "broken" | "other";
+            /** @enum {string} */
+            status: "unconfirmed" | "open" | "in_review" | "upheld" | "dismissed";
+            subject: components["schemas"]["SubjectRefDto"];
+            /** Format: date-time */
+            dueAt?: string | null;
+            overdue: boolean;
+            /** @enum {string|null} */
+            action?: "title_hidden" | "channel_suspended" | "license_suspended" | null;
+            interim: boolean;
+            assignedTo?: components["schemas"]["PersonRefDto"] | null;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        ModerationPageDto: {
+            items: components["schemas"]["ModerationSummaryDto"][];
+            total: number;
+            page: number;
+            pageSize: number;
+        };
+        ModerationSubjectDto: {
+            /** @enum {string} */
+            kind: "title" | "channel";
+            id: string;
+            name: string;
+            /** @description published, hidden, draft, suspended ou removed */
+            status: string;
+            playableLicenseId?: string | null;
+        };
+        ClaimantDto: {
+            name: string;
+            email: string;
+            organization?: string | null;
+            workDescription: string;
+            evidenceUrl?: string | null;
+            /** Format: date-time */
+            confirmedAt?: string | null;
+        };
+        ModerationEventDto: {
+            id: string;
+            kind: string;
+            body?: string | null;
+            actor?: components["schemas"]["PersonRefDto"] | null;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        ModerationDetailDto: {
+            id: string;
+            /** @enum {string} */
+            kind: "report" | "takedown";
+            /** @enum {string} */
+            reason: "copyright" | "inappropriate" | "wrong_rating" | "broken" | "other";
+            /** @enum {string} */
+            status: "unconfirmed" | "open" | "in_review" | "upheld" | "dismissed";
+            subject: components["schemas"]["ModerationSubjectDto"];
+            details?: string | null;
+            reporter?: components["schemas"]["PersonRefDto"] | null;
+            claimant?: components["schemas"]["ClaimantDto"] | null;
+            /** Format: date-time */
+            dueAt?: string | null;
+            assignedTo?: components["schemas"]["PersonRefDto"] | null;
+            /** @enum {string|null} */
+            action?: "title_hidden" | "channel_suspended" | "license_suspended" | null;
+            actionLicenseId?: string | null;
+            interim: boolean;
+            resolutionNote?: string | null;
+            resolvedBy?: components["schemas"]["PersonRefDto"] | null;
+            /** Format: date-time */
+            resolvedAt?: string | null;
+            /** @description Outras denúncias em aberto sobre o mesmo conteúdo */
+            otherOpenReports: number;
+            events: components["schemas"]["ModerationEventDto"][];
+            /** Format: date-time */
+            createdAt: string;
+        };
+        NoteDto: {
+            body: string;
+        };
+        ApplyActionDto: {
+            /** @enum {string} */
+            action: "title_hidden" | "channel_suspended" | "license_suspended";
+            reason: string;
+            /**
+             * @description Retirada cautelar, enquanto a análise não termina
+             * @default false
+             */
+            interim?: boolean;
+        };
+        LiftActionDto: {
+            note?: string;
+        };
+        ResolveDto: {
+            /** @enum {string} */
+            decision: "upheld" | "dismissed";
+            note: string;
+        };
+        StreamsNowDto: {
+            titles: number;
+            channels: number;
+        };
+        UsersSummaryDto: {
+            /** @description Contas ativas (não excluídas) */
+            total: number;
+            /** @description Cadastros no período */
+            newInPeriod: number;
+        };
+        DayPointDto: {
+            /** @example 2026-12-12 */
+            day: string;
+            plays: number;
+            /** @description Contas que deram play no dia */
+            activeUsers: number;
+            newUsers: number;
+            watchSeconds: number;
+        };
+        TopItemDto: {
+            id: string;
+            name: string;
+            plays: number;
+            watchSeconds: number;
+        };
+        QualitySummaryDto: {
+            days: number;
+            plays: number;
+            avgStartupMs?: number | null;
+            /** @description Fração das reproduções com travamento */
+            rebufferRatio: number;
+            /** @description Fração das reproduções com erro */
+            errorRatio: number;
+        };
+        LicensePendingCountsDto: {
+            expiring: number;
+            reviewOverdue: number;
+            suspended: number;
+            inReview: number;
+        };
+        ChannelAttentionDto: {
+            id: string;
+            name: string;
+            /** @enum {string} */
+            health: "offline" | "unstable";
+            /** Format: date-time */
+            since?: string | null;
+        };
+        ModerationCountsDto: {
+            pending: number;
+            overdue: number;
+            /** @description Retiradas cautelares em vigor */
+            interim: number;
+        };
+        DashboardDto: {
+            today: string;
+            timeZone: string;
+            days: number;
+            streamsNow: components["schemas"]["StreamsNowDto"];
+            users: components["schemas"]["UsersSummaryDto"];
+            /** @description Atualizado de hora em hora */
+            series: components["schemas"]["DayPointDto"][];
+            topTitles: components["schemas"]["TopItemDto"][];
+            topChannels: components["schemas"]["TopItemDto"][];
+            quality: components["schemas"]["QualitySummaryDto"];
+            /** @description Licenças por estado efetivo */
+            licensesByState: {
+                [key: string]: number;
+            };
+            licensePending: components["schemas"]["LicensePendingCountsDto"];
+            channelsAttention: components["schemas"]["ChannelAttentionDto"][];
+            moderation: components["schemas"]["ModerationCountsDto"];
+        };
+        MonitorSubjectDto: {
+            /** @enum {string} */
+            kind: "title" | "channel";
+            id: string;
+            name: string;
+        };
+        MonitorSessionDto: {
+            id: string;
+            subject: components["schemas"]["MonitorSubjectDto"];
+            seasonNumber?: number | null;
+            episodeNumber?: number | null;
+            /** Format: date-time */
+            startedAt: string;
+            /** Format: date-time */
+            lastHeartbeatAt: string;
+            startupMs?: number | null;
+            rebufferCount: number;
+            rebufferMs: number;
+            bitrateKbps?: number | null;
+            height?: number | null;
+            errorCode?: string | null;
+        };
+        MonitorErrorDto: {
+            code: string;
+            count: number;
+            /** Format: date-time */
+            lastAt: string;
+        };
+        MonitoringDto: {
+            sessions: components["schemas"]["MonitorSessionDto"][];
+            /** @description Últimas 24 h */
+            errors: components["schemas"]["MonitorErrorDto"][];
+        };
+        LastRunDto: {
+            kind: string;
+            /** @enum {string} */
+            status: "running" | "succeeded" | "failed";
+            /** Format: date-time */
+            startedAt: string;
+            /** Format: date-time */
+            finishedAt?: string | null;
+            error?: string | null;
+        };
+        IntegrationDto: {
+            /** @enum {string} */
+            key: "tmdb" | "wikidata" | "internet_archive" | "search" | "storage" | "smtp" | "mediamtx";
+            /** @enum {string} */
+            state: "ok" | "degraded" | "down" | "not_configured";
+            /** @description Sem credenciais */
+            endpoint?: string | null;
+            detail?: string | null;
+            lastRun?: components["schemas"]["LastRunDto"] | null;
+        };
         StartPlaybackDto: {
             titleId: string;
             seasonNumber?: number | null;
@@ -2565,9 +3334,24 @@ export interface components {
             channel: components["schemas"]["PlaybackChannelDto"];
             license: components["schemas"]["PlaybackLicenseDto"];
         };
+        PlaybackQualityDto: {
+            /** @description Tempo até o primeiro quadro (ms) */
+            startupMs?: number;
+            /** @description Travamentos desde o início */
+            rebufferCount?: number;
+            /** @description Tempo total travado (ms) */
+            rebufferMs?: number;
+            /** @description Taxa da faixa em uso (kbps) */
+            bitrateKbps?: number;
+            /** @description Altura da imagem em uso (px) */
+            height?: number;
+            /** @description Código do erro do player, se houve */
+            errorCode?: string;
+        };
         HeartbeatDto: {
             /** @description Posição atual em segundos */
             positionSeconds: number;
+            quality?: components["schemas"]["PlaybackQualityDto"];
         };
         PlaybackTokenDto: {
             /** @description Substitui o token nas URLs de streaming */
@@ -2577,6 +3361,7 @@ export interface components {
         };
         StopPlaybackDto: {
             positionSeconds?: number;
+            quality?: components["schemas"]["PlaybackQualityDto"];
         };
         ContinueItemDto: {
             title: components["schemas"]["TitleCardDto"];
@@ -2650,6 +3435,37 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    Audit_export: {
+        parameters: {
+            query?: {
+                actorUserId?: string;
+                entityType?: string;
+                entityId?: string;
+                action?: string;
+                /** @description Desde (dia local, inclusive) */
+                from?: string;
+                /** @description Até (dia local, inclusive) */
+                to?: string;
+                /** @description Cursor retornado em nextCursor. */
+                before?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": string;
+                };
+            };
+        };
+    };
     Audit_list: {
         parameters: {
             query?: {
@@ -2657,6 +3473,10 @@ export interface operations {
                 entityType?: string;
                 entityId?: string;
                 action?: string;
+                /** @description Desde (dia local, inclusive) */
+                from?: string;
+                /** @description Até (dia local, inclusive) */
+                to?: string;
                 /** @description Cursor retornado em nextCursor. */
                 before?: string;
                 limit?: number;
@@ -3316,6 +4136,25 @@ export interface operations {
             };
         };
     };
+    AdminUsers_permissions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PermissionDto"][];
+                };
+            };
+        };
+    };
     Catalog_title: {
         parameters: {
             query?: never;
@@ -3661,7 +4500,7 @@ export interface operations {
             query?: {
                 page?: number;
                 pageSize?: number;
-                status?: "draft" | "in_review" | "approved" | "rejected" | "revoked";
+                status?: "draft" | "in_review" | "approved" | "suspended" | "rejected" | "revoked";
                 titleId?: string;
                 channelId?: string;
                 q?: string;
@@ -3701,6 +4540,44 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LicenseDetailDto"];
+                };
+            };
+        };
+    };
+    LicensesAdmin_calendar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LicenseCalendarDto"];
+                };
+            };
+        };
+    };
+    LicensesAdmin_pending: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LicensePendingDto"];
                 };
             };
         };
@@ -3809,6 +4686,56 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["RevokeLicenseDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LicenseDetailDto"];
+                };
+            };
+        };
+    };
+    LicensesAdmin_suspend: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SuspendLicenseDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LicenseDetailDto"];
+                };
+            };
+        };
+    };
+    LicensesAdmin_reinstate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReinstateLicenseDto"];
             };
         };
         responses: {
@@ -4493,6 +5420,359 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    Moderation_report: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateReportDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportCreatedDto"];
+                };
+            };
+        };
+    };
+    Moderation_takedown: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TakedownRequestDto"];
+            };
+        };
+        responses: {
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    Moderation_confirm: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConfirmTakedownDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ModerationAdmin_list: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+                status?: "unconfirmed" | "open" | "in_review" | "upheld" | "dismissed" | "pending";
+                kind?: "report" | "takedown";
+                titleId?: string;
+                channelId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModerationPageDto"];
+                };
+            };
+        };
+    };
+    ModerationAdmin_detail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModerationDetailDto"];
+                };
+            };
+        };
+    };
+    ModerationAdmin_claim: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModerationDetailDto"];
+                };
+            };
+        };
+    };
+    ModerationAdmin_note: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NoteDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModerationDetailDto"];
+                };
+            };
+        };
+    };
+    ModerationAdmin_apply: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ApplyActionDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModerationDetailDto"];
+                };
+            };
+        };
+    };
+    ModerationAdmin_lift: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LiftActionDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModerationDetailDto"];
+                };
+            };
+        };
+    };
+    ModerationAdmin_resolve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResolveDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModerationDetailDto"];
+                };
+            };
+        };
+    };
+    StatsAdmin_dashboard: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DashboardDto"];
+                };
+            };
+        };
+    };
+    StatsAdmin_monitoring: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MonitoringDto"];
+                };
+            };
+        };
+    };
+    ReportsAdmin_plays: {
+        parameters: {
+            query: {
+                month: string;
+                kind: "title" | "channel";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": string;
+                };
+            };
+        };
+    };
+    ReportsAdmin_licenses: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": string;
+                };
+            };
+        };
+    };
+    ReportsAdmin_moderation: {
+        parameters: {
+            query: {
+                from: string;
+                to: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": string;
+                };
+            };
+        };
+    };
+    ReportsAdmin_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IntegrationDto"][];
+                };
             };
         };
     };

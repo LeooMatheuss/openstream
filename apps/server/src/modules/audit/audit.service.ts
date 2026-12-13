@@ -2,6 +2,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { sql } from 'kysely';
 import { KYSELY, type Db, type DbExecutor } from '../../platform/database/database.js';
 import type { RequestMeta } from '../../platform/http/request-meta.js';
+import { APP_CONFIG, type AppConfig } from '../../platform/config/config.js';
 
 export interface AuditEntry {
   actorUserId: string | null;
@@ -18,14 +19,27 @@ export interface AuditQuery {
   entityType?: string;
   entityId?: string;
   action?: string;
+  /** Período em dias locais da instância (AAAA-MM-DD, inclusivos). */
+  from?: string;
+  to?: string;
   /** Cursor: retorna eventos anteriores a este id (uuidv7, ordenável por tempo). */
   before?: string;
   limit: number;
 }
 
+/** Exportação da auditoria em CSV: até 10 mil linhas por arquivo (refine o período para mais). */
+export const AUDIT_EXPORT_MAX = 10_000;
+
 @Injectable()
 export class AuditService {
-  constructor(@Inject(KYSELY) private readonly db: Db) {}
+  private readonly timeZone: string;
+
+  constructor(
+    @Inject(KYSELY) private readonly db: Db,
+    @Inject(APP_CONFIG) config: AppConfig,
+  ) {
+    this.timeZone = config.APP_TIME_ZONE;
+  }
 
   /** Registra um evento. Passe a transação para que o registro seja atômico com a mudança. */
   async record(entry: AuditEntry, db: DbExecutor = this.db): Promise<void> {
@@ -68,6 +82,21 @@ export class AuditService {
     if (query.entityId) q = q.where('a.entity_id', '=', query.entityId);
     if (query.action) q = q.where('a.action', '=', query.action);
     if (query.before) q = q.where('a.id', '<', query.before);
+    // Os limites do dia local viram instantes; a partição por mês é aproveitada pelo occurred_at.
+    if (query.from) {
+      q = q.where(
+        'a.occurred_at',
+        '>=',
+        sql<Date>`(${query.from}::date)::timestamp AT TIME ZONE ${this.timeZone}`,
+      );
+    }
+    if (query.to) {
+      q = q.where(
+        'a.occurred_at',
+        '<',
+        sql<Date>`(${query.to}::date + 1)::timestamp AT TIME ZONE ${this.timeZone}`,
+      );
+    }
 
     const rows = await q.execute();
     const items = rows.slice(0, query.limit);

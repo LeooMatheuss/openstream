@@ -7,6 +7,7 @@ import { useParams } from 'next/navigation';
 import { useFormatter, useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { RatingBadge } from '@/components/rating-badge';
+import { ReportButton } from '@/components/report-button';
 import { Poster } from '@/components/title-card';
 import { api } from '@/lib/api';
 import { useGenreName } from '@/lib/genres';
@@ -97,6 +98,7 @@ export default function TitlePage() {
                 <PlayButton titleId={t.id} playback={t.playback} />
               )}
               <TitleActions titleId={t.id} />
+              <ReportButton titleId={t.id} />
             </div>
             {directors.length > 0 && (
               <p className="text-sm text-muted">

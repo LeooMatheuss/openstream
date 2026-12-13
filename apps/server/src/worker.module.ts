@@ -39,7 +39,12 @@ import { PlatformModule } from './platform/platform.module.js';
 import { RedisModule } from './platform/redis/redis.module.js';
 import { SearchModule } from './platform/search/search.client.js';
 import { ObjectStorage, StorageModule } from './platform/storage/object-storage.js';
+import { LicenseRetention } from './modules/licensing/application/license-retention.service.js';
+import { LicenseCheckModule } from './modules/licensing/licensing.module.js';
 import { LiveWorkerModule } from './modules/live/live.module.js';
+import { ModerationService } from './modules/moderation/application/moderation.service.js';
+import { StatsRollup } from './modules/stats/application/stats-rollup.service.js';
+import { StatsWorkerModule } from './modules/stats/stats.module.js';
 import { LiveSync, LIVE_TICK_MS } from './modules/live/application/live-sync.service.js';
 import { MediaWorkerModule } from './modules/media/media.module.js';
 import { MediaProcessor } from './modules/media/application/media-processor.js';
@@ -58,6 +63,7 @@ export class MaintenanceService {
     private readonly jobs: JobsService,
     private readonly storage: ObjectStorage,
     private readonly live: LiveSync,
+    private readonly licenseRetention: LicenseRetention,
   ) {}
 
   async run(): Promise<void> {
@@ -84,6 +90,12 @@ export class MaintenanceService {
 
     // Ao vivo: programas encerrados há 7 dias e verificações de saúde há 30 dias.
     await this.live.purge();
+
+    // Moderação: pedidos não confirmados em 7 dias; resolvidos após 5 anos.
+    await ModerationService.purge(this.db);
+
+    // Documentos de licenças encerradas há 5 anos.
+    await this.licenseRetention.purgeDocuments();
 
     // Buscas recentes ficam 12 meses (política de retenção).
     await this.db.deleteFrom('search_history').where('searched_at', '<', days(365)).execute();
@@ -198,6 +210,8 @@ export class WorkerModule {
         CatalogCoreModule.register(),
         MediaWorkerModule.register(),
         LiveWorkerModule.register(),
+        LicenseCheckModule,
+        StatsWorkerModule,
       ],
       providers: [
         { provide: MAIL_TRANSPORT, inject: [APP_CONFIG], useFactory: createMailTransport },
@@ -209,24 +223,27 @@ export class WorkerModule {
         },
         {
           provide: JOB_HANDLERS,
-          inject: [CatalogSyncService, MediaProcessor, LiveSync, APP_CONFIG],
+          inject: [CatalogSyncService, MediaProcessor, LiveSync, StatsRollup, APP_CONFIG],
           useFactory: (
             sync: CatalogSyncService,
             media: MediaProcessor,
             live: LiveSync,
+            stats: StatsRollup,
             cfg: AppConfig,
           ): JobHandler[] => [
             ...sync.handlers(cfg.CATALOG_TMDB_LIST_PAGES, cfg.CATALOG_IA_MAX_ITEMS),
             ...media.handlers(),
             ...live.handlers(),
+            ...stats.handlers(),
           ],
         },
         {
           provide: RECURRING_JOBS,
-          inject: [CatalogSyncService, LiveSync],
-          useFactory: (sync: CatalogSyncService, live: LiveSync) => [
+          inject: [CatalogSyncService, LiveSync, StatsRollup],
+          useFactory: (sync: CatalogSyncService, live: LiveSync, stats: StatsRollup) => [
             ...sync.recurring(),
             ...live.recurring(),
+            ...stats.recurring(),
           ],
         },
         OutboxProcessor,

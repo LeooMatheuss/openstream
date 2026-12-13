@@ -1,6 +1,102 @@
 {
   "openapi": "3.0.0",
   "paths": {
+    "/v1/admin/audit-logs/export": {
+      "get": {
+        "operationId": "Audit_export",
+        "parameters": [
+          {
+            "name": "actorUserId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "entityType",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "entityId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "action",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "auth.login_failed",
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "description": "Desde (dia local, inclusive)",
+            "schema": {
+              "example": "2026-12-01",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "description": "Até (dia local, inclusive)",
+            "schema": {
+              "example": "2026-12-31",
+              "type": "string"
+            }
+          },
+          {
+            "name": "before",
+            "required": false,
+            "in": "query",
+            "description": "Cursor retornado em nextCursor.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maximum": 200,
+              "default": 50,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "text/csv": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Exportar a trilha filtrada em CSV (até 10000 linhas, mais recentes primeiro)",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
     "/v1/admin/audit-logs": {
       "get": {
         "operationId": "Audit_list",
@@ -35,6 +131,26 @@
             "in": "query",
             "schema": {
               "example": "auth.login_failed",
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "description": "Desde (dia local, inclusive)",
+            "schema": {
+              "example": "2026-12-01",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "description": "Até (dia local, inclusive)",
+            "schema": {
+              "example": "2026-12-31",
               "type": "string"
             }
           },
@@ -970,6 +1086,31 @@
         ]
       }
     },
+    "/v1/admin/permissions": {
+      "get": {
+        "operationId": "AdminUsers_permissions",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PermissionDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "Permissões existentes (funções são fixas nesta versão)",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
     "/v1/titles/{id}": {
       "get": {
         "operationId": "Catalog_title",
@@ -1641,6 +1782,7 @@
                 "draft",
                 "in_review",
                 "approved",
+                "suspended",
                 "rejected",
                 "revoked"
               ]
@@ -1714,6 +1856,50 @@
           }
         },
         "summary": "Cadastrar licença (rascunho)",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/licenses/calendar": {
+      "get": {
+        "operationId": "LicensesAdmin_calendar",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LicenseCalendarDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Hoje e região da instância (base das vigências)",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/licenses/pending": {
+      "get": {
+        "operationId": "LicensesAdmin_pending",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LicensePendingDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Pendências: vencendo em 30 dias, revisões atrasadas, suspensas e em revisão",
         "tags": [
           "admin"
         ]
@@ -1897,6 +2083,88 @@
           }
         },
         "summary": "Revogar: encerra na hora as reproduções em andamento",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/licenses/{id}/suspend": {
+      "post": {
+        "operationId": "LicensesAdmin_suspend",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SuspendLicenseDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LicenseDetailDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Suspender (temporário): encerra na hora as reproduções em andamento",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/licenses/{id}/reinstate": {
+      "post": {
+        "operationId": "LicensesAdmin_reinstate",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReinstateLicenseDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LicenseDetailDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Desfazer a suspensão",
         "tags": [
           "admin"
         ]
@@ -3015,6 +3283,585 @@
         "summary": "Tirar dos favoritos",
         "tags": [
           "live"
+        ]
+      }
+    },
+    "/v1/reports": {
+      "post": {
+        "description": "Erros: REPORT_SUBJECT_REQUIRED, NOT_FOUND.",
+        "operationId": "Moderation_report",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateReportDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportCreatedDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Denunciar um título ou canal",
+        "tags": [
+          "moderation"
+        ]
+      }
+    },
+    "/v1/takedown-requests": {
+      "post": {
+        "description": "Envia um e-mail de confirmação; o pedido só entra na fila depois de confirmado. Erros: CONTENT_URL_INVALID, CONTENT_NOT_FOUND, GOOD_FAITH_REQUIRED.",
+        "operationId": "Moderation_takedown",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TakedownRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": ""
+          }
+        },
+        "summary": "Pedido de retirada por titular de direitos (sem conta)",
+        "tags": [
+          "moderation"
+        ]
+      }
+    },
+    "/v1/takedown-requests/confirm": {
+      "post": {
+        "description": "Erros: INVALID_TOKEN.",
+        "operationId": "Moderation_confirm",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmTakedownDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "summary": "Confirmar o e-mail do pedido de retirada",
+        "tags": [
+          "moderation"
+        ]
+      }
+    },
+    "/v1/admin/moderation/reports": {
+      "get": {
+        "operationId": "ModerationAdmin_list",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25,
+              "type": "number"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "unconfirmed",
+                "open",
+                "in_review",
+                "upheld",
+                "dismissed",
+                "pending"
+              ]
+            }
+          },
+          {
+            "name": "kind",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "report",
+                "takedown"
+              ]
+            }
+          },
+          {
+            "name": "titleId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "channelId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModerationPageDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Fila de denúncias e pedidos de retirada (pendentes por prazo)",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/moderation/reports/{id}": {
+      "get": {
+        "operationId": "ModerationAdmin_detail",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModerationDetailDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Denúncia: conteúdo, quem denunciou, histórico e retirada",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/moderation/reports/{id}/claim": {
+      "post": {
+        "operationId": "ModerationAdmin_claim",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModerationDetailDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Assumir a análise",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/moderation/reports/{id}/notes": {
+      "post": {
+        "operationId": "ModerationAdmin_note",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NoteDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModerationDetailDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Anotação interna",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/moderation/reports/{id}/action": {
+      "post": {
+        "description": "Erros: MODERATION_ACTION_ACTIVE, ACTION_NOT_APPLICABLE, NO_PLAYABLE_LICENSE, MODERATION_CLOSED.",
+        "operationId": "ModerationAdmin_apply",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApplyActionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModerationDetailDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Retirar do ar: ocultar título, suspender canal ou suspender a licença",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/moderation/reports/{id}/lift": {
+      "post": {
+        "operationId": "ModerationAdmin_lift",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LiftActionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModerationDetailDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Desfazer a retirada",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/moderation/reports/{id}/resolve": {
+      "post": {
+        "operationId": "ModerationAdmin_resolve",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResolveDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModerationDetailDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Concluir: procedente ou improcedente (avisa quem denunciou)",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/stats/dashboard": {
+      "get": {
+        "operationId": "StatsAdmin_dashboard",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DashboardDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Painel: agora, últimos 30 dias, qualidade, licenças, canais e denúncias",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/stats/playback": {
+      "get": {
+        "operationId": "StatsAdmin_monitoring",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MonitoringDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Monitoramento: reproduções em andamento e erros das últimas 24 h",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/reports/plays.csv": {
+      "get": {
+        "operationId": "ReportsAdmin_plays",
+        "parameters": [
+          {
+            "name": "month",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "example": "2026-12",
+              "type": "string"
+            }
+          },
+          {
+            "name": "kind",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "title",
+                "channel"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "text/csv": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        },
+        "summary": "CSV: reproduções por título ou canal no mês",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/reports/license-pending.csv": {
+      "get": {
+        "operationId": "ReportsAdmin_licenses",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "text/csv": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        },
+        "summary": "CSV: licenças vencendo, com revisão atrasada, suspensas e em revisão",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/reports/moderation.csv": {
+      "get": {
+        "operationId": "ReportsAdmin_moderation",
+        "parameters": [
+          {
+            "name": "from",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "example": "2026-12-01",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "example": "2026-12-31",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "text/csv": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        },
+        "summary": "CSV: denúncias e pedidos de retirada do período, com prazo cumprido ou não",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/integrations": {
+      "get": {
+        "operationId": "ReportsAdmin_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/IntegrationDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "Saúde das integrações (somente leitura; credenciais ficam no ambiente)",
+        "tags": [
+          "admin"
         ]
       }
     },
@@ -4371,6 +5218,21 @@
           "name",
           "isSystem",
           "permissions"
+        ]
+      },
+      "PermissionDto": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "description"
         ]
       },
       "MaturityDto": {
@@ -5783,9 +6645,27 @@
               "draft",
               "in_review",
               "approved",
+              "suspended",
               "rejected",
               "revoked"
             ]
+          },
+          "effectiveStatus": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "in_review",
+              "approved",
+              "approved_with_restrictions",
+              "expired",
+              "suspended",
+              "rejected",
+              "removed"
+            ]
+          },
+          "reviewDueOn": {
+            "type": "string",
+            "nullable": true
           },
           "playable": {
             "type": "boolean",
@@ -5803,6 +6683,7 @@
           "territories",
           "validFrom",
           "status",
+          "effectiveStatus",
           "playable",
           "updatedAt"
         ]
@@ -5831,6 +6712,134 @@
           "total",
           "page",
           "pageSize"
+        ]
+      },
+      "LicenseCalendarDto": {
+        "type": "object",
+        "properties": {
+          "today": {
+            "type": "string",
+            "example": "2026-12-12",
+            "description": "Hoje no fuso da instância"
+          },
+          "timeZone": {
+            "type": "string",
+            "example": "America/Sao_Paulo"
+          },
+          "region": {
+            "type": "string",
+            "example": "BR"
+          }
+        },
+        "required": [
+          "today",
+          "timeZone",
+          "region"
+        ]
+      },
+      "PendingSubjectDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "title",
+              "channel"
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "id",
+          "name"
+        ]
+      },
+      "PendingLicenseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "subject": {
+            "$ref": "#/components/schemas/PendingSubjectDto"
+          },
+          "licensor": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "in_review",
+              "approved",
+              "suspended",
+              "rejected",
+              "revoked"
+            ]
+          },
+          "validUntil": {
+            "type": "string",
+            "nullable": true
+          },
+          "reviewDueOn": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "subject",
+          "licensor",
+          "status"
+        ]
+      },
+      "LicensePendingDto": {
+        "type": "object",
+        "properties": {
+          "today": {
+            "type": "string"
+          },
+          "expiringWithinDays": {
+            "type": "number"
+          },
+          "expiring": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PendingLicenseDto"
+            }
+          },
+          "reviewOverdue": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PendingLicenseDto"
+            }
+          },
+          "suspended": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PendingLicenseDto"
+            }
+          },
+          "inReview": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PendingLicenseDto"
+            }
+          }
+        },
+        "required": [
+          "today",
+          "expiringWithinDays",
+          "expiring",
+          "reviewOverdue",
+          "suspended",
+          "inReview"
         ]
       },
       "CreateLicenseDto": {
@@ -5883,6 +6892,45 @@
           },
           "allowsStreaming": {
             "type": "boolean"
+          },
+          "allowsHosting": {
+            "type": "boolean",
+            "default": true,
+            "description": "Hospedar o arquivo aqui (exigido para vídeos)"
+          },
+          "allowsRedistribution": {
+            "type": "boolean",
+            "default": false
+          },
+          "allowsPublicPerformance": {
+            "type": "boolean",
+            "default": false,
+            "description": "Exibição/transmissão pública"
+          },
+          "allowsCommercialUse": {
+            "type": "boolean",
+            "default": false
+          },
+          "excludedTerritories": {
+            "example": [
+              "US"
+            ],
+            "description": "Fora da licença mesmo com WW",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "restrictions": {
+            "type": "string",
+            "nullable": true,
+            "description": "Restrições de uso"
+          },
+          "reviewDueOn": {
+            "type": "string",
+            "nullable": true,
+            "example": "2027-06-30",
+            "description": "Próxima revisão"
           },
           "attribution": {
             "type": "string",
@@ -6099,6 +7147,32 @@
           "allowsStreaming": {
             "type": "boolean"
           },
+          "allowsHosting": {
+            "type": "boolean"
+          },
+          "allowsRedistribution": {
+            "type": "boolean"
+          },
+          "allowsPublicPerformance": {
+            "type": "boolean"
+          },
+          "allowsCommercialUse": {
+            "type": "boolean"
+          },
+          "excludedTerritories": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "restrictions": {
+            "type": "string",
+            "nullable": true
+          },
+          "reviewDueOn": {
+            "type": "string",
+            "nullable": true
+          },
           "attribution": {
             "type": "string",
             "nullable": true
@@ -6117,8 +7191,22 @@
               "draft",
               "in_review",
               "approved",
+              "suspended",
               "rejected",
               "revoked"
+            ]
+          },
+          "effectiveStatus": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "in_review",
+              "approved",
+              "approved_with_restrictions",
+              "expired",
+              "suspended",
+              "rejected",
+              "removed"
             ]
           },
           "playable": {
@@ -6128,7 +7216,9 @@
             "type": "string",
             "enum": [
               "not_approved",
+              "suspended",
               "streaming_not_allowed",
+              "hosting_not_allowed",
               "not_started",
               "expired",
               "territory"
@@ -6194,6 +7284,30 @@
             "type": "string",
             "nullable": true
           },
+          "suspendedBy": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PersonRefDto"
+              }
+            ]
+          },
+          "suspendedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "suspendReason": {
+            "type": "string",
+            "nullable": true
+          },
+          "documentsPurgedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true,
+            "description": "Documentos expurgados (retenção)"
+          },
           "createdAt": {
             "format": "date-time",
             "type": "string"
@@ -6224,7 +7338,13 @@
           "territories",
           "validFrom",
           "allowsStreaming",
+          "allowsHosting",
+          "allowsRedistribution",
+          "allowsPublicPerformance",
+          "allowsCommercialUse",
+          "excludedTerritories",
           "status",
+          "effectiveStatus",
           "playable",
           "createdAt",
           "updatedAt",
@@ -6283,6 +7403,45 @@
           "allowsStreaming": {
             "type": "boolean"
           },
+          "allowsHosting": {
+            "type": "boolean",
+            "default": true,
+            "description": "Hospedar o arquivo aqui (exigido para vídeos)"
+          },
+          "allowsRedistribution": {
+            "type": "boolean",
+            "default": false
+          },
+          "allowsPublicPerformance": {
+            "type": "boolean",
+            "default": false,
+            "description": "Exibição/transmissão pública"
+          },
+          "allowsCommercialUse": {
+            "type": "boolean",
+            "default": false
+          },
+          "excludedTerritories": {
+            "example": [
+              "US"
+            ],
+            "description": "Fora da licença mesmo com WW",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "restrictions": {
+            "type": "string",
+            "nullable": true,
+            "description": "Restrições de uso"
+          },
+          "reviewDueOn": {
+            "type": "string",
+            "nullable": true,
+            "example": "2027-06-30",
+            "description": "Próxima revisão"
+          },
           "attribution": {
             "type": "string",
             "nullable": true,
@@ -6335,6 +7494,25 @@
         "required": [
           "reason"
         ]
+      },
+      "SuspendLicenseDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
+        ]
+      },
+      "ReinstateLicenseDto": {
+        "type": "object",
+        "properties": {
+          "note": {
+            "type": "string"
+          }
+        }
       },
       "RenditionDto": {
         "type": "object",
@@ -7420,6 +8598,991 @@
           "license"
         ]
       },
+      "CreateReportDto": {
+        "type": "object",
+        "properties": {
+          "titleId": {
+            "type": "string"
+          },
+          "channelId": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "copyright",
+              "inappropriate",
+              "wrong_rating",
+              "broken",
+              "other"
+            ]
+          },
+          "details": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "reason"
+        ]
+      },
+      "ReportCreatedDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "duplicate": {
+            "type": "boolean",
+            "description": "Já havia uma denúncia sua em análise sobre este conteúdo"
+          }
+        },
+        "required": [
+          "id",
+          "duplicate"
+        ]
+      },
+      "TakedownRequestDto": {
+        "type": "object",
+        "properties": {
+          "contentUrl": {
+            "type": "string",
+            "description": "Endereço da página do título ou do canal no Open Stream"
+          },
+          "claimantName": {
+            "type": "string"
+          },
+          "claimantEmail": {
+            "type": "string"
+          },
+          "claimantOrganization": {
+            "type": "string",
+            "nullable": true
+          },
+          "workDescription": {
+            "type": "string",
+            "description": "Obra protegida e direito que você detém ou representa"
+          },
+          "evidenceUrl": {
+            "type": "string",
+            "nullable": true,
+            "description": "Comprovação (https)"
+          },
+          "details": {
+            "type": "string",
+            "nullable": true
+          },
+          "goodFaith": {
+            "type": "boolean",
+            "description": "Declaração de boa-fé: as informações são verdadeiras"
+          }
+        },
+        "required": [
+          "contentUrl",
+          "claimantName",
+          "claimantEmail",
+          "workDescription",
+          "goodFaith"
+        ]
+      },
+      "ConfirmTakedownDto": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "token"
+        ]
+      },
+      "SubjectRefDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "title",
+              "channel"
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "id",
+          "name"
+        ]
+      },
+      "ModerationSummaryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "report",
+              "takedown"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "copyright",
+              "inappropriate",
+              "wrong_rating",
+              "broken",
+              "other"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "unconfirmed",
+              "open",
+              "in_review",
+              "upheld",
+              "dismissed"
+            ]
+          },
+          "subject": {
+            "$ref": "#/components/schemas/SubjectRefDto"
+          },
+          "dueAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "overdue": {
+            "type": "boolean"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "title_hidden",
+              "channel_suspended",
+              "license_suspended"
+            ],
+            "nullable": true
+          },
+          "interim": {
+            "type": "boolean"
+          },
+          "assignedTo": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PersonRefDto"
+              }
+            ]
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "reason",
+          "status",
+          "subject",
+          "overdue",
+          "interim",
+          "createdAt"
+        ]
+      },
+      "ModerationPageDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ModerationSummaryDto"
+            }
+          },
+          "total": {
+            "type": "number"
+          },
+          "page": {
+            "type": "number"
+          },
+          "pageSize": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "page",
+          "pageSize"
+        ]
+      },
+      "ModerationSubjectDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "title",
+              "channel"
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "description": "published, hidden, draft, suspended ou removed"
+          },
+          "playableLicenseId": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "kind",
+          "id",
+          "name",
+          "status"
+        ]
+      },
+      "ClaimantDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "organization": {
+            "type": "string",
+            "nullable": true
+          },
+          "workDescription": {
+            "type": "string"
+          },
+          "evidenceUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "confirmedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "name",
+          "email",
+          "workDescription"
+        ]
+      },
+      "ModerationEventDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string",
+            "nullable": true
+          },
+          "actor": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PersonRefDto"
+              }
+            ]
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "createdAt"
+        ]
+      },
+      "ModerationDetailDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "report",
+              "takedown"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "copyright",
+              "inappropriate",
+              "wrong_rating",
+              "broken",
+              "other"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "unconfirmed",
+              "open",
+              "in_review",
+              "upheld",
+              "dismissed"
+            ]
+          },
+          "subject": {
+            "$ref": "#/components/schemas/ModerationSubjectDto"
+          },
+          "details": {
+            "type": "string",
+            "nullable": true
+          },
+          "reporter": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PersonRefDto"
+              }
+            ]
+          },
+          "claimant": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ClaimantDto"
+              }
+            ]
+          },
+          "dueAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "assignedTo": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PersonRefDto"
+              }
+            ]
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "title_hidden",
+              "channel_suspended",
+              "license_suspended"
+            ],
+            "nullable": true
+          },
+          "actionLicenseId": {
+            "type": "string",
+            "nullable": true
+          },
+          "interim": {
+            "type": "boolean"
+          },
+          "resolutionNote": {
+            "type": "string",
+            "nullable": true
+          },
+          "resolvedBy": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PersonRefDto"
+              }
+            ]
+          },
+          "resolvedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "otherOpenReports": {
+            "type": "number",
+            "description": "Outras denúncias em aberto sobre o mesmo conteúdo"
+          },
+          "events": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ModerationEventDto"
+            }
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "reason",
+          "status",
+          "subject",
+          "interim",
+          "otherOpenReports",
+          "events",
+          "createdAt"
+        ]
+      },
+      "NoteDto": {
+        "type": "object",
+        "properties": {
+          "body": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "body"
+        ]
+      },
+      "ApplyActionDto": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "title_hidden",
+              "channel_suspended",
+              "license_suspended"
+            ]
+          },
+          "reason": {
+            "type": "string"
+          },
+          "interim": {
+            "type": "boolean",
+            "default": false,
+            "description": "Retirada cautelar, enquanto a análise não termina"
+          }
+        },
+        "required": [
+          "action",
+          "reason"
+        ]
+      },
+      "LiftActionDto": {
+        "type": "object",
+        "properties": {
+          "note": {
+            "type": "string"
+          }
+        }
+      },
+      "ResolveDto": {
+        "type": "object",
+        "properties": {
+          "decision": {
+            "type": "string",
+            "enum": [
+              "upheld",
+              "dismissed"
+            ]
+          },
+          "note": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "decision",
+          "note"
+        ]
+      },
+      "StreamsNowDto": {
+        "type": "object",
+        "properties": {
+          "titles": {
+            "type": "number"
+          },
+          "channels": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "titles",
+          "channels"
+        ]
+      },
+      "UsersSummaryDto": {
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "number",
+            "description": "Contas ativas (não excluídas)"
+          },
+          "newInPeriod": {
+            "type": "number",
+            "description": "Cadastros no período"
+          }
+        },
+        "required": [
+          "total",
+          "newInPeriod"
+        ]
+      },
+      "DayPointDto": {
+        "type": "object",
+        "properties": {
+          "day": {
+            "type": "string",
+            "example": "2026-12-12"
+          },
+          "plays": {
+            "type": "number"
+          },
+          "activeUsers": {
+            "type": "number",
+            "description": "Contas que deram play no dia"
+          },
+          "newUsers": {
+            "type": "number"
+          },
+          "watchSeconds": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "day",
+          "plays",
+          "activeUsers",
+          "newUsers",
+          "watchSeconds"
+        ]
+      },
+      "TopItemDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "plays": {
+            "type": "number"
+          },
+          "watchSeconds": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "plays",
+          "watchSeconds"
+        ]
+      },
+      "QualitySummaryDto": {
+        "type": "object",
+        "properties": {
+          "days": {
+            "type": "number"
+          },
+          "plays": {
+            "type": "number"
+          },
+          "avgStartupMs": {
+            "type": "number",
+            "nullable": true
+          },
+          "rebufferRatio": {
+            "type": "number",
+            "description": "Fração das reproduções com travamento"
+          },
+          "errorRatio": {
+            "type": "number",
+            "description": "Fração das reproduções com erro"
+          }
+        },
+        "required": [
+          "days",
+          "plays",
+          "rebufferRatio",
+          "errorRatio"
+        ]
+      },
+      "LicensePendingCountsDto": {
+        "type": "object",
+        "properties": {
+          "expiring": {
+            "type": "number"
+          },
+          "reviewOverdue": {
+            "type": "number"
+          },
+          "suspended": {
+            "type": "number"
+          },
+          "inReview": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "expiring",
+          "reviewOverdue",
+          "suspended",
+          "inReview"
+        ]
+      },
+      "ChannelAttentionDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "health": {
+            "type": "string",
+            "enum": [
+              "offline",
+              "unstable"
+            ]
+          },
+          "since": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "health"
+        ]
+      },
+      "ModerationCountsDto": {
+        "type": "object",
+        "properties": {
+          "pending": {
+            "type": "number"
+          },
+          "overdue": {
+            "type": "number"
+          },
+          "interim": {
+            "type": "number",
+            "description": "Retiradas cautelares em vigor"
+          }
+        },
+        "required": [
+          "pending",
+          "overdue",
+          "interim"
+        ]
+      },
+      "DashboardDto": {
+        "type": "object",
+        "properties": {
+          "today": {
+            "type": "string"
+          },
+          "timeZone": {
+            "type": "string"
+          },
+          "days": {
+            "type": "number"
+          },
+          "streamsNow": {
+            "$ref": "#/components/schemas/StreamsNowDto"
+          },
+          "users": {
+            "$ref": "#/components/schemas/UsersSummaryDto"
+          },
+          "series": {
+            "description": "Atualizado de hora em hora",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DayPointDto"
+            }
+          },
+          "topTitles": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TopItemDto"
+            }
+          },
+          "topChannels": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TopItemDto"
+            }
+          },
+          "quality": {
+            "$ref": "#/components/schemas/QualitySummaryDto"
+          },
+          "licensesByState": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "number"
+            },
+            "description": "Licenças por estado efetivo"
+          },
+          "licensePending": {
+            "$ref": "#/components/schemas/LicensePendingCountsDto"
+          },
+          "channelsAttention": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ChannelAttentionDto"
+            }
+          },
+          "moderation": {
+            "$ref": "#/components/schemas/ModerationCountsDto"
+          }
+        },
+        "required": [
+          "today",
+          "timeZone",
+          "days",
+          "streamsNow",
+          "users",
+          "series",
+          "topTitles",
+          "topChannels",
+          "quality",
+          "licensesByState",
+          "licensePending",
+          "channelsAttention",
+          "moderation"
+        ]
+      },
+      "MonitorSubjectDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "title",
+              "channel"
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "id",
+          "name"
+        ]
+      },
+      "MonitorSessionDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "subject": {
+            "$ref": "#/components/schemas/MonitorSubjectDto"
+          },
+          "seasonNumber": {
+            "type": "number",
+            "nullable": true
+          },
+          "episodeNumber": {
+            "type": "number",
+            "nullable": true
+          },
+          "startedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "lastHeartbeatAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "startupMs": {
+            "type": "number",
+            "nullable": true
+          },
+          "rebufferCount": {
+            "type": "number"
+          },
+          "rebufferMs": {
+            "type": "number"
+          },
+          "bitrateKbps": {
+            "type": "number",
+            "nullable": true
+          },
+          "height": {
+            "type": "number",
+            "nullable": true
+          },
+          "errorCode": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "subject",
+          "startedAt",
+          "lastHeartbeatAt",
+          "rebufferCount",
+          "rebufferMs"
+        ]
+      },
+      "MonitorErrorDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "count": {
+            "type": "number"
+          },
+          "lastAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "count",
+          "lastAt"
+        ]
+      },
+      "MonitoringDto": {
+        "type": "object",
+        "properties": {
+          "sessions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MonitorSessionDto"
+            }
+          },
+          "errors": {
+            "description": "Últimas 24 h",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MonitorErrorDto"
+            }
+          }
+        },
+        "required": [
+          "sessions",
+          "errors"
+        ]
+      },
+      "LastRunDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "running",
+              "succeeded",
+              "failed"
+            ]
+          },
+          "startedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "finishedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "error": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "kind",
+          "status",
+          "startedAt"
+        ]
+      },
+      "IntegrationDto": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "enum": [
+              "tmdb",
+              "wikidata",
+              "internet_archive",
+              "search",
+              "storage",
+              "smtp",
+              "mediamtx"
+            ]
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "degraded",
+              "down",
+              "not_configured"
+            ]
+          },
+          "endpoint": {
+            "type": "string",
+            "nullable": true,
+            "description": "Sem credenciais"
+          },
+          "detail": {
+            "type": "string",
+            "nullable": true
+          },
+          "lastRun": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LastRunDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "key",
+          "state"
+        ]
+      },
       "StartPlaybackDto": {
         "type": "object",
         "properties": {
@@ -7657,12 +9820,44 @@
           "license"
         ]
       },
+      "PlaybackQualityDto": {
+        "type": "object",
+        "properties": {
+          "startupMs": {
+            "type": "number",
+            "description": "Tempo até o primeiro quadro (ms)"
+          },
+          "rebufferCount": {
+            "type": "number",
+            "description": "Travamentos desde o início"
+          },
+          "rebufferMs": {
+            "type": "number",
+            "description": "Tempo total travado (ms)"
+          },
+          "bitrateKbps": {
+            "type": "number",
+            "description": "Taxa da faixa em uso (kbps)"
+          },
+          "height": {
+            "type": "number",
+            "description": "Altura da imagem em uso (px)"
+          },
+          "errorCode": {
+            "type": "string",
+            "description": "Código do erro do player, se houve"
+          }
+        }
+      },
       "HeartbeatDto": {
         "type": "object",
         "properties": {
           "positionSeconds": {
             "type": "number",
             "description": "Posição atual em segundos"
+          },
+          "quality": {
+            "$ref": "#/components/schemas/PlaybackQualityDto"
           }
         },
         "required": [
@@ -7691,6 +9886,9 @@
         "properties": {
           "positionSeconds": {
             "type": "number"
+          },
+          "quality": {
+            "$ref": "#/components/schemas/PlaybackQualityDto"
           }
         }
       },

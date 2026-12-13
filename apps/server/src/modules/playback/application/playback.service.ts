@@ -11,6 +11,15 @@ import { LiveCatalog } from '../../live/application/live-catalog.service.js';
 import { isCompleted, resumePosition, signPlaybackToken } from '../domain/playback-token.js';
 
 export const HEARTBEAT_SECONDS = 15;
+
+export interface PlaybackQuality {
+  startupMs?: number;
+  rebufferCount?: number;
+  rebufferMs?: number;
+  bitrateKbps?: number;
+  height?: number;
+  errorCode?: string;
+}
 /** Sem batimento por este tempo, a sessão deixa de contar no limite de telas e de servir segmentos. */
 export const STALE_AFTER_SECONDS = 180;
 
@@ -205,8 +214,14 @@ export class PlaybackService {
     };
   }
 
-  async heartbeat(viewer: Viewer, sessionId: string, positionSeconds: number) {
+  async heartbeat(
+    viewer: Viewer,
+    sessionId: string,
+    positionSeconds: number,
+    quality?: PlaybackQuality,
+  ) {
     const session = await this.owned(viewer, sessionId);
+    await this.saveQuality(sessionId, quality);
     if (session.ended_at) throw ended(session.end_reason);
     if (!(await this.licenses.stillPlayable(session.license_id))) {
       await this.end(sessionId, 'license_revoked');
@@ -226,8 +241,15 @@ export class PlaybackService {
     return this.token(sessionId, session.media_asset_id!);
   }
 
-  async stop(viewer: Viewer, sessionId: string, positionSeconds: number | undefined) {
+  async stop(
+    viewer: Viewer,
+    sessionId: string,
+    positionSeconds: number | undefined,
+    quality?: PlaybackQuality,
+  ) {
     const session = await this.owned(viewer, sessionId);
+    // A qualidade vale mesmo para sessão já encerrada (ex.: o player falhou e avisou ao sair).
+    await this.saveQuality(sessionId, quality);
     if (session.ended_at) return;
     if (positionSeconds !== undefined && !session.channel_id) {
       await this.saveProgress(session, positionSeconds);
@@ -295,6 +317,32 @@ export class PlaybackService {
         .executeTakeFirstOrThrow();
       return row.id;
     });
+  }
+
+  /**
+   * Guarda as medidas do player. Contadores só crescem (o player manda o acumulado; um valor menor
+   * vindo de um player reiniciado não apaga o que já houve); o tempo até começar é o primeiro.
+   */
+  private async saveQuality(sessionId: string, q: PlaybackQuality | undefined) {
+    if (!q || Object.keys(q).length === 0) return;
+    await this.db
+      .updateTable('playback_sessions')
+      .set((eb) => ({
+        ...(q.startupMs !== undefined && {
+          startup_ms: eb.fn.coalesce('startup_ms', eb.val(q.startupMs)),
+        }),
+        ...(q.rebufferCount !== undefined && {
+          rebuffer_count: sql<number>`greatest(rebuffer_count, ${q.rebufferCount})`,
+        }),
+        ...(q.rebufferMs !== undefined && {
+          rebuffer_ms: sql<number>`greatest(rebuffer_ms, ${q.rebufferMs})`,
+        }),
+        ...(q.bitrateKbps !== undefined && { bitrate_kbps: q.bitrateKbps }),
+        ...(q.height !== undefined && { height: q.height }),
+        ...(q.errorCode !== undefined && { error_code: q.errorCode }),
+      }))
+      .where('id', '=', sessionId)
+      .execute();
   }
 
   private token(sessionId: string, assetId: string) {

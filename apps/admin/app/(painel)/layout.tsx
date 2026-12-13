@@ -9,12 +9,18 @@ import { AdminContext, type Me } from '@/components/admin-context';
 import { api, errorMessage } from '@/lib/api';
 
 const NAV = [
+  { href: '/painel', label: 'Painel', permission: 'reports.read' },
+  { href: '/monitoramento', label: 'Monitoramento', permission: 'reports.read' },
+  { href: '/moderacao', label: 'Moderação', permission: 'moderation.read' },
   { href: '/usuarios', label: 'Usuários', permission: 'users.read' },
   { href: '/catalogo', label: 'Catálogo', permission: 'catalog.read' },
   { href: '/revisao', label: 'Revisão do acervo', permission: 'catalog.read' },
   { href: '/sincronizacao', label: 'Sincronização', permission: 'catalog.read' },
   { href: '/ao-vivo', label: 'Ao vivo', permission: 'live.read' },
   { href: '/licencas', label: 'Licenças', permission: 'licenses.read' },
+  { href: '/relatorios', label: 'Relatórios', permission: 'reports.read' },
+  { href: '/integracoes', label: 'Integrações', permission: 'reports.read' },
+  { href: '/funcoes', label: 'Funções', permission: 'users.read' },
   { href: '/auditoria', label: 'Auditoria', permission: 'audit.read' },
   { href: '/configuracoes', label: 'Configurações', permission: 'settings.manage' },
 ];

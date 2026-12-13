@@ -11,10 +11,13 @@ import { detectDocumentType, safeFileName } from '../../../platform/storage/file
 import { ObjectStorage } from '../../../platform/storage/object-storage.js';
 import { AuditService } from '../../audit/audit.service.js';
 import {
+  addDays,
+  effectiveStatus,
   isEditable,
   playabilityProblem,
   reviewerProblem,
   submissionProblems,
+  termsOf,
 } from '../domain/license-rules.js';
 import { LicenseCheck } from './license-check.service.js';
 
@@ -28,10 +31,20 @@ export interface LicenseInput {
   validFrom: string;
   validUntil?: string | null;
   allowsStreaming: boolean;
+  allowsHosting?: boolean;
+  allowsRedistribution?: boolean;
+  allowsPublicPerformance?: boolean;
+  allowsCommercialUse?: boolean;
+  excludedTerritories?: string[];
+  restrictions?: string | null;
+  reviewDueOn?: string | null;
   attribution?: string | null;
   sourceUrl?: string | null;
   notes?: string | null;
 }
+
+/** Janela das pendências: licenças que vencem nos próximos dias. */
+export const EXPIRING_WITHIN_DAYS = 30;
 
 export interface LicenseQuery {
   status?: LicenseStatus;
@@ -47,7 +60,8 @@ const invalidState = (detail: string) =>
 
 /**
  * Cadastro e revisão de licenças (ADR 0015). Toda mudança é auditada na mesma transação.
- * Ciclo: rascunho → em revisão → aprovada | recusada (volta a rascunho ao editar) ; aprovada → revogada.
+ * Ciclo: rascunho → em revisão → aprovada | recusada (volta a rascunho ao editar); aprovada ⇄ suspensa;
+ * aprovada ou suspensa → revogada (ADR 0024).
  */
 @Injectable()
 export class LicenseService {
@@ -109,6 +123,10 @@ export class LicenseService {
           'li.valid_from',
           'li.valid_until',
           'li.allows_streaming',
+          'li.allows_hosting',
+          'li.excluded_territories',
+          'li.restrictions',
+          'li.review_due_on',
           'li.status',
           'li.updated_at',
           't.release_year',
@@ -132,14 +150,22 @@ export class LicenseService {
         validFrom: r.valid_from,
         validUntil: r.valid_until,
         status: r.status,
+        effectiveStatus: effectiveStatus(
+          { status: r.status, validUntil: r.valid_until, restrictions: r.restrictions },
+          today,
+        ),
+        reviewDueOn: r.review_due_on,
         playable:
           playabilityProblem(
             {
               status: r.status,
+              subject: r.channel_id ? 'channel' : 'title',
               allowsStreaming: r.allows_streaming,
+              allowsHosting: r.allows_hosting,
               validFrom: r.valid_from,
               validUntil: r.valid_until,
               territories: r.territories,
+              excludedTerritories: r.excluded_territories,
             },
             today,
             this.check.region,
@@ -161,6 +187,7 @@ export class LicenseService {
       .leftJoin('users as su', 'su.id', 'li.submitted_by')
       .leftJoin('users as ru', 'ru.id', 'li.reviewed_by')
       .leftJoin('users as vu', 'vu.id', 'li.revoked_by')
+      .leftJoin('users as pu', 'pu.id', 'li.suspended_by')
       .selectAll('li')
       .select([
         't.kind as title_kind',
@@ -171,6 +198,7 @@ export class LicenseService {
         'su.display_name as submitted_by_name',
         'ru.display_name as reviewed_by_name',
         'vu.display_name as revoked_by_name',
+        'pu.display_name as suspended_by_name',
       ])
       .where('li.id', '=', id)
       .executeTakeFirst();
@@ -204,17 +232,8 @@ export class LicenseService {
 
     const person = (userId: string | null, name: string | null) =>
       userId ? { id: userId, name: name ?? 'Conta excluída' } : null;
-    const problem = playabilityProblem(
-      {
-        status: row.status,
-        allowsStreaming: row.allows_streaming,
-        validFrom: row.valid_from,
-        validUntil: row.valid_until,
-        territories: row.territories,
-      },
-      this.check.today(),
-      this.check.region,
-    );
+    const today = this.check.today();
+    const problem = playabilityProblem(termsOf(row), today, this.check.region);
 
     return {
       id: row.id,
@@ -229,10 +248,21 @@ export class LicenseService {
       validFrom: row.valid_from,
       validUntil: row.valid_until,
       allowsStreaming: row.allows_streaming,
+      allowsHosting: row.allows_hosting,
+      allowsRedistribution: row.allows_redistribution,
+      allowsPublicPerformance: row.allows_public_performance,
+      allowsCommercialUse: row.allows_commercial_use,
+      excludedTerritories: row.excluded_territories,
+      restrictions: row.restrictions,
+      reviewDueOn: row.review_due_on,
       attribution: row.attribution,
       sourceUrl: row.source_url,
       notes: row.notes,
       status: row.status,
+      effectiveStatus: effectiveStatus(
+        { status: row.status, validUntil: row.valid_until, restrictions: row.restrictions },
+        today,
+      ),
       playable: problem === null,
       playabilityProblem: problem,
       createdBy: person(row.created_by, row.created_by_name),
@@ -244,6 +274,10 @@ export class LicenseService {
       revokedBy: person(row.revoked_by, row.revoked_by_name),
       revokedAt: row.revoked_at,
       revokeReason: row.revoke_reason,
+      suspendedBy: person(row.suspended_by, row.suspended_by_name),
+      suspendedAt: row.suspended_at,
+      suspendReason: row.suspend_reason,
+      documentsPurgedAt: row.documents_purged_at,
       createdAt: row.created_at,
       updatedAt: row.updated_at,
       documents: documents.map((d) => ({
@@ -460,8 +494,8 @@ export class LicenseService {
       throw Errors.badRequest('REVOKE_REASON_REQUIRED', 'Informe o motivo da revogação.');
     return this.db.transaction().execute(async (trx) => {
       const current = await this.lock(trx, id);
-      if (current.status !== 'approved')
-        throw invalidState('Só licenças aprovadas podem ser revogadas.');
+      if (current.status !== 'approved' && current.status !== 'suspended')
+        throw invalidState('Só licenças aprovadas ou suspensas podem ser revogadas.');
       await trx
         .updateTable('licenses')
         .set({
@@ -496,6 +530,183 @@ export class LicenseService {
       );
       return this.get(id, trx);
     });
+  }
+
+  /**
+   * Suspende uma licença aprovada (temporário e reversível): a reprodução para na hora. Usado pelo
+   * painel de licenças e pela moderação, que passa a própria transação e registra o vínculo.
+   */
+  async suspend(
+    actorId: string,
+    id: string,
+    reason: string,
+    meta: RequestMeta,
+    trx?: DbExecutor,
+    extra: Record<string, unknown> = {},
+  ) {
+    if (!reason.trim())
+      throw Errors.badRequest('SUSPEND_REASON_REQUIRED', 'Informe o motivo da suspensão.');
+    const run = async (db: DbExecutor) => {
+      const current = await this.lock(db, id);
+      if (current.status !== 'approved')
+        throw invalidState('Só licenças aprovadas podem ser suspensas.');
+      await db
+        .updateTable('licenses')
+        .set({
+          status: 'suspended',
+          suspended_by: actorId,
+          suspended_at: new Date(),
+          suspend_reason: reason.trim(),
+        })
+        .where('id', '=', id)
+        .execute();
+      const ended = await db
+        .updateTable('playback_sessions')
+        .set({ ended_at: new Date(), end_reason: 'license_revoked' })
+        .where('license_id', '=', id)
+        .where('ended_at', 'is', null)
+        .executeTakeFirst();
+      await this.audit.record(
+        {
+          actorUserId: actorId,
+          action: 'license.suspended',
+          entityType: 'license',
+          entityId: id,
+          metadata: {
+            titleId: current.title_id,
+            channelId: current.channel_id,
+            reason: reason.trim(),
+            playbackSessionsEnded: Number(ended.numUpdatedRows),
+            ...extra,
+          },
+          meta,
+        },
+        db,
+      );
+      return this.get(id, db);
+    };
+    return trx ? run(trx) : this.db.transaction().execute(run);
+  }
+
+  /** Desfaz a suspensão: a licença volta a aprovada (e a valer, se a vigência permitir). */
+  async reinstate(
+    actorId: string,
+    id: string,
+    note: string | undefined,
+    meta: RequestMeta,
+    trx?: DbExecutor,
+    extra: Record<string, unknown> = {},
+  ) {
+    const run = async (db: DbExecutor) => {
+      const current = await this.lock(db, id);
+      if (current.status !== 'suspended') throw invalidState('A licença não está suspensa.');
+      await db
+        .updateTable('licenses')
+        .set({ status: 'approved', suspended_by: null, suspended_at: null, suspend_reason: null })
+        .where('id', '=', id)
+        .execute();
+      await this.audit.record(
+        {
+          actorUserId: actorId,
+          action: 'license.reinstated',
+          entityType: 'license',
+          entityId: id,
+          metadata: {
+            titleId: current.title_id,
+            channelId: current.channel_id,
+            previousReason: current.suspend_reason,
+            note: note?.trim() || null,
+            ...extra,
+          },
+          meta,
+        },
+        db,
+      );
+      return this.get(id, db);
+    };
+    return trx ? run(trx) : this.db.transaction().execute(run);
+  }
+
+  /** Data de hoje e região da instância: o painel usa para a vigência (e não o relógio do navegador). */
+  calendar() {
+    return { today: this.check.today(), timeZone: this.check.timeZone, region: this.check.region };
+  }
+
+  /**
+   * Pendências de governança: aprovadas que vencem em até 30 dias, revisões periódicas atrasadas,
+   * suspensas e em revisão. Calculadas na hora (poucas linhas, com índice).
+   */
+  async pending() {
+    const today = this.check.today();
+    const limit = addDays(today, EXPIRING_WITHIN_DAYS);
+    const rows = await this.db
+      .selectFrom('licenses as li')
+      .leftJoin('titles as t', 't.id', 'li.title_id')
+      .leftJoin('live_channels as c', 'c.id', 'li.channel_id')
+      .select([
+        'li.id',
+        'li.title_id',
+        'li.channel_id',
+        'c.name as channel_name',
+        this.titleName().as('title_name'),
+        'li.licensor',
+        'li.status',
+        'li.valid_until',
+        'li.review_due_on',
+        'li.suspended_at',
+        'li.submitted_at',
+      ])
+      .where(({ or, and, eb }) =>
+        or([
+          and([
+            eb('li.status', '=', 'approved'),
+            eb('li.valid_until', '>=', today),
+            eb('li.valid_until', '<=', limit),
+          ]),
+          and([
+            eb('li.status', 'in', ['approved', 'suspended']),
+            eb('li.review_due_on', '<=', today),
+          ]),
+          eb('li.status', 'in', ['suspended', 'in_review']),
+        ]),
+      )
+      .orderBy('li.id')
+      .limit(500)
+      .execute();
+    const item = (r: (typeof rows)[number]) => ({
+      id: r.id,
+      subject: r.title_id
+        ? { kind: 'title' as const, id: r.title_id, name: r.title_name! }
+        : { kind: 'channel' as const, id: r.channel_id!, name: r.channel_name! },
+      licensor: r.licensor,
+      status: r.status,
+      validUntil: r.valid_until,
+      reviewDueOn: r.review_due_on,
+    });
+    const by =
+      <K extends 'valid_until' | 'review_due_on'>(key: K) =>
+      (a: (typeof rows)[number], b: (typeof rows)[number]) =>
+        (a[key] ?? '').localeCompare(b[key] ?? '');
+    return {
+      today,
+      expiringWithinDays: EXPIRING_WITHIN_DAYS,
+      expiring: rows
+        .filter(
+          (r) =>
+            r.status === 'approved' &&
+            r.valid_until &&
+            r.valid_until >= today &&
+            r.valid_until <= limit,
+        )
+        .sort(by('valid_until'))
+        .map(item),
+      reviewOverdue: rows
+        .filter((r) => r.status !== 'in_review' && r.review_due_on && r.review_due_on <= today)
+        .sort(by('review_due_on'))
+        .map(item),
+      suspended: rows.filter((r) => r.status === 'suspended').map(item),
+      inReview: rows.filter((r) => r.status === 'in_review').map(item),
+    };
   }
 
   // ----- Documentos -----
@@ -622,6 +833,15 @@ export class LicenseService {
 
   private columns(input: LicenseInput) {
     const territories = [...new Set(input.territories.map((t) => t.trim().toUpperCase()))];
+    const excluded = [
+      ...new Set((input.excludedTerritories ?? []).map((t) => t.trim().toUpperCase())),
+    ];
+    if (excluded.includes('WW') || excluded.some((t) => territories.includes(t))) {
+      throw Errors.badRequest(
+        'INVALID_TERRITORIES',
+        'Territórios excluídos não podem ser WW nem repetir os autorizados.',
+      );
+    }
     if (input.validUntil && input.validUntil < input.validFrom) {
       throw Errors.badRequest('INVALID_LICENSE_PERIOD', 'O fim da vigência é anterior ao início.');
     }
@@ -636,6 +856,13 @@ export class LicenseService {
       valid_from: input.validFrom,
       valid_until: input.validUntil || null,
       allows_streaming: input.allowsStreaming,
+      allows_hosting: input.allowsHosting ?? true,
+      allows_redistribution: input.allowsRedistribution ?? false,
+      allows_public_performance: input.allowsPublicPerformance ?? false,
+      allows_commercial_use: input.allowsCommercialUse ?? false,
+      excluded_territories: excluded,
+      restrictions: input.restrictions?.trim() || null,
+      review_due_on: input.reviewDueOn || null,
       attribution: input.attribution?.trim() || null,
       source_url: input.sourceUrl?.trim() || null,
       notes: input.notes?.trim() || null,

@@ -3,18 +3,33 @@
 import type { Schemas } from '@openstream/api-client';
 import { Button, Checkbox, SelectField, TextField } from '@openstream/ui';
 import { useState, type FormEvent } from 'react';
-import { CC_LABELS, KIND_LABELS } from './license-labels';
+import { CC_LABELS, KIND_LABELS, PERMISSION_LABELS } from './license-labels';
 
 export type LicenseInput = Schemas['LicenseInputDto'];
 
-export const EMPTY_LICENSE: LicenseInput = {
-  kind: 'public_domain',
-  licensor: '',
-  territories: ['BR'],
-  // Data local (YYYY-MM-DD): em UTC, depois das 21h no Brasil, já seria "amanhã".
-  validFrom: new Date().toLocaleDateString('sv-SE'),
-  allowsStreaming: true,
-};
+/** Licença em branco. A data inicial é "hoje" no fuso da instância, vinda da API (não do navegador). */
+export function emptyLicense(today: string, region: string): LicenseInput {
+  return {
+    kind: 'public_domain',
+    licensor: '',
+    territories: [region],
+    validFrom: today,
+    allowsStreaming: true,
+    allowsHosting: true,
+    allowsRedistribution: false,
+    allowsPublicPerformance: false,
+    allowsCommercialUse: false,
+    excludedTerritories: [],
+  };
+}
+
+const codes = (value: string) =>
+  value
+    .split(/[,\s]+/)
+    .map((t) => t.trim().toUpperCase())
+    .filter(Boolean);
+
+type Flag = keyof typeof PERMISSION_LABELS;
 
 /** Formulário de licença (criação e edição de rascunhos ou recusadas). */
 export function LicenseForm({
@@ -31,6 +46,13 @@ export function LicenseForm({
   const [form, setForm] = useState({
     ...initial,
     territories: initial.territories.join(', '),
+    excludedTerritories: (initial.excludedTerritories ?? []).join(', '),
+    allowsHosting: initial.allowsHosting ?? true,
+    allowsRedistribution: initial.allowsRedistribution ?? false,
+    allowsPublicPerformance: initial.allowsPublicPerformance ?? false,
+    allowsCommercialUse: initial.allowsCommercialUse ?? false,
+    restrictions: initial.restrictions ?? '',
+    reviewDueOn: initial.reviewDueOn ?? '',
     validUntil: initial.validUntil ?? '',
     attribution: initial.attribution ?? '',
     sourceUrl: initial.sourceUrl ?? '',
@@ -44,13 +66,17 @@ export function LicenseForm({
     onSubmit({
       kind: form.kind,
       licensor: form.licensor.trim(),
-      territories: form.territories
-        .split(/[,\s]+/)
-        .map((t) => t.trim().toUpperCase())
-        .filter(Boolean),
+      territories: codes(form.territories),
+      excludedTerritories: codes(form.excludedTerritories),
       validFrom: form.validFrom,
       validUntil: form.validUntil || null,
+      reviewDueOn: form.reviewDueOn || null,
+      restrictions: form.restrictions.trim() || null,
       allowsStreaming: form.allowsStreaming,
+      allowsHosting: form.allowsHosting,
+      allowsRedistribution: form.allowsRedistribution,
+      allowsPublicPerformance: form.allowsPublicPerformance,
+      allowsCommercialUse: form.allowsCommercialUse,
       ccVariant:
         form.kind === 'creative_commons'
           ? (form.ccVariant as LicenseInput['ccVariant'])
@@ -107,6 +133,19 @@ export function LicenseForm({
         required
       />
       <TextField
+        label="Territórios excluídos"
+        hint="Países fora da licença mesmo com WW (ex.: US, CA)"
+        value={form.excludedTerritories}
+        onChange={(e) => set({ excludedTerritories: e.target.value })}
+      />
+      <TextField
+        label="Próxima revisão"
+        hint="Data para conferir de novo a licença"
+        type="date"
+        value={form.reviewDueOn}
+        onChange={(e) => set({ reviewDueOn: e.target.value })}
+      />
+      <TextField
         label="Início da vigência"
         type="date"
         value={form.validFrom}
@@ -140,19 +179,36 @@ export function LicenseForm({
       </div>
       <div className="sm:col-span-2">
         <TextField
+          label="Restrições de uso"
+          hint="Ex.: sem uso em publicidade; exibir só com legenda. Com restrições, a licença aparece como “Aprovada com restrições”."
+          value={form.restrictions}
+          onChange={(e) => set({ restrictions: e.target.value })}
+          maxLength={2000}
+        />
+      </div>
+      <div className="sm:col-span-2">
+        <TextField
           label="Observações internas"
           value={form.notes}
           onChange={(e) => set({ notes: e.target.value })}
           maxLength={5000}
         />
       </div>
-      <div className="sm:col-span-2">
-        <Checkbox
-          label="Autoriza streaming nesta plataforma"
-          checked={form.allowsStreaming}
-          onChange={(e) => set({ allowsStreaming: e.target.checked })}
-        />
-      </div>
+      <fieldset className="grid gap-2 sm:col-span-2 sm:grid-cols-2">
+        <legend className="mb-2 text-sm font-medium">Permissões concedidas</legend>
+        {(Object.keys(PERMISSION_LABELS) as Flag[]).map((flag) => (
+          <Checkbox
+            key={flag}
+            label={PERMISSION_LABELS[flag]}
+            checked={form[flag]}
+            onChange={(e) => set({ [flag]: e.target.checked })}
+          />
+        ))}
+        <p className="text-xs text-muted sm:col-span-2">
+          Para reproduzir vídeos é preciso streaming e hospedagem; canais ao vivo exigem só
+          streaming.
+        </p>
+      </fieldset>
       <div className="sm:col-span-2">
         <Button type="submit" disabled={busy}>
           {submitLabel}

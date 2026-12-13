@@ -27,3 +27,25 @@ export async function waitForMailLink(
   }
   throw new Error(`E-mail "${subject}" para ${to} não chegou em ${timeoutMs} ms`);
 }
+
+/** Aguarda um e-mail sem link (ex.: resultado de denúncia) e retorna o texto. */
+export async function waitForMail(
+  to: string,
+  subject: string,
+  timeoutMs = 20_000,
+): Promise<string> {
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
+    const res = await fetch(`${MAILPIT}/api/v1/search?query=${encodeURIComponent(`to:${to}`)}`);
+    const { messages } = (await res.json()) as { messages: MessageSummary[] };
+    const match = messages.find((m) => m.Subject === subject);
+    if (match) {
+      const message = (await (await fetch(`${MAILPIT}/api/v1/message/${match.ID}`)).json()) as {
+        Text: string;
+      };
+      return message.Text;
+    }
+    await new Promise((r) => setTimeout(r, 500));
+  }
+  throw new Error(`E-mail "${subject}" para ${to} não chegou em ${timeoutMs} ms`);
+}
