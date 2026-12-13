@@ -36,6 +36,9 @@ export default defineConfig({
       url: 'http://127.0.0.1:4100/health/live',
       reuseExistingServer: reuse,
       cwd: '../..',
+      // No CI, os logs do worker (outbox, e-mails, fila) vão para a saída do job: um e-mail que não
+      // chega fica diagnosticável.
+      stdout: process.env.CI ? 'pipe' : 'ignore',
     },
     {
       command: 'pnpm --dir apps/web start',
