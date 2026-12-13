@@ -18,6 +18,9 @@ Política proposta. **Validar com assessoria jurídica antes de operar em produ�
 | Envios de vídeo abandonados                                | 2 dias                                | Worker: partes descartadas no S3 e envio marcado como falho                                                                                         |
 | Buscas recentes por perfil                                 | 12 meses (e só as 20 mais recentes)   | Worker, a cada hora; apagáveis uma a uma ou todas pelo titular                                                                                      |
 | Histórico de reprodução, lista e avaliações por perfil     | Enquanto o perfil existir             | Apagados com o perfil ou a conta; o histórico é apagável item a item ou por inteiro                                                                 |
+| Leituras de saúde dos canais ao vivo                       | 30 dias                               | Worker, a cada hora                                                                                                                                 |
+| Programação dos canais (guia XMLTV)                        | 7 dias após o fim do programa         | Worker, a cada hora; cada importação substitui a programação futura                                                                                 |
+| Canais favoritos por perfil                                | Enquanto o perfil existir             | Apagados com o perfil ou a conta                                                                                                                    |
 | Documentos de licença e moderação (Fases 3 e 6)            | 5 anos                                | Mantidos enquanto a licença existir; expurgo automático na Fase 6                                                                                   |
 
 ## Backup

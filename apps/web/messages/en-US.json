@@ -31,7 +31,8 @@
     "profiles": "Profiles",
     "account": "Account",
     "signOut": "Sign out",
-    "history": "History"
+    "history": "History",
+    "live": "Live TV"
   },
   "rating": {
     "free": "Suitable for all audiences",
@@ -72,7 +73,9 @@
       "EPISODE_NOT_FOUND": "Episode not found.",
       "PLAYBACK_REVOKED": "The license for this title is no longer valid. Playback stopped.",
       "PLAYBACK_ENDED": "This playback ended, perhaps because it was opened on another screen.",
-      "LIST_FULL": "Your list is full (up to 500 titles)."
+      "LIST_FULL": "Your list is full (up to 500 titles).",
+      "LIVE_UNAVAILABLE": "The channel is off air right now.",
+      "FAVORITES_FULL": "You reached the limit of favorite channels (200)."
     }
   },
   "auth": {
@@ -280,7 +283,11 @@
     "revoked": "The license for this title is no longer valid. Playback stopped.",
     "ended": "This playback ended, perhaps because it was opened on another screen.",
     "unsupported": "This browser cannot play the video. Update it or use another one.",
-    "loadFailed": "The video could not be loaded. Try again shortly."
+    "loadFailed": "The video could not be loaded. Try again shortly.",
+    "liveBadge": "Live",
+    "liveRevoked": "This channel's authorization is no longer valid. The stream stopped.",
+    "liveEnded": "This stream ended: the channel went off air or was opened on another screen.",
+    "liveLoadFailed": "Could not load the channel. It may be off air; try again shortly."
   },
   "license": {
     "source": "Source of the work",
@@ -348,5 +355,51 @@
     "previous": "Previous",
     "next": "Next",
     "pageOf": "Page {page} of {total}"
+  },
+  "live": {
+    "title": "Live TV",
+    "subtitle": "Channels with verified distribution rights.",
+    "guideLink": "See the TV guide",
+    "search": "Search channels",
+    "categories": "Categories",
+    "allCategories": "All",
+    "empty": "No live channels available for this profile.",
+    "noResults": "No channels found.",
+    "favorite": "Favorite",
+    "addFavorite": "Add to favorites",
+    "unfavorite": "Favorited",
+    "now": "Now",
+    "next": "Next",
+    "onNow": "On now",
+    "schedule": "Schedule",
+    "noGuide": "No program guide.",
+    "back": "Back to channels",
+    "notFound": "Channel not found or unavailable for this profile.",
+    "preparing": "Tuning in…",
+    "liveNow": "Live now",
+    "seeAll": "See all",
+    "guideTitle": "TV guide",
+    "earlier": "Earlier",
+    "later": "Later",
+    "channel": "Channel",
+    "health": {
+      "unknown": "Unknown",
+      "online": "On air",
+      "unstable": "Unstable signal",
+      "offline": "Off air"
+    },
+    "category": {
+      "news": "News",
+      "sports": "Sports",
+      "kids": "Kids",
+      "education": "Education",
+      "culture": "Culture",
+      "music": "Music",
+      "entertainment": "Entertainment",
+      "documentary": "Documentaries",
+      "religion": "Religion",
+      "government": "Government and public service",
+      "other": "Other"
+    }
   }
 }

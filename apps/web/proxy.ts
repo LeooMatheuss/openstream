@@ -12,6 +12,7 @@ const PROTECTED = [
   '/assistir',
   '/minha-lista',
   '/historico',
+  '/ao-vivo',
 ];
 const GUEST_ONLY = ['/entrar', '/cadastro'];
 
@@ -42,6 +43,7 @@ export const config = {
     '/assistir/:path*',
     '/minha-lista/:path*',
     '/historico/:path*',
+    '/ao-vivo/:path*',
     '/entrar',
     '/cadastro',
   ],

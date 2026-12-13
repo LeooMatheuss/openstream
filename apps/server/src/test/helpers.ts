@@ -12,7 +12,8 @@ import { CATALOG_FETCH } from '../modules/catalog/application/catalog-sources.js
 import { createFixtureFetch } from '../modules/catalog/sources/fixture-fetch.js';
 import { MEDIA_FETCH, type FetchLike } from '../modules/media/application/media-fetch.js';
 import { MediaWorkerModule } from '../modules/media/media.module.js';
-import { TEST_S3, TEST_SEARCH_KEY } from './global-setup.js';
+import { LiveWorkerModule } from '../modules/live/live.module.js';
+import { TEST_MEDIAMTX_SECRET, TEST_S3, TEST_SEARCH_KEY } from './global-setup.js';
 
 export const FIXTURES_DIR = new URL('../modules/catalog/test/fixtures/', import.meta.url).pathname;
 
@@ -40,6 +41,10 @@ export function testConfig(): AppConfig {
     S3_BUCKET: 'openstream-test',
     PLAYBACK_SIGNING_SECRET: 'segredo-de-reproducao-de-teste-com-32+',
     MEDIA_X264_PRESET: 'ultrafast',
+    MEDIAMTX_API_URL: inject('mediamtxApiUrl'),
+    MEDIAMTX_HLS_URL: inject('mediamtxHlsUrl'),
+    MEDIAMTX_SECRET: TEST_MEDIAMTX_SECRET,
+    LIVE_INGEST_RTMP_URL: inject('mediamtxRtmpUrl'),
     LOG_LEVEL: 'silent',
   });
 }
@@ -64,7 +69,8 @@ export async function createTestContext(): Promise<TestContext> {
   const config = testConfig();
   const moduleRef = await Test.createTestingModule({
     // O processamento de vídeo roda no worker; aqui ele entra no mesmo app para os testes o chamarem.
-    imports: [ApiModule.forRoot(config), MediaWorkerModule.register()],
+    // O mesmo vale para a sincronização dos canais ao vivo com o MediaMTX.
+    imports: [ApiModule.forRoot(config), MediaWorkerModule.register(), LiveWorkerModule.register()],
   })
     .overrideProvider(CATALOG_FETCH)
     .useValue(createFixtureFetch(FIXTURES_DIR))
@@ -93,7 +99,7 @@ export async function createTestContext(): Promise<TestContext> {
 export async function resetState(ctx: TestContext): Promise<void> {
   // DELETE (e não TRUNCATE ... CASCADE): respeita ON DELETE SET NULL de system_settings.updated_by.
   await ctx.db.deleteFrom('users').execute();
-  await sql`TRUNCATE outbox_events, audit_logs, jobs, sync_runs, match_candidates, titles, people, genres CASCADE`.execute(
+  await sql`TRUNCATE outbox_events, audit_logs, jobs, sync_runs, match_candidates, titles, people, genres, live_channels CASCADE`.execute(
     ctx.db,
   );
   await ctx.db.deleteFrom('watch_providers').where('id', '<>', 'internet-archive').execute();

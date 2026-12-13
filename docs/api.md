@@ -38,6 +38,12 @@ Códigos da reprodução e das licenças (Fase 3): `NOT_LICENSED` (403), `STREAM
 `SUBTITLE_TOO_LARGE`, `ARCHIVE_ITEM_NOT_LINKED`, `INVALID_CONTENT_TYPE`, `PAYLOAD_TOO_LARGE` (413).
 Título ou episódio sem vídeo pronto responde `NOT_FOUND`.
 
+Códigos do ao vivo (Fase 5): `CHANNEL_NOT_FOUND`, `CHANNEL_NOT_LICENSED` e `CHANNEL_SOURCE_INCOMPLETE` (409
+ao publicar), `CHANNEL_NOT_DRAFT` e `CHANNEL_HAS_LICENSES` (409 ao excluir), `CHANNEL_NOT_PUSH`,
+`CHANNEL_SOURCE_URL_REQUIRED`, `URL_NOT_ALLOWED` (endereço interno ou inválido), `SUSPEND_REASON_REQUIRED`,
+`LOGO_TYPE_NOT_ALLOWED`, `GUIDE_INVALID`, `GUIDE_FETCH_FAILED`, `FAVORITES_FULL` (409),
+`LICENSE_SUBJECT_REQUIRED` (título ou canal, exatamente um), `LIVE_UNAVAILABLE` (503 na entrega: canal sem sinal).
+
 Códigos do catálogo (Fase 2): `PROFILE_NOT_SELECTED` (409: escolha um perfil antes), `SEARCH_UNAVAILABLE` (503),
 `HIDDEN_REASON_REQUIRED`, `TMDB_NOT_CONFIGURED`, `TMDB_IMPORT_FAILED`, `TMDB_IMPORT_REJECTED`,
 `MATCH_ALREADY_RESOLVED`, `MATCH_TARGET_REQUIRED`.
@@ -61,6 +67,8 @@ Códigos da Fase 1: `VALIDATION_FAILED`, `WEAK_PASSWORD`, `INVALID_CREDENTIALS`,
 | `admin/catalog/tmdb/search`, `admin/catalog/import`                 | 60 e 30 por minuto                                          |
 | `playback/sessions` (início) e batimento                            | 30 por minuto cada                                          |
 | `admin/media/:id/parts/:n`                                          | 600 por minuto                                              |
+| `playback/sessions/live`                                            | 30 por minuto (o mesmo limite do início de vídeos)          |
+| `me/favorite-channels/:id`                                          | 120 por minuto (`experience.write`)                         |
 
 Ao exceder: `429` com cabeçalho `Retry-After`.
 
@@ -115,6 +123,27 @@ Todos por perfil escolhido (`PROFILE_NOT_SELECTED` sem perfil); escritas limitad
 
 Idioma: `PATCH me` aceita `locale` e o perfil, `preferredLocale` (`pt-BR` ou `en-US`); títulos e sinopses
 vêm no idioma do perfil quando a fonte tem tradução ([ADR 0019](adr/0019-idiomas-com-next-intl.md)).
+
+## Endpoints da Fase 5
+
+Quem assiste (perfil escolhido; canal fora da classificação ou sem licença válida responde `NOT_FOUND`):
+
+- `live/channels` (`q`, `category`): canais publicados e licenciados, com `now`/`next` e favoritos primeiro.
+- `live/channels/:id`: programação das próximas 24 h e a licença (atribuição e fonte).
+- `live/guide` (`from`, `hours` até 24): grade dos canais.
+- `live/channels/:id/logo`: logotipo, público e com cache longo (o endereço muda a cada envio).
+- `me/favorite-channels/:channelId`: PUT favorita, DELETE remove (até 200 — `FAVORITES_FULL`, 409).
+- `playback/sessions/live` (POST `{ "channelId" }`): sessão com `manifests.hls`; batimento e encerramento
+  são os mesmos da Fase 3. `catalog/home` ganha `liveNow`.
+
+Entrega ao player, fora do OpenAPI: `GET live-stream/{token}/{channelId}/{arquivo}` repassa o HLS do
+MediaMTX ([ADR 0020](adr/0020-canais-ao-vivo-com-mediamtx.md)). Gancho do MediaMTX, também fora do OpenAPI:
+`POST internal/mediamtx/auth`.
+
+Painel (`live.read` / `live.manage`): `admin/live/channels` (lista, criação, detalhe, edição, exclusão de
+rascunho), `:id/stream-key`, `:id/publish`, `:id/suspend` (`{ "reason" }`), `:id/logo` e `:id/guide` (PUT
+com o arquivo como `application/octet-stream`), `:id/guide/sync`. Licenças de canal: `admin/licenses` com
+`channelId` no lugar de `titleId` (filtro `channelId` na lista).
 
 ## Versionamento
 

@@ -6,7 +6,9 @@ import { CurrentAuth, type AuthContext } from '../../identity/http/auth.decorato
 import { PlaybackService } from '../application/playback.service.js';
 import {
   HeartbeatDto,
+  LivePlaybackSessionDto,
   PlaybackSessionDto,
+  StartLivePlaybackDto,
   PlaybackTokenDto,
   StartPlaybackDto,
   StopPlaybackDto,
@@ -36,6 +38,25 @@ export class PlaybackController {
   ): Promise<PlaybackSessionDto> {
     const viewer = await this.viewers.resolve(auth.userId, auth.sessionId);
     return this.playback.start(viewer, auth.sessionId, dto);
+  }
+
+  @Post('live')
+  @HttpCode(200)
+  @RateLimit({ name: 'playback.start', limit: 30, windowSeconds: 60 })
+  @ApiOperation({
+    summary: 'Assistir um canal ao vivo',
+    description:
+      'Confere perfil, classificação, canal publicado com licença válida e limite de telas. ' +
+      'Batimento e encerramento são os mesmos das demais reproduções. ' +
+      'Erros: NOT_FOUND, STREAM_LIMIT_REACHED (409), PROFILE_NOT_SELECTED (409).',
+  })
+  @ApiOkResponse({ type: LivePlaybackSessionDto })
+  async startLive(
+    @CurrentAuth() auth: AuthContext,
+    @Body() dto: StartLivePlaybackDto,
+  ): Promise<LivePlaybackSessionDto> {
+    const viewer = await this.viewers.resolve(auth.userId, auth.sessionId);
+    return this.playback.startLive(viewer, auth.sessionId, dto.channelId);
   }
 
   @Post(':id/heartbeat')
