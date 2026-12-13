@@ -32,17 +32,17 @@ export function AppHeader() {
 
   return (
     <header className="border-b border-border bg-bg/80 backdrop-blur">
-      <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-6 py-4">
         <Link href="/navegar" aria-label={t('homeLink')}>
           <Logo className="text-lg" />
         </Link>
-        <nav aria-label={t('main')} className="flex items-center gap-1 text-sm">
+        <nav aria-label={t('main')} className="flex flex-wrap items-center gap-1 text-sm">
           {LINKS.map((l) => (
             <Link
               key={l.href}
               href={l.href}
               aria-current={pathname.startsWith(l.href) ? 'page' : undefined}
-              className="rounded-lg px-3 py-2 text-muted hover:text-fg aria-[current=page]:text-fg"
+              className="whitespace-nowrap rounded-lg px-3 py-2 text-muted hover:text-fg aria-[current=page]:text-fg"
             >
               {t(l.key)}
             </Link>
@@ -51,7 +51,7 @@ export function AppHeader() {
             type="button"
             onClick={logout}
             disabled={leaving}
-            className="rounded-lg px-3 py-2 text-muted hover:text-fg disabled:opacity-50"
+            className="whitespace-nowrap rounded-lg px-3 py-2 text-muted hover:text-fg disabled:opacity-50"
           >
             {t('signOut')}
           </button>

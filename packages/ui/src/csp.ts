@@ -30,7 +30,9 @@ export function buildCsp({ nonce, apiUrl, imageSources = [], development = false
       // Em desenvolvimento o React usa eval para reconstruir pilhas de erro.
       ...(development ? ["'unsafe-eval'"] : []),
     ],
-    'style-src': ["'self'", `'nonce-${nonce}'`],
+    // Em desenvolvimento o Next injeta <style> sem nonce (recarga rápida e overlay de erros). Com um
+    // nonce presente o navegador ignora 'unsafe-inline', por isso o nonce só vale em produção.
+    'style-src': ["'self'", development ? "'unsafe-inline'" : `'nonce-${nonce}'`],
     // Atributos style="" (posição de barras e menus do player); não executam código.
     'style-src-attr': ["'unsafe-inline'"],
     'img-src': ["'self'", 'data:', 'blob:', api, ...imageSources],

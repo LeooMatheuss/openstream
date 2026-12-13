@@ -5,7 +5,7 @@ import { Alert, Spinner } from '@openstream/ui';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useParams, useSearchParams } from 'next/navigation';
-import { Suspense, useEffect, useState } from 'react';
+import { Suspense, useEffect, useRef, useState } from 'react';
 import { LicenseNote, StreamPlayer } from '@/components/stream-player';
 import { api } from '@/lib/api';
 import { useErrorMessage } from '@/lib/use-error-message';
@@ -29,20 +29,30 @@ function Watch() {
   const episode = params.get('episodio');
   const [session, setSession] = useState<Session | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // Pedido em andamento: uma remontagem imediata (modo estrito) reaproveita em vez de abrir outra
+  // sessão, que substituiria esta no mesmo aparelho.
+  const starting = useRef<{ key: string; promise: Promise<Session> } | null>(null);
 
   useEffect(() => {
     let active = true;
     setSession(null);
     setError(null);
-    unwrap(
-      api.POST('/v1/playback/sessions', {
-        body: {
-          titleId: id,
-          seasonNumber: season === null ? undefined : Number(season),
-          episodeNumber: episode === null ? undefined : Number(episode),
-        },
-      }),
-    ).then(
+    const key = `${id}|${season}|${episode}`;
+    if (starting.current?.key !== key) {
+      starting.current = {
+        key,
+        promise: unwrap(
+          api.POST('/v1/playback/sessions', {
+            body: {
+              titleId: id,
+              seasonNumber: season === null ? undefined : Number(season),
+              episodeNumber: episode === null ? undefined : Number(episode),
+            },
+          }),
+        ),
+      };
+    }
+    starting.current.promise.then(
       (s) => active && setSession(s),
       (e: unknown) => {
         if (!active) return;

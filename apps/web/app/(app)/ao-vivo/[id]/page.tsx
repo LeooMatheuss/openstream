@@ -5,7 +5,7 @@ import { Alert, Button, Spinner } from '@openstream/ui';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ChannelLogo, HealthDot, NowPlaying, useTimeFormat } from '@/components/live-channel';
 import { ReportButton } from '@/components/report-button';
 import { LicenseNote, StreamPlayer } from '@/components/stream-player';
@@ -28,12 +28,21 @@ export default function LiveChannelPage() {
   const [favorite, setFavorite] = useState<boolean | null>(null);
   const [session, setSession] = useState<Session | null>(null);
   const [playError, setPlayError] = useState<string | null>(null);
+  // Pedido em andamento: uma remontagem imediata (modo estrito) reaproveita em vez de abrir outra
+  // sessão, que substituiria esta no mesmo aparelho.
+  const starting = useRef<{ key: string; promise: Promise<Session> } | null>(null);
 
   useEffect(() => {
     let active = true;
     setSession(null);
     setPlayError(null);
-    unwrap(api.POST('/v1/playback/sessions/live', { body: { channelId: id } })).then(
+    if (starting.current?.key !== id) {
+      starting.current = {
+        key: id,
+        promise: unwrap(api.POST('/v1/playback/sessions/live', { body: { channelId: id } })),
+      };
+    }
+    starting.current.promise.then(
       (s) => active && setSession(s),
       (e: unknown) => {
         if (!active) return;
