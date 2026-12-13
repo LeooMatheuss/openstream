@@ -18,6 +18,9 @@ export interface StreamPlayerProps {
   posterUrl?: string | null;
   /** Ao vivo: sem posição salva, sem barra de progresso e com o selo AO VIVO. */
   live?: boolean;
+  /** Nome mostrado pelo sistema (teclas de mídia, central de controle, tela de bloqueio). */
+  mediaTitle?: string;
+  mediaSubtitle?: string;
 }
 
 /**
@@ -31,6 +34,98 @@ export function StreamPlayer(props: StreamPlayerProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [ended, setEnded] = useState<string | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
+
+  // Atalhos de teclado (computador e app instalado): espaço/K, F, M e setas.
+  const live = props.live;
+
+  // Media Session: as teclas de mídia do teclado e os controles do sistema operacional comandam o
+  // player, e o sistema mostra o nome do título ou canal.
+  const { mediaTitle, mediaSubtitle, posterUrl } = props;
+  useEffect(() => {
+    if (!('mediaSession' in navigator) || !mediaTitle) return;
+    const video = videoRef.current!;
+    const session = navigator.mediaSession;
+    session.metadata = new MediaMetadata({
+      title: mediaTitle,
+      artist: mediaSubtitle ?? 'Open Stream',
+      album: 'Open Stream',
+      artwork: posterUrl ? [{ src: posterUrl }] : [{ src: '/icon-512.png', sizes: '512x512' }],
+    });
+    const seek = (delta: number) => {
+      video.currentTime = Math.max(0, video.currentTime + delta);
+    };
+    const handlers: [MediaSessionAction, MediaSessionActionHandler][] = [
+      ['play', () => void video.play()],
+      ['pause', () => video.pause()],
+      ...(live
+        ? []
+        : ([
+            ['seekbackward', (d) => seek(-(d.seekOffset ?? 10))],
+            ['seekforward', (d) => seek(d.seekOffset ?? 10)],
+            [
+              'seekto',
+              (d) => {
+                if (d.seekTime !== undefined) video.currentTime = d.seekTime;
+              },
+            ],
+          ] as [MediaSessionAction, MediaSessionActionHandler][])),
+    ];
+    for (const [action, handler] of handlers) {
+      try {
+        session.setActionHandler(action, handler);
+      } catch {
+        // Navegador sem suporte a esta ação: segue sem ela.
+      }
+    }
+    return () => {
+      session.metadata = null;
+      for (const [action] of handlers) {
+        try {
+          session.setActionHandler(action, null);
+        } catch {
+          // idem
+        }
+      }
+    };
+  }, [mediaTitle, mediaSubtitle, posterUrl, live]);
+  useEffect(() => {
+    const video = videoRef.current!;
+    const container = containerRef.current!;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.ctrlKey || event.metaKey || event.altKey || event.defaultPrevented) return;
+      const target = event.target as HTMLElement | null;
+      if (target?.closest('input, textarea, select, [contenteditable="true"]')) return;
+      // Botões dos controles já tratam espaço e Enter por conta própria.
+      if (event.key === ' ' && target?.closest('button')) return;
+      switch (event.key.toLowerCase()) {
+        case ' ':
+        case 'k':
+          if (video.paused) void video.play();
+          else video.pause();
+          break;
+        case 'f':
+          if (document.fullscreenElement) void document.exitFullscreen();
+          else void container.requestFullscreen();
+          break;
+        case 'm':
+          video.muted = !video.muted;
+          break;
+        case 'arrowleft':
+        case 'arrowright':
+          if (live) return;
+          video.currentTime = Math.max(
+            0,
+            video.currentTime + (event.key === 'ArrowLeft' ? -10 : 10),
+          );
+          break;
+        default:
+          return;
+      }
+      event.preventDefault();
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [live]);
 
   useEffect(() => {
     const video = videoRef.current!;
@@ -204,6 +299,9 @@ export function StreamPlayer(props: StreamPlayerProps) {
           data-testid="player"
         />
       </div>
+      <p className="hidden text-xs text-muted md:block">
+        {props.live ? tr('shortcutsLive') : tr('shortcuts')}
+      </p>
     </div>
   );
 }

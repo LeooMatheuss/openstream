@@ -292,7 +292,9 @@
     "liveBadge": "Live",
     "liveRevoked": "This channel's authorization is no longer valid. The stream stopped.",
     "liveEnded": "This stream ended: the channel went off air or was opened on another screen.",
-    "liveLoadFailed": "Could not load the channel. It may be off air; try again shortly."
+    "liveLoadFailed": "Could not load the channel. It may be off air; try again shortly.",
+    "shortcuts": "Shortcuts: Space or K play/pause · F fullscreen · M mute · ← → back and forward 10 s",
+    "shortcutsLive": "Shortcuts: Space or K play/pause · F fullscreen · M mute"
   },
   "license": {
     "source": "Source of the work",
@@ -449,5 +451,12 @@
     "confirming": "Confirming…",
     "confirmed": "Email confirmed. Your request is under review and you will get a reply by email within 48 hours.",
     "incompleteLink": "Incomplete link. Open the link exactly as you received it."
+  },
+  "pwa": {
+    "description": "Licensed movies, series and live channels, as free software.",
+    "install": "Install on this computer",
+    "offlineTitle": "You're offline",
+    "offlineText": "Open Stream needs an internet connection to show the catalog and play. Check your connection and try again.",
+    "retry": "Try again"
   }
 }

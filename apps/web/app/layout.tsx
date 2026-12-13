@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import { NextIntlClientProvider } from 'next-intl';
 import { getLocale, getTranslations } from 'next-intl/server';
 import type { ReactNode } from 'react';
+import { ServiceWorker } from '@/components/pwa';
 import './globals.css';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -9,6 +10,9 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: { default: 'Open Stream', template: '%s · Open Stream' },
     description: t('description'),
+    applicationName: 'Open Stream',
+    icons: { icon: '/icon-192.png', apple: '/apple-touch-icon.png' },
+    appleWebApp: { capable: true, title: 'Open Stream', statusBarStyle: 'black-translucent' },
   };
 }
 
@@ -27,6 +31,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
           {t('skipToContent')}
         </a>
         <NextIntlClientProvider>{children}</NextIntlClientProvider>
+        <ServiceWorker />
       </body>
     </html>
   );

@@ -93,6 +93,8 @@ function Watch() {
         startPositionSeconds={session.startPositionSeconds}
         textTracks={session.textTracks}
         posterUrl={session.posterUrl}
+        mediaTitle={t.name}
+        mediaSubtitle={heading === t.name ? undefined : heading.slice(t.name.length + 3)}
       />
       <LicenseNote license={session.license} />
     </div>

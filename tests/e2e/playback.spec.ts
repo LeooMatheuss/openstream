@@ -72,6 +72,26 @@ test('licença com quatro olhos, envio pelo painel, reprodução no app e revoga
     )
     .toBeGreaterThan(1);
 
+  // Atalhos de teclado do computador: K pausa e continua, M alterna o som, → avança 10 s.
+  await viewer.locator('body').click({ position: { x: 5, y: 5 } });
+  await viewer.keyboard.press('k');
+  await expect.poll(() => video.evaluate((v: HTMLVideoElement) => v.paused)).toBe(true);
+  const before = await video.evaluate((v: HTMLVideoElement) => v.currentTime);
+  await viewer.keyboard.press('ArrowRight');
+  await expect
+    .poll(() => video.evaluate((v: HTMLVideoElement) => v.currentTime))
+    .toBeGreaterThan(before + 5);
+  await viewer.keyboard.press('m');
+  await expect.poll(() => video.evaluate((v: HTMLVideoElement) => v.muted)).toBe(false);
+  await viewer.keyboard.press('m');
+  await viewer.keyboard.press('k');
+  await expect.poll(() => video.evaluate((v: HTMLVideoElement) => v.paused)).toBe(false);
+
+  // Media Session: o sistema mostra o título e as teclas de mídia comandam o player.
+  await expect
+    .poll(() => viewer.evaluate(() => navigator.mediaSession.metadata?.title))
+    .toBe('Aventura no Jardim');
+
   // Ana revoga: no próximo batimento o player para.
   await ana.page.goto(licenseUrl);
   await ana.page.getByLabel('Motivo da revogação').fill('Teste de revogação E2E.');

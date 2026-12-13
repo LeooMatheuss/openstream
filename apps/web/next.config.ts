@@ -15,7 +15,17 @@ const config: NextConfig = {
   poweredByHeader: false,
   transpilePackages: ['@openstream/ui', '@openstream/api-client'],
   async headers() {
-    return [{ source: '/:path*', headers: securityHeaders }];
+    return [
+      { source: '/:path*', headers: securityHeaders },
+      // O navegador precisa ver versões novas do service worker na hora.
+      {
+        source: '/sw.js',
+        headers: [
+          { key: 'Cache-Control', value: 'no-cache, no-store, must-revalidate' },
+          { key: 'Content-Type', value: 'application/javascript; charset=utf-8' },
+        ],
+      },
+    ];
   },
 };
 
