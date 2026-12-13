@@ -100,8 +100,21 @@ services:
     volumes:
       - ./mediamtx/mediamtx.yml:/mediamtx.yml:ro
 
+  # Observabilidade (opcional): Grafana com Loki (logs), Tempo (rastros) e Prometheus (métricas),
+  # recebendo OTLP. pnpm infra:up -- --profile observability; Grafana em http://localhost:53000.
+  # Na API e no worker: OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:54318 (ADR 0029).
+  otel-lgtm:
+    image: grafana/otel-lgtm:0.43.0
+    profiles: [observability]
+    ports:
+      - '127.0.0.1:${GRAFANA_PORT:-53000}:3000'
+      - '127.0.0.1:${OTLP_HTTP_PORT:-54318}:4318'
+    volumes:
+      - otel-lgtm-data:/data
+
 volumes:
   postgres-data:
   valkey-data:
   meili-data:
   seaweedfs-data:
+  otel-lgtm-data:

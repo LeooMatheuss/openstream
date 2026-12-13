@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures';
 import { adminAccount, ADMIN, API } from './admin';
 import { waitForMail, waitForMailLink } from './mailpit';
 import { LONG_CLIP_PATH } from './media';
@@ -104,7 +104,7 @@ test('denúncia, retirada pela moderação que para o player, desfazer e conclui
   await viewer.goto(`${APP}/titulo/${titleId}`);
   await viewer.getByRole('button', { name: 'Denunciar' }).click();
   await viewer.getByLabel('Motivo').selectOption('copyright');
-  await expect(viewer.getByRole('link', { name: 'pedido de retirada' })).toBeVisible();
+  await expect(viewer.getByRole('link', { name: 'pedido de retirada', exact: true })).toBeVisible();
   await viewer
     .getByLabel('Detalhes (opcional)')
     .fill('Acho que este filme não é de domínio público.');
@@ -178,7 +178,7 @@ test('pedido de retirada público só entra na fila depois de confirmar o e-mail
   const context = await browser.newContext();
   const page = await context.newPage();
   await page.goto(APP);
-  await page.getByRole('link', { name: /Peça a retirada/ }).click();
+  await page.getByRole('link', { name: 'Pedido de retirada' }).click();
   await expect(page.getByRole('heading', { name: 'Pedido de retirada de conteúdo' })).toBeVisible();
   await page.getByLabel('Endereço do conteúdo no Open Stream').fill(`${APP}/titulo/${titleId}`);
   await page.getByLabel('Seu nome').fill('Estúdio Exemplo');

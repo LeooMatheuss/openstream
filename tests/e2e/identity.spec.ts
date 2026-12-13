@@ -1,4 +1,5 @@
-import { expect, test } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+import { expect, test } from './fixtures';
 import { waitForMailLink } from './mailpit';
 
 const password = 'sol de inverno na serra';
@@ -55,6 +56,16 @@ test('cadastro, confirmação por e-mail, login, perfis e saída', async ({ page
   await page.getByRole('link', { name: 'Conta' }).click();
   await expect(page.getByText(email)).toBeVisible();
   await expect(page.getByText('este dispositivo')).toBeVisible();
+
+  // Cópia dos dados (LGPD): o arquivo traz a conta e os perfis, sem senha nem PIN.
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Baixar meus dados' }).click();
+  const file = await download;
+  expect(file.suggestedFilename()).toMatch(/^open-stream-meus-dados-\d{4}-\d{2}-\d{2}\.json$/);
+  const data = JSON.parse(readFileSync((await file.path())!, 'utf8'));
+  expect(data.account.email).toBe(email);
+  expect(data.profiles.map((p: { name: string }) => p.name)).toEqual(['Teste E2E', 'Pequeno']);
+  expect(JSON.stringify(data)).not.toMatch(/argon2|2468/);
 
   await page.getByRole('button', { name: 'Sair' }).click();
   await expect(page).toHaveURL(/\/entrar$/);

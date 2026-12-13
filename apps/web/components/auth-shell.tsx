@@ -2,6 +2,7 @@ import { Logo } from '@openstream/ui';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
+import { LegalFooter } from './legal-links';
 
 export function AuthShell({
   title,
@@ -35,6 +36,7 @@ export function AuthShell({
           )}
         </div>
       </main>
+      <LegalFooter />
     </div>
   );
 }

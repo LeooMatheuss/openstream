@@ -12,6 +12,9 @@ export default defineConfig({
   globalSetup: './global-setup.ts',
   globalTeardown: './global-teardown.ts',
   timeout: 60_000,
+  // Asserções e esperas de navegação (toHaveURL) com folga para a máquina carregada: com 5 s, o
+  // primeiro acesso a uma rota do Next.js às vezes passava do limite (ADR 0033).
+  expect: { timeout: 10_000 },
   fullyParallel: false,
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [['github'], ['html', { open: 'never' }]] : 'list',
@@ -22,7 +25,17 @@ export default defineConfig({
     // O mesmo fuso da instância (APP_TIME_ZONE): as datas do painel seguem o relógio de quem administra.
     timezoneId: 'America/Sao_Paulo',
   },
-  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
+  projects: [
+    {
+      name: 'chromium',
+      use: {
+        ...devices['Desktop Chrome'],
+        // O player inicia a reprodução sozinho; sem um gesto antes, a política de autoplay do
+        // Chromium podia segurar o vídeo e deixar os atalhos de teclado sem efeito.
+        launchOptions: { args: ['--autoplay-policy=no-user-gesture-required'] },
+      },
+    },
+  ],
   webServer: [
     {
       command: 'pnpm --dir apps/server start',
@@ -36,12 +49,25 @@ export default defineConfig({
       url: 'http://127.0.0.1:4100/health/live',
       reuseExistingServer: reuse,
       cwd: '../..',
+      // No CI, os logs do worker (outbox, e-mails, fila) vão para a saída do job: um e-mail que não
+      // chega fica diagnosticável.
+      stdout: process.env.CI ? 'pipe' : 'ignore',
     },
     {
       command: 'pnpm --dir apps/web start',
       url: 'http://localhost:3000',
       reuseExistingServer: reuse,
       cwd: '../..',
+      // Dados do operador mostrados nas políticas (legal.spec.ts).
+      env: {
+        OPERATOR_NAME: 'Instância de testes E2E',
+        OPERATOR_DOCUMENT: '00.000.000/0001-00',
+        OPERATOR_ADDRESS: 'Rua dos Testes, 1, São Paulo, SP',
+        OPERATOR_CONTACT_EMAIL: 'contato@e2e.exemplo.org',
+        DPO_NAME: 'Encarregada de testes',
+        DPO_EMAIL: 'privacidade@e2e.exemplo.org',
+        SOURCE_CODE_URL: 'https://codigo.e2e.exemplo.org',
+      },
     },
     {
       command: 'pnpm --dir apps/admin start',

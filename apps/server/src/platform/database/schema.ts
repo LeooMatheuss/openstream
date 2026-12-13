@@ -422,6 +422,10 @@ export interface MediaAssetsTable {
   created_at: CreatedAt;
   updated_at: Generated<Date>;
   ready_at: Date | null;
+  /** Quando foi substituído por outro vídeo (status `archived`). */
+  archived_at: Date | null;
+  /** Quando os arquivos do vídeo arquivado foram apagados do armazenamento. */
+  files_removed_at: Date | null;
 }
 
 export interface MediaUploadPartsTable {
@@ -565,6 +569,15 @@ export interface ProfileFavoriteChannelsTable {
   added_at: Generated<Date>;
 }
 
+export type DemoEntityType = 'user' | 'title' | 'channel';
+
+/** Marca dos dados criados por `demo:seed` (ADR 0033). */
+export interface DemoRecordsTable {
+  entity_type: DemoEntityType;
+  entity_id: string;
+  created_at: CreatedAt;
+}
+
 export interface Database {
   users: UsersTable;
   maturity_ratings: MaturityRatingsTable;
@@ -612,6 +625,7 @@ export interface Database {
   daily_activity: DailyActivityTable;
   title_ratings: TitleRatingsTable;
   search_history: SearchHistoryTable;
+  demo_records: DemoRecordsTable;
 }
 
 export type User = Selectable<UsersTable>;

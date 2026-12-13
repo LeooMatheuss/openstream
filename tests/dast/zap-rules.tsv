@@ -1,0 +1,4 @@
+10049	IGNORE	(Non-Storable Content: páginas autenticadas e com nonce de CSP não devem ir para cache)
+10109	IGNORE	(Modern Web Application: informativo, o site é uma aplicação Next.js)
+10019	IGNORE	(Content-Type Header Missing: só em redirecionamentos 307 do proxy, sem corpo)
+90004	WARN	(Isolamento entre origens: COOP e CORP enviados; COEP não, porque capas do TMDB e do Internet Archive não enviam CORP — ADR 0028)

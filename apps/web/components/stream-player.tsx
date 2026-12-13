@@ -24,6 +24,13 @@ export interface StreamPlayerProps {
 }
 
 /**
+ * Encerramentos adiados por sessão. Ao desmontar, o player agenda o encerramento para o próximo
+ * ciclo; se a mesma sessão montar de novo logo em seguida (React em modo estrito, no
+ * desenvolvimento), o encerramento é cancelado e a reprodução continua.
+ */
+const pendingStops = new Map<string, number>();
+
+/**
  * Shaka Player com a interface padrão. O token das URLs vence em minutos: cada batimento traz um
  * novo, e um filtro de requisição o coloca em todos os pedidos seguintes.
  */
@@ -133,6 +140,11 @@ export function StreamPlayer(props: StreamPlayerProps) {
     const { sessionId, live } = props;
     let token = props.token;
     let stopped = false;
+    const pendingStop = pendingStops.get(sessionId);
+    if (pendingStop !== undefined) {
+      window.clearTimeout(pendingStop);
+      pendingStops.delete(sessionId);
+    }
     let destroy: (() => Promise<unknown>) | undefined;
     // Qualidade medida aqui e enviada nos batimentos (ADR 0025). Nada identifica o aparelho.
     const loadStarted = performance.now();
@@ -157,7 +169,12 @@ export function StreamPlayer(props: StreamPlayerProps) {
     video.addEventListener('playing', onPlaying);
     const position = () => (!live && Number.isFinite(video.currentTime) ? video.currentTime : 0);
 
-    const stop = () => {
+    // Posição e qualidade lidas na hora: depois de destruir o Shaka o vídeo volta a zero.
+    const finalReport = () =>
+      JSON.stringify(
+        live ? { quality: snapshot() } : { positionSeconds: position(), quality: snapshot() },
+      );
+    const stop = (body = finalReport()) => {
       if (stopped) return;
       stopped = true;
       // keepalive: o pedido sobrevive ao fechamento da aba e libera a tela na hora.
@@ -166,11 +183,10 @@ export function StreamPlayer(props: StreamPlayerProps) {
         credentials: 'include',
         keepalive: true,
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify(
-          live ? { quality: snapshot() } : { positionSeconds: position(), quality: snapshot() },
-        ),
+        body,
       }).catch(() => undefined);
     };
+    const onPageHide = () => stop();
 
     const heartbeat = window.setInterval(async () => {
       if (stopped) return;
@@ -262,12 +278,19 @@ export function StreamPlayer(props: StreamPlayerProps) {
       }
     })();
 
-    window.addEventListener('pagehide', stop);
+    window.addEventListener('pagehide', onPageHide);
     return () => {
       window.clearInterval(heartbeat);
-      window.removeEventListener('pagehide', stop);
+      window.removeEventListener('pagehide', onPageHide);
       video.removeEventListener('playing', onPlaying);
-      stop();
+      const report = finalReport();
+      pendingStops.set(
+        sessionId,
+        window.setTimeout(() => {
+          pendingStops.delete(sessionId);
+          stop(report);
+        }, 0),
+      );
       void destroy?.();
     };
     // Só a sessão reinicia o player; idioma e textos são lidos na montagem.

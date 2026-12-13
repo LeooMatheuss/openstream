@@ -18,7 +18,15 @@
     "test:integration": "pnpm --filter @openstream/server test:integration",
     "test:e2e": "playwright test -c tests/e2e/playwright.config.ts",
     "db:migrate": "pnpm --filter @openstream/server db:migrate",
-    "openapi": "pnpm --filter @openstream/server openapi && pnpm --filter @openstream/api-client generate"
+    "openapi": "pnpm --filter @openstream/server openapi && pnpm --filter @openstream/api-client generate",
+    "load:seed": "pnpm --dir apps/server cli catalog:seed-fixtures src/modules/catalog/test/fixtures",
+    "load:test": "docker run --rm --network host -e API_URL -e MAILPIT_URL -e LOAD_VUS -e LOAD_DURATION -v ./tests/load:/load:ro grafana/k6:2.4.0 run /load/openstream.js",
+    "load:clean": "pnpm --dir apps/server cli catalog:remove-fixtures",
+    "test:cleanup": "pnpm --dir apps/server cli test:cleanup",
+    "demo:seed": "pnpm --dir apps/server cli demo:seed",
+    "demo:live": "pnpm --dir apps/server cli demo:live",
+    "demo:clean": "pnpm --dir apps/server cli demo:clean",
+    "dast": "tests/dast/scan.sh"
   },
   "devDependencies": {
     "@eslint/js": "10",
@@ -28,5 +36,11 @@
     "prettier": "^3.10.2",
     "typescript": "6.0.3",
     "typescript-eslint": "^8.75.0"
+  },
+  "pnpm": {
+    "overrides": {
+      "archiver-utils>glob": "^14.0.9",
+      "minimatch@>=7 <11.0.10": "^11.0.13"
+    }
   }
 }

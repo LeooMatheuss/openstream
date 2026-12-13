@@ -92,6 +92,34 @@ describe('fila de tarefas', () => {
     expect(calls).toBe(1);
   });
 
+  it('tarefa longa não segura o worker: novas tarefas entram até a capacidade', async () => {
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => (release = resolve));
+    const quick = vi.fn<JobHandler['handle']>().mockResolvedValue();
+    const runner = new JobRunner(ctx.db, [
+      { type: 'teste.longo', handle: () => gate },
+      { type: 'teste.ok', handle: quick },
+    ]);
+    const slow = (await jobs.enqueue('teste.longo'))!;
+    expect(await runner.startAvailable(2)).toBe(1);
+
+    // Com a longa em execução, a próxima começa e termina sem esperar por ela.
+    const fast = (await jobs.enqueue('teste.ok'))!;
+    expect(await runner.startAvailable(2)).toBe(1);
+    await vi.waitFor(async () => expect((await status(fast)).status).toBe('succeeded'));
+    expect((await status(slow)).status).toBe('running');
+
+    // Sem vaga: com a capacidade ocupada, nada é reservado.
+    await jobs.enqueue('teste.longo');
+    await jobs.enqueue('teste.longo');
+    expect(await runner.startAvailable(2)).toBe(1);
+    expect(await runner.startAvailable(2)).toBe(0);
+
+    release();
+    await runner.drain();
+    expect((await status(slow)).status).toBe('succeeded');
+  });
+
   it('agenda recorrências uma vez por período e respeita o desligamento', async () => {
     const scheduler = new JobScheduler(jobs, [
       { type: 'teste.diaria', intervalMinutes: 24 * 60 },

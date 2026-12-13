@@ -306,3 +306,47 @@ describe('exclusão de conta (LGPD)', () => {
     await registerVerified(ctx, 'ana@exemplo.org', 'Ana de novo');
   });
 });
+
+describe('cópia dos dados (LGPD)', () => {
+  it('entrega em JSON os dados da conta, sem senha nem dados de outras pessoas, e audita', async () => {
+    await registerVerified(ctx, 'ana@exemplo.org', 'Ana');
+    await registerVerified(ctx, 'bruno@exemplo.org', 'Bruno');
+    const session = await loginBearer(ctx, 'ana@exemplo.org');
+    await loginBearer(ctx, 'bruno@exemplo.org');
+    const auth = bearer(session.accessToken);
+    const profileId = (await ctx.http.get('/v1/me/profiles').set(auth).expect(200)).body[0].id;
+    await ctx.http.post(`/v1/me/profiles/${profileId}/select`).set(auth).send({}).expect(200);
+    await ctx.http.post('/v1/me/search-history').set(auth).send({ query: 'Jardim' }).expect(204);
+
+    const res = await ctx.http.get('/v1/me/data-export').set(auth).expect(200);
+    expect(res.headers['content-disposition']).toMatch(
+      /attachment; filename="open-stream-meus-dados-\d{4}-\d{2}-\d{2}\.json"/,
+    );
+    expect(res.headers['cache-control']).toBe('no-store');
+    expect(res.body.account).toMatchObject({ email: 'ana@exemplo.org', displayName: 'Ana' });
+    expect(res.body.account.roles.length).toBeGreaterThan(0);
+    expect(res.body.profiles).toHaveLength(1);
+    expect(res.body.profiles[0]).toMatchObject({ name: 'Ana', hasPin: false });
+    expect(res.body.profiles[0].searches).toEqual([expect.objectContaining({ query: 'Jardim' })]);
+    expect(res.body.sessions).toHaveLength(1);
+    expect(res.body.activity.map((a: { action: string }) => a.action)).toContain(
+      'auth.login_succeeded',
+    );
+
+    const text = JSON.stringify(res.body);
+    expect(text).not.toMatch(/argon2|password_hash|pin_hash|token/i);
+    expect(text).not.toContain('bruno');
+
+    const audit = await ctx.db
+      .selectFrom('audit_logs')
+      .select('action')
+      .where('actor_user_id', '=', session.user.id)
+      .where('action', '=', 'account.data_exported')
+      .execute();
+    expect(audit).toHaveLength(1);
+  });
+
+  it('exige login', async () => {
+    await ctx.http.get('/v1/me/data-export').expect(401);
+  });
+});

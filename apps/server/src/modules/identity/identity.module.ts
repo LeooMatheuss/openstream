@@ -13,6 +13,7 @@ import { ViewerService } from './application/viewer.service.js';
 import { AdminUsersController } from './http/admin-users.controller.js';
 import { AuthController } from './http/auth.controller.js';
 import { AuthGuard, PermissionsGuard } from './http/auth.guard.js';
+import { DataExportService } from './application/data-export.service.js';
 import { MeController } from './http/me.controller.js';
 import { MaturityRatingsController, ProfilesController } from './http/profiles.controller.js';
 
@@ -27,6 +28,7 @@ import { MaturityRatingsController, ProfilesController } from './http/profiles.c
   providers: [
     AccessTokenService,
     AccountService,
+    DataExportService,
     AdminUsersService,
     AuthService,
     AuthorizationService,

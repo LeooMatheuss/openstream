@@ -4,3 +4,5 @@ packages/api-client/src/schema.d.ts
 packages/api-client/openapi.json
 .next/
 dist/
+tests/dast/report/
+infra/production/backups/

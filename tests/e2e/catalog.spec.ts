@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures';
 import { waitForMailLink } from './mailpit';
 
 /*
@@ -21,11 +21,14 @@ async function signUpAndLogin(page: Page, name: string) {
   await expect(page.getByRole('heading', { name: 'Quem está assistindo?' })).toBeVisible();
 }
 
-/** A busca é indexada pelo worker de forma assíncrona: repete a consulta até o índice refletir. */
-async function searchFor(page: Page, q: string, expected: RegExp) {
+/**
+ * A busca é indexada pelo worker de forma assíncrona: repete a consulta até o título aparecer. Confere
+ * o título, não o total: o banco local pode ter outros títulos (a demonstração, por exemplo).
+ */
+async function searchFor(page: Page, q: string, title: string) {
   await expect(async () => {
     await page.goto(`/buscar?q=${encodeURIComponent(q)}`);
-    await expect(page.getByText(expected)).toBeVisible({ timeout: 2_000 });
+    await expect(page.getByRole('link', { name: title })).toBeVisible({ timeout: 2_000 });
   }).toPass({ timeout: 30_000 });
 }
 
@@ -53,7 +56,7 @@ test('navegar, buscar e abrir títulos; perfil infantil respeita a classificaç�
   await expect(page.getByText('Episódio 1 da temporada 2 (fictício).')).toBeVisible();
 
   // Busca tolerante a palavra incompleta.
-  await searchFor(page, 'noit', /^1 título$/);
+  await searchFor(page, 'noit', 'Noite Sem Fim (2023)');
   await page.getByRole('link', { name: 'Noite Sem Fim (2023)' }).click();
   await expect(page.getByRole('heading', { name: 'Noite Sem Fim', level: 1 })).toBeVisible();
   const adultOnly = page.url();
@@ -75,8 +78,10 @@ test('navegar, buscar e abrir títulos; perfil infantil respeita a classificaç�
   await expect(page.getByRole('link', { name: /Noite Sem Fim/ })).toHaveCount(0);
   await expect(page.getByRole('link', { name: /Crônicas do Vale/ })).toHaveCount(0);
 
+  // A busca responde (com ou sem outros títulos livres), mas sem o título acima da classificação.
   await page.goto('/buscar?q=noite');
-  await expect(page.getByText('Nenhum título encontrado.')).toBeVisible();
+  await expect(page.getByText(/^(\d+ títulos?|Nenhum título encontrado\.)$/)).toBeVisible();
+  await expect(page.getByRole('link', { name: /Noite Sem Fim/ })).toHaveCount(0);
   await page.goto(adultOnly);
   await expect(
     page.getByText('Título não encontrado ou indisponível para este perfil.'),

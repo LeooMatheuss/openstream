@@ -38,6 +38,7 @@ export default function AccountPage() {
       <AccountDetails me={me} onChange={setMe} />
       <PasswordForm />
       <Sessions />
+      <DownloadData />
       <DeleteAccount />
     </div>
   );
@@ -262,6 +263,47 @@ function Sessions() {
           ))}
         </ul>
       )}
+    </Card>
+  );
+}
+
+/** Cópia dos dados pessoais (LGPD, art. 18): baixa o JSON pela API, que renova a sessão se preciso. */
+function DownloadData() {
+  const t = useTranslations('account');
+  const errorMessage = useErrorMessage();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function download() {
+    setBusy(true);
+    setError(null);
+    try {
+      const blob = await unwrap(api.GET('/v1/me/data-export', { parseAs: 'blob' }));
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `open-stream-meus-dados-${new Date().toISOString().slice(0, 10)}.json`;
+      link.click();
+      URL.revokeObjectURL(url);
+    } catch (e) {
+      setError(errorMessage(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <Card>
+      <h2 className="text-lg font-semibold">{t('downloadTitle')}</h2>
+      <p className="mt-1 text-sm text-muted">{t('downloadHint')}</p>
+      {error && (
+        <div className="mt-4">
+          <Alert tone="error">{error}</Alert>
+        </div>
+      )}
+      <Button variant="secondary" className="mt-4" loading={busy} onClick={download}>
+        {t('download')}
+      </Button>
     </Card>
   );
 }
