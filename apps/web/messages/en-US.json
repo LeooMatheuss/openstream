@@ -20,8 +20,7 @@
     "headlineAccent": "Watch what is open.",
     "intro": "An open source platform that brings together the catalog of many services and plays public domain, Creative Commons and licensed content.",
     "createAccount": "Create account",
-    "haveAccount": "I already have an account",
-    "takedown": "Rights holder? Request content removal"
+    "haveAccount": "I already have an account"
   },
   "nav": {
     "homeLink": "Open Stream, home",
@@ -190,7 +189,10 @@
     "deleteStart": "I want to delete my account",
     "confirmWithPassword": "Confirm with your password",
     "deleteConfirm": "Delete permanently",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "downloadTitle": "Your data",
+    "downloadHint": "Download a copy of everything Open Stream stores about you: account, profiles, history, searches and sign-ins (JSON file).",
+    "download": "Download my data"
   },
   "titleCard": {
     "free": "Free",
@@ -458,5 +460,199 @@
     "offlineTitle": "You're offline",
     "offlineText": "Open Stream needs an internet connection to show the catalog and play. Check your connection and try again.",
     "retry": "Try again"
+  },
+  "legal": {
+    "terms": "Terms of use",
+    "privacy": "Privacy policy",
+    "cookies": "Cookie policy",
+    "takedown": "Takedown request",
+    "effective": "Effective as of December 13, 2026.",
+    "notInformed": "not provided",
+    "documents": {
+      "terms": {
+        "title": "Terms of use",
+        "intro": "These terms apply to everyone who uses this Open Stream instance, operated by {operator}. By creating an account, you agree to them.",
+        "sections": [
+          {
+            "title": "1. The service",
+            "body": [
+              "Open Stream gathers information about movies, series and channels and only plays content with a registered, approved license: public domain, Creative Commons, original productions and works licensed by contract. Titles from other services appear only as a reference, with a link to the original provider."
+            ]
+          },
+          {
+            "title": "2. Your account",
+            "body": [
+              "Accounts must be created by a person aged 18 or over, with truthful information. You are responsible for keeping your password safe and for everything done with the account.",
+              "Kids profiles are created and controlled by the account holder, who chooses the maximum age rating and can protect the other profiles with a PIN."
+            ]
+          },
+          {
+            "title": "3. Available content",
+            "body": [
+              "Each video or channel is only available while its license is valid and allows streaming in the instance's region. Content may be taken down at any time when a license ends, at the rights holder's request or by moderation."
+            ]
+          },
+          {
+            "title": "4. What is not allowed",
+            "body": [
+              [
+                "circumventing technical protections, downloading or redistributing content beyond what the license allows;",
+                "accessing the service in an automated way, overloading it or trying to break into accounts and systems;",
+                "sharing your account password with people outside your household;",
+                "submitting false reports or takedown requests."
+              ]
+            ]
+          },
+          {
+            "title": "5. Copyright",
+            "body": [
+              "If you hold the rights to content published without authorization, use the takedown request. The team reviews requests confirmed by e-mail and may take the content down while reviewing."
+            ]
+          },
+          {
+            "title": "6. Free software",
+            "body": [
+              "Open Stream is free software under the AGPL-3.0 license. The source code of the running version is available at {sourceCode}."
+            ]
+          },
+          {
+            "title": "7. Suspension and termination",
+            "body": [
+              "You can delete your account at any time on the Account page. Accounts that violate these terms may be suspended, with notice by e-mail whenever possible."
+            ]
+          },
+          {
+            "title": "8. Liability",
+            "body": [
+              "The service is provided as is. We work to keep it available and secure, but we do not guarantee uninterrupted operation. Nothing in these terms limits consumer rights under the Brazilian Consumer Protection Code."
+            ]
+          },
+          {
+            "title": "9. Law and contact",
+            "body": [
+              "Brazilian law applies. Questions and complaints: {contact}. Operator: {operator}, {document}, {address}."
+            ]
+          }
+        ]
+      },
+      "privacy": {
+        "title": "Privacy policy",
+        "intro": "How this Open Stream instance handles your personal data, under the Brazilian General Data Protection Law (LGPD, Law 13,709/2018).",
+        "sections": [
+          {
+            "title": "1. Who is responsible for your data",
+            "body": [
+              "Controller: {operator}, {document}, {address}. Contact: {contact}.",
+              "Data protection officer: {dpoName}, {dpoEmail}."
+            ]
+          },
+          {
+            "title": "2. Data we process",
+            "body": [
+              [
+                "Account: e-mail, name, language and password (stored only as a cryptographic hash, never as text).",
+                "Profiles: name, avatar, whether it is a kids profile, maximum rating and PIN (also stored only as a hash).",
+                "Usage: what each profile watched and where it stopped, list, ratings, recent searches and favorite channels.",
+                "Access: IP address, browser, date and time of sign-in and of each session, connected devices.",
+                "Playback: video sessions with technical quality data (startup time, stalls, resolution).",
+                "Reports and takedown requests: name, e-mail, organization and what was described in the request."
+              ]
+            ]
+          },
+          {
+            "title": "3. Why we use it and the legal basis",
+            "body": [
+              [
+                "Providing the service you signed up for — account, profiles, playback, continue watching and recommendations (art. 7, V).",
+                "Complying with the law — keeping access records for 6 months (Brazilian Internet Civil Framework, art. 15) (art. 7, II).",
+                "Legitimate interest — security, abuse prevention and usage statistics that do not identify people (art. 7, IX).",
+                "Exercise of rights — reviewing reports, takedown requests and licenses (art. 7, VI)."
+              ]
+            ]
+          },
+          {
+            "title": "4. Who we share it with",
+            "body": [
+              "We do not sell data and we do not use advertising or third-party tracking. Data stays with companies that provide services to the operator — hosting, file storage and e-mail delivery — for that purpose only.",
+              "Catalog posters and photos come from TMDB and the Internet Archive: your browser fetches them directly from those services, which receive your IP address. Data may also be handed to authorities when required by law."
+            ]
+          },
+          {
+            "title": "5. How long we keep it",
+            "body": [
+              [
+                "Playback sessions and quality data: 30 days.",
+                "Recent searches: up to 12 months (the latest 20 per profile).",
+                "History, list and ratings: while the profile exists.",
+                "Access records: at least 6 months; the security audit trail, 5 years.",
+                "Resolved reports and takedown requests: 5 years.",
+                "Daily usage totals, with no personal data: 25 months."
+              ]
+            ],
+            "after": [
+              "When you delete your account, profiles, history, sessions and devices are erased immediately; e-mail and name are anonymized. Only the records the law requires us to keep remain."
+            ]
+          },
+          {
+            "title": "6. Your rights",
+            "body": [
+              "You can confirm and access your data, correct it, request anonymization, blocking or deletion, receive a copy (portability), learn who it was shared with and file a complaint with the Brazilian Data Protection Authority (ANPD).",
+              "On the Account page you can correct your data, download a full copy as JSON and delete your account. For other requests, write to the data protection officer ({dpoEmail}); we reply within 15 days."
+            ]
+          },
+          {
+            "title": "7. Security",
+            "body": [
+              "HTTPS-only connections, passwords and PINs hashed with Argon2, session cookies that scripts cannot read, role-based administrative access and an audit trail of administrative actions."
+            ]
+          },
+          {
+            "title": "8. Children",
+            "body": [
+              "Kids profiles are created and managed by the adult account holder, who decides what can be watched. We do not ask for children's data beyond the profile name."
+            ]
+          },
+          {
+            "title": "9. Changes",
+            "body": [
+              "When this policy changes, the new version is published here with the date it takes effect and, if the change is significant, we notify you by e-mail."
+            ]
+          }
+        ]
+      },
+      "cookies": {
+        "title": "Cookie policy",
+        "intro": "Open Stream only uses cookies and storage that are essential for it to work. There are no advertising, analytics or third-party cookies, so we do not ask for consent.",
+        "sections": [
+          {
+            "title": "Cookies",
+            "body": [
+              [
+                "os_at — keeps you signed in. Lasts 15 minutes and is renewed automatically; scripts cannot read it.",
+                "os_rt — renews your sign-in without asking for the password again. Lasts 30 days, is only sent on renewal and scripts cannot read it.",
+                "os_auth — tells the site that a session is open, without holding credentials. Lasts 30 days.",
+                "os_did — identifies this browser in your account's list of connected devices. Lasts 400 days; scripts cannot read it.",
+                "os_locale — stores the chosen language. Lasts 1 year."
+              ]
+            ]
+          },
+          {
+            "title": "Browser storage",
+            "body": [
+              [
+                "openstream.profile — the profile chosen in this browser (local storage).",
+                "Installed app cache — only the \"You're offline\" page and the icons. Videos, account pages and API data are never stored."
+              ]
+            ]
+          },
+          {
+            "title": "How to clear them",
+            "body": [
+              "Signing out deletes the session cookies. You can also clear everything in your browser settings; after that you will need to sign in again."
+            ]
+          }
+        ]
+      }
+    }
   }
 }

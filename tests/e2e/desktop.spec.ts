@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures';
 
 /** Fase 7: o site como app instalável no computador (PWA, ADR 0026). */
 test('o site é instalável no computador e abre sem conexão', async ({ page, context }) => {

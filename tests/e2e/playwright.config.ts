@@ -42,6 +42,16 @@ export default defineConfig({
       url: 'http://localhost:3000',
       reuseExistingServer: reuse,
       cwd: '../..',
+      // Dados do operador mostrados nas políticas (legal.spec.ts).
+      env: {
+        OPERATOR_NAME: 'Instância de testes E2E',
+        OPERATOR_DOCUMENT: '00.000.000/0001-00',
+        OPERATOR_ADDRESS: 'Rua dos Testes, 1, São Paulo, SP',
+        OPERATOR_CONTACT_EMAIL: 'contato@e2e.exemplo.org',
+        DPO_NAME: 'Encarregada de testes',
+        DPO_EMAIL: 'privacidade@e2e.exemplo.org',
+        SOURCE_CODE_URL: 'https://codigo.e2e.exemplo.org',
+      },
     },
     {
       command: 'pnpm --dir apps/admin start',

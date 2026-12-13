@@ -26,4 +26,11 @@ export default tseslint.config(
       ],
     },
   },
+  {
+    // Teste de carga (k6): globais do próprio k6.
+    files: ['tests/load/**/*.js'],
+    languageOptions: {
+      globals: { __ENV: 'readonly', __VU: 'readonly', console: 'readonly' },
+    },
+  },
 );

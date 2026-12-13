@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures';
 import { adminAccount, ADMIN, API } from './admin';
 import { CLIP_PATH } from './media';
 

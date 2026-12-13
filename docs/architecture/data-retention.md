@@ -29,5 +29,10 @@ Política proposta. **Validar com assessoria jurídica antes de operar em produ�
 
 ## Backup
 
-- PostgreSQL: pgBackRest com backup completo semanal, diferencial diário e WAL contínuo (recuperação a qualquer ponto no tempo) em bucket de outro provedor. Teste de restauração mensal automatizado (Fase 8).
-- Mídia (Fase 3): masters e documentos com versionamento e replicação; rendições não entram no backup (podem ser regeneradas).
+- PostgreSQL: cópia diária com `pg_dump` (formato custom, conferida), mantida por `BACKUP_KEEP_DAYS`
+  (padrão 14 dias) no servidor e no bucket de backup em outro provedor. Teste de restauração mensal num
+  banco temporário (`restore.sh verificar`). Guia: [Produção](../deployment.md); decisão: ADR 0031.
+- Mídia: o bucket inteiro (originais, documentos de licença, logos, legendas e versões convertidas) é
+  sincronizado diariamente com o bucket de backup. Arquivos apagados ou trocados vão para `removidos/` e
+  saem por regra de ciclo de vida do bucket em 30 dias, para o backup não prolongar a retenção acima.
+- Valkey e Meilisearch não entram no backup (cache e índice reconstruível).

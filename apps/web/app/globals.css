@@ -1,3 +1,9 @@
 @import 'tailwindcss';
 @import '@openstream/ui/theme.css';
 @source '../../../packages/ui/src';
+
+/* O player usa a fonte do site: a Roboto do Shaka viria do Google Fonts, que receberia o IP de quem
+   assiste (e a CSP bloqueia origens externas de fontes, ADR 0028). */
+html:root {
+  --shaka-font-family: var(--default-font-family, ui-sans-serif, system-ui, sans-serif);
+}

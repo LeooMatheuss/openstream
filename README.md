@@ -4,14 +4,15 @@ Plataforma **open source** de streaming. Reúne em um só lugar o catálogo de v
 com links para o provedor original, e reproduz conteúdos próprios, de domínio público, Creative Commons
 ou devidamente licenciados.
 
-> **Estado atual: Fase 6 (Administração) concluída.** Além da fundação (contas, perfis com controle parental,
+> **Estado atual: Fase 8 (Produção) concluída.** Além da fundação (contas, perfis com controle parental,
 > funções, auditoria), do catálogo (TMDB, Wikidata, Internet Archive, busca, "onde assistir"), da reprodução
 > própria licenciada (revisão em quatro olhos, FFmpeg DASH/HLS, player Shaka, limite de telas) e da
 > experiência por perfil (continuar assistindo, Minha lista, recomendações, português e inglês), há canais ao
-> vivo autorizados por licença: sinal do parceiro por SRT/RTMP via MediaMTX, saúde das fontes, guia XMLTV,
-> grade de programação e favoritos. A administração tem denúncias e pedidos de retirada com prazos, licenças
-> completas (permissões, territórios excluídos, suspensão, pendências), painel com estatísticas e qualidade da
-> reprodução, relatórios CSV e saúde das integrações. Veja o [roadmap](docs/architecture/overview.md#roadmap).
+> vivo autorizados por licença (SRT/RTMP via MediaMTX, guia XMLTV), administração completa (denúncias e
+> retirada, licenças, estatísticas, relatórios) e o site instalável no computador (PWA). Para produção: imagens
+> Docker e Compose com HTTPS automático, CSP com nonce, scan DAST no CI, testes de carga, OpenTelemetry,
+> backup com teste de restauração e políticas públicas (termos, privacidade e cookies, cópia dos dados pela
+> LGPD). Veja o [roadmap](docs/architecture/overview.md#roadmap).
 
 O Open Stream **não** implementa obtenção não autorizada de conteúdo, extração de vídeos de serviços
 pagos, compartilhamento de credenciais, contorno de DRM nem listas IPTV não autorizadas. Nenhum conteúdo
@@ -76,6 +77,8 @@ Detalhes em [docs/installation.md](docs/installation.md) e [docs/development.md]
 | `pnpm test`             | Unitários (regras de domínio, tokens, CSRF, templates)                      |
 | `pnpm test:integration` | API completa contra PostgreSQL, Valkey e Meilisearch reais (Testcontainers) |
 | `pnpm test:e2e`         | Navegador → web → API → banco → worker → e-mail (Playwright)                |
+| `pnpm dast`             | Scan de segurança OWASP ZAP no site, no painel e na API (ADR 0028)          |
+| `pnpm load:test`        | Carga com k6: navegação, busca e reprodução (ADR 0030)                      |
 
 ## Documentação
 
@@ -83,7 +86,7 @@ Detalhes em [docs/installation.md](docs/installation.md) e [docs/development.md]
 - [Decisões de arquitetura (ADRs)](docs/adr/)
 - [API](docs/api.md) · Modelo de dados: [identidade](docs/data-model/identity.md), [catálogo](docs/data-model/catalog.md), [reprodução](docs/data-model/playback.md), [experiência](docs/data-model/experience.md), [ao vivo](docs/data-model/live.md), [administração](docs/data-model/administration.md) · [Retenção de dados](docs/architecture/data-retention.md)
 - [Política de conteúdo e licenciamento](docs/policies/content-and-licensing.md) (denúncias e pedidos de retirada)
-- [Manual administrativo](docs/admin-manual.md)
+- [Manual administrativo](docs/admin-manual.md) · [Produção: instalação, backup e operação](docs/deployment.md)
 - [Como contribuir](CONTRIBUTING.md) · [Política de segurança](SECURITY.md)
 
 ## Licença

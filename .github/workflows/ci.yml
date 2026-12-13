@@ -86,3 +86,64 @@ jobs:
           name: playwright-report
           path: tests/e2e/playwright-report
           retention-days: 7
+
+  images:
+    name: Imagens Docker de produção
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [server, worker, web, admin]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: infra/docker/Dockerfile
+          target: ${{ matrix.target }}
+          build-args: NEXT_PUBLIC_API_URL=https://api.openstream.exemplo.org
+          push: false
+          cache-from: type=gha,scope=${{ matrix.target }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.target }}
+
+  dast:
+    name: Scan de segurança DAST (OWASP ZAP)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Configuração de teste
+        run: |
+          cp apps/server/.env.example apps/server/.env
+          sed -i "s#^JWT_SECRET=.*#JWT_SECRET=$(openssl rand -hex 32)#" apps/server/.env
+          sed -i "s#^PLAYBACK_SIGNING_SECRET=.*#PLAYBACK_SIGNING_SECRET=$(openssl rand -hex 32)#" apps/server/.env
+          cp apps/web/.env.example apps/web/.env.local
+          cp apps/admin/.env.example apps/admin/.env.local
+      - run: pnpm infra:up
+      - run: pnpm build
+      - run: pnpm db:migrate
+      - name: Sobe API, site e painel
+        run: |
+          pnpm --dir apps/server start > api.log 2>&1 &
+          pnpm --dir apps/web start > web.log 2>&1 &
+          pnpm --dir apps/admin start > admin.log 2>&1 &
+          for i in $(seq 1 60); do
+            curl -sf localhost:4000/health/ready > /dev/null && curl -sf localhost:3000/offline > /dev/null \
+              && curl -sf localhost:3001/entrar > /dev/null && exit 0
+            sleep 2
+          done
+          cat api.log web.log admin.log
+          exit 1
+      - run: pnpm dast
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: zap-report
+          path: tests/dast/report
+          retention-days: 14

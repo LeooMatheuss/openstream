@@ -20,8 +20,7 @@
     "headlineAccent": "Assista o que é aberto.",
     "intro": "Uma plataforma open source que reúne o catálogo de vários serviços e reproduz conteúdos de domínio público, Creative Commons e produções licenciadas.",
     "createAccount": "Criar conta",
-    "haveAccount": "Já tenho conta",
-    "takedown": "Titular de direitos? Peça a retirada de um conteúdo"
+    "haveAccount": "Já tenho conta"
   },
   "nav": {
     "homeLink": "Open Stream, início",
@@ -156,7 +155,10 @@
     "deleteStart": "Quero excluir minha conta",
     "confirmWithPassword": "Confirme com sua senha",
     "deleteConfirm": "Excluir definitivamente",
-    "cancel": "Cancelar"
+    "cancel": "Cancelar",
+    "downloadTitle": "Seus dados",
+    "downloadHint": "Baixe uma cópia de tudo o que o Open Stream guarda sobre você: conta, perfis, histórico, buscas e acessos (arquivo JSON).",
+    "download": "Baixar meus dados"
   },
   "titleCard": {
     "free": "Grátis",
@@ -396,5 +398,199 @@
     "offlineTitle": "Sem conexão",
     "offlineText": "O Open Stream precisa de internet para mostrar o catálogo e reproduzir. Confira sua conexão e tente de novo.",
     "retry": "Tentar de novo"
+  },
+  "legal": {
+    "terms": "Termos de uso",
+    "privacy": "Política de privacidade",
+    "cookies": "Política de cookies",
+    "takedown": "Pedido de retirada",
+    "effective": "Vigente desde 13 de dezembro de 2026.",
+    "notInformed": "não informado",
+    "documents": {
+      "terms": {
+        "title": "Termos de uso",
+        "intro": "Estes termos valem para quem usa esta instância do Open Stream, operada por {operator}. Ao criar uma conta, você concorda com eles.",
+        "sections": [
+          {
+            "title": "1. O serviço",
+            "body": [
+              "O Open Stream reúne informações sobre filmes, séries e canais e reproduz apenas conteúdo com licença registrada e aprovada: domínio público, Creative Commons, produções próprias e obras licenciadas por contrato. Títulos de outros serviços aparecem só como referência, com link para o provedor original."
+            ]
+          },
+          {
+            "title": "2. Sua conta",
+            "body": [
+              "A conta deve ser criada por uma pessoa maior de 18 anos, com dados verdadeiros. Você é responsável por guardar sua senha e por tudo o que é feito na conta.",
+              "Perfis infantis são criados e controlados pelo titular da conta, que escolhe a classificação indicativa máxima e pode proteger os demais perfis com PIN."
+            ]
+          },
+          {
+            "title": "3. Conteúdo disponível",
+            "body": [
+              "Cada vídeo ou canal só fica disponível enquanto a licença estiver válida e autorizar a exibição na região da instância. Um conteúdo pode sair do ar a qualquer momento por fim da licença, decisão do titular de direitos ou da moderação."
+            ]
+          },
+          {
+            "title": "4. O que não é permitido",
+            "body": [
+              [
+                "contornar proteções técnicas, baixar ou redistribuir conteúdo além do que a licença permite;",
+                "acessar o serviço de forma automatizada, sobrecarregá-lo ou tentar invadir contas e sistemas;",
+                "compartilhar a senha da conta com pessoas de fora da sua casa;",
+                "enviar denúncias ou pedidos de retirada falsos."
+              ]
+            ]
+          },
+          {
+            "title": "5. Direitos autorais",
+            "body": [
+              "Se você é titular de direitos e um conteúdo foi publicado sem autorização, use o pedido de retirada. A equipe analisa os pedidos confirmados por e-mail e pode tirar o conteúdo do ar enquanto avalia."
+            ]
+          },
+          {
+            "title": "6. Software livre",
+            "body": [
+              "O Open Stream é software livre sob a licença AGPL-3.0. O código-fonte da versão em uso está disponível em {sourceCode}."
+            ]
+          },
+          {
+            "title": "7. Suspensão e encerramento",
+            "body": [
+              "Você pode excluir sua conta quando quiser, na página Conta. Contas que violem estes termos podem ser suspensas, com aviso por e-mail sempre que possível."
+            ]
+          },
+          {
+            "title": "8. Responsabilidade",
+            "body": [
+              "O serviço é oferecido como está. Trabalhamos para mantê-lo disponível e seguro, mas não garantimos funcionamento ininterrupto. Nada nestes termos afasta os direitos do consumidor previstos no Código de Defesa do Consumidor."
+            ]
+          },
+          {
+            "title": "9. Lei e contato",
+            "body": [
+              "Valem as leis do Brasil. Dúvidas e reclamações: {contact}. Operador: {operator}, {document}, {address}."
+            ]
+          }
+        ]
+      },
+      "privacy": {
+        "title": "Política de privacidade",
+        "intro": "Como esta instância do Open Stream trata seus dados pessoais, conforme a Lei Geral de Proteção de Dados (LGPD, Lei 13.709/2018).",
+        "sections": [
+          {
+            "title": "1. Quem cuida dos seus dados",
+            "body": [
+              "Controlador: {operator}, {document}, {address}. Contato: {contact}.",
+              "Encarregado pelo tratamento de dados pessoais: {dpoName}, {dpoEmail}."
+            ]
+          },
+          {
+            "title": "2. Dados que tratamos",
+            "body": [
+              [
+                "Conta: e-mail, nome, idioma e senha (guardada só como resumo criptográfico, nunca em texto).",
+                "Perfis: nome, avatar, se é infantil, classificação máxima e PIN (também só como resumo).",
+                "Uso: o que cada perfil assistiu e onde parou, lista, avaliações, buscas recentes e canais favoritos.",
+                "Acesso: endereço IP, navegador, data e hora de entrada e de cada sessão, dispositivos conectados.",
+                "Reprodução: sessões de vídeo com dados técnicos de qualidade (tempo para começar, travamentos, resolução).",
+                "Denúncias e pedidos de retirada: nome, e-mail, organização e o que foi descrito no pedido."
+              ]
+            ]
+          },
+          {
+            "title": "3. Para que usamos e com qual base legal",
+            "body": [
+              [
+                "Prestar o serviço que você contratou — conta, perfis, reprodução, continuar assistindo e recomendações (art. 7º, V).",
+                "Cumprir a lei — guardar registros de acesso por 6 meses (Marco Civil da Internet, art. 15) (art. 7º, II).",
+                "Interesse legítimo — segurança, prevenção de abuso e estatísticas de uso sem identificação de pessoas (art. 7º, IX).",
+                "Exercício de direitos — analisar denúncias, pedidos de retirada e licenças (art. 7º, VI)."
+              ]
+            ]
+          },
+          {
+            "title": "4. Com quem compartilhamos",
+            "body": [
+              "Não vendemos dados e não usamos publicidade nem rastreamento de terceiros. Os dados ficam com empresas que prestam serviço ao operador — hospedagem, armazenamento de arquivos e envio de e-mails — apenas para esse fim.",
+              "As capas e fotos do catálogo vêm do TMDB e do Internet Archive: o seu navegador as busca diretamente nesses serviços, que recebem o seu endereço IP. Dados também podem ser entregues a autoridades quando a lei exigir."
+            ]
+          },
+          {
+            "title": "5. Por quanto tempo guardamos",
+            "body": [
+              [
+                "Sessões de reprodução e dados de qualidade: 30 dias.",
+                "Buscas recentes: até 12 meses (as 20 mais recentes por perfil).",
+                "Histórico, lista e avaliações: enquanto o perfil existir.",
+                "Registros de acesso: no mínimo 6 meses; a trilha de auditoria de segurança, 5 anos.",
+                "Denúncias e pedidos de retirada resolvidos: 5 anos.",
+                "Totais diários de uso, sem dados pessoais: 25 meses."
+              ]
+            ],
+            "after": [
+              "Ao excluir a conta, perfis, histórico, sessões e dispositivos são apagados na hora; e-mail e nome são anonimizados. Ficam só os registros que a lei obriga a manter."
+            ]
+          },
+          {
+            "title": "6. Seus direitos",
+            "body": [
+              "Você pode confirmar e acessar seus dados, corrigi-los, pedir anonimização, bloqueio ou eliminação, receber uma cópia (portabilidade), saber com quem foram compartilhados e reclamar à Autoridade Nacional de Proteção de Dados (ANPD).",
+              "Na página Conta você corrige seus dados, baixa uma cópia completa em JSON e exclui a conta. Para os demais pedidos, escreva ao encarregado ({dpoEmail}); respondemos em até 15 dias."
+            ]
+          },
+          {
+            "title": "7. Segurança",
+            "body": [
+              "Conexões só por HTTPS, senhas e PINs com Argon2, cookies de sessão inacessíveis a scripts, acesso administrativo por função e trilha de auditoria das ações administrativas."
+            ]
+          },
+          {
+            "title": "8. Crianças",
+            "body": [
+              "Perfis infantis são criados e geridos pelo adulto titular da conta, que decide o que pode ser assistido. Não pedimos dados de crianças além do nome do perfil."
+            ]
+          },
+          {
+            "title": "9. Mudanças",
+            "body": [
+              "Quando esta política mudar, a nova versão é publicada aqui com a data em que passa a valer e, se a mudança for relevante, avisamos por e-mail."
+            ]
+          }
+        ]
+      },
+      "cookies": {
+        "title": "Política de cookies",
+        "intro": "O Open Stream usa só cookies e armazenamento essenciais para funcionar. Não há cookies de publicidade, de análise ou de terceiros, por isso não pedimos consentimento.",
+        "sections": [
+          {
+            "title": "Cookies",
+            "body": [
+              [
+                "os_at — mantém você conectado. Dura 15 minutos e é renovado automaticamente; scripts não conseguem lê-lo.",
+                "os_rt — renova o login sem pedir a senha de novo. Dura 30 dias, só é enviado na renovação e scripts não conseguem lê-lo.",
+                "os_auth — indica ao site que há uma sessão aberta, sem conter credenciais. Dura 30 dias.",
+                "os_did — identifica este navegador na lista de dispositivos conectados da sua conta. Dura 400 dias; scripts não conseguem lê-lo.",
+                "os_locale — guarda o idioma escolhido. Dura 1 ano."
+              ]
+            ]
+          },
+          {
+            "title": "Armazenamento no navegador",
+            "body": [
+              [
+                "openstream.profile — o perfil escolhido neste navegador (armazenamento local).",
+                "Cache do app instalado — só a página \"Sem conexão\" e os ícones. Vídeos, páginas da conta e dados da API nunca são guardados."
+              ]
+            ]
+          },
+          {
+            "title": "Como apagar",
+            "body": [
+              "Sair da conta apaga os cookies de sessão. Você também pode apagar tudo nas configurações do navegador; depois disso será preciso entrar de novo."
+            ]
+          }
+        ]
+      }
+    }
   }
 }

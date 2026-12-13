@@ -1,6 +1,7 @@
 import { Logo } from '@openstream/ui';
 import { getTranslations } from 'next-intl/server';
 import Link from 'next/link';
+import { LegalFooter } from '@/components/legal-links';
 
 export default async function Home() {
   const t = await getTranslations('landing');
@@ -38,11 +39,7 @@ export default async function Home() {
           </Link>
         </div>
       </main>
-      <footer className="px-6 pb-6 text-center text-xs text-muted">
-        <Link href="/retirada" className="hover:text-fg hover:underline">
-          {t('takedown')}
-        </Link>
-      </footer>
+      <LegalFooter />
     </div>
   );
 }

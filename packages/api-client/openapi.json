@@ -585,6 +585,21 @@
         ]
       }
     },
+    "/v1/me/data-export": {
+      "get": {
+        "operationId": "Me_exportData",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Arquivo JSON com conta, perfis, atividade e acessos"
+          }
+        },
+        "summary": "Baixar uma cópia dos dados pessoais da conta (LGPD, art. 18), em JSON",
+        "tags": [
+          "me"
+        ]
+      }
+    },
     "/v1/me/sessions": {
       "get": {
         "operationId": "Me_listSessions",

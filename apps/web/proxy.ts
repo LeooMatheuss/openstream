@@ -1,3 +1,4 @@
+import { buildCsp, CATALOG_IMAGE_SOURCES, createNonce } from '@openstream/ui/csp';
 import { NextResponse, type NextRequest } from 'next/server';
 
 /** Cookie indicador de sessão emitido pela API (não contém credenciais). */
@@ -28,23 +29,33 @@ export function proxy(request: NextRequest) {
   if (hasSession && (pathname === '/' || GUEST_ONLY.some((p) => pathname.startsWith(p)))) {
     return NextResponse.redirect(new URL('/perfis', request.url));
   }
-  return NextResponse.next();
+  return withCsp(request);
+}
+
+/** CSP com nonce por requisição (ADR 0028): o Next lê o cabeçalho e aplica o nonce aos scripts. */
+function withCsp(request: NextRequest) {
+  const csp = buildCsp({
+    nonce: createNonce(),
+    apiUrl: process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000',
+    imageSources: CATALOG_IMAGE_SOURCES,
+    development: process.env.NODE_ENV === 'development',
+  });
+  const headers = new Headers(request.headers);
+  headers.set('Content-Security-Policy', csp);
+  const response = NextResponse.next({ request: { headers } });
+  response.headers.set('Content-Security-Policy', csp);
+  return response;
 }
 
 export const config = {
+  // Todas as páginas; ficam de fora arquivos estáticos e o service worker.
   matcher: [
-    '/',
-    '/perfis/:path*',
-    '/conta/:path*',
-    '/navegar/:path*',
-    '/buscar/:path*',
-    '/titulo/:path*',
-    '/pessoa/:path*',
-    '/assistir/:path*',
-    '/minha-lista/:path*',
-    '/historico/:path*',
-    '/ao-vivo/:path*',
-    '/entrar',
-    '/cadastro',
+    {
+      source: '/((?!_next/static|_next/image|favicon.ico|sw.js|manifest.webmanifest|.*\\.png$).*)',
+      missing: [
+        { type: 'header', key: 'next-router-prefetch' },
+        { type: 'header', key: 'purpose', value: 'prefetch' },
+      ],
+    },
   ],
 };

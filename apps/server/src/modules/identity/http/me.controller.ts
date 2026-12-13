@@ -11,7 +11,13 @@ import {
   Post,
   Res,
 } from '@nestjs/common';
-import { ApiNoContentResponse, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
+import {
+  ApiNoContentResponse,
+  ApiOkResponse,
+  ApiOperation,
+  ApiProduces,
+  ApiTags,
+} from '@nestjs/swagger';
 import type { Response } from 'express';
 import { APP_CONFIG, type AppConfig } from '../../../platform/config/config.js';
 import { KYSELY, type Db } from '../../../platform/database/database.js';
@@ -21,6 +27,7 @@ import { RateLimit } from '../../../platform/rate-limit/rate-limit.js';
 import { AuditService } from '../../audit/audit.service.js';
 import { AccountService } from '../application/account.service.js';
 import { AuthService } from '../application/auth.service.js';
+import { DataExportService } from '../application/data-export.service.js';
 import { SessionService } from '../application/session.service.js';
 import { clearAuthCookies } from './auth.cookies.js';
 import { CurrentAuth, type AuthContext } from './auth.decorators.js';
@@ -43,6 +50,7 @@ export class MeController {
     private readonly auth: AuthService,
     private readonly sessions: SessionService,
     private readonly audit: AuditService,
+    private readonly dataExport: DataExportService,
   ) {}
 
   @Get()
@@ -95,6 +103,28 @@ export class MeController {
   ): Promise<void> {
     await this.account.deleteAccount(auth.userId, dto.password, meta);
     clearAuthCookies(res, this.config);
+  }
+
+  @Get('data-export')
+  @RateLimit({ name: 'me.data-export', limit: 5, windowSeconds: 3600 })
+  @ApiOperation({
+    summary: 'Baixar uma cópia dos dados pessoais da conta (LGPD, art. 18), em JSON',
+  })
+  @ApiProduces('application/json')
+  @ApiOkResponse({ description: 'Arquivo JSON com conta, perfis, atividade e acessos' })
+  async exportData(
+    @CurrentAuth() auth: AuthContext,
+    @Res({ passthrough: true }) res: Response,
+    @ReqMeta() meta: RequestMeta,
+  ): Promise<unknown> {
+    const data = await this.dataExport.export(auth.userId, meta);
+    const day = data.generatedAt.slice(0, 10);
+    res.setHeader(
+      'Content-Disposition',
+      `attachment; filename="open-stream-meus-dados-${day}.json"`,
+    );
+    res.setHeader('Cache-Control', 'no-store');
+    return data;
   }
 
   @Get('sessions')

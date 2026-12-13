@@ -1,0 +1,32 @@
+# Proxy reverso com HTTPS automático (Let's Encrypt). Domínios: site, api. e admin.
+{
+	email {$ACME_EMAIL}
+}
+
+(common) {
+	encode zstd gzip
+	header {
+		# Só HTTPS por um ano, também nos subdomínios (ADR 0028).
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		-Server
+	}
+	log {
+		output stdout
+		format json
+	}
+}
+
+{$OPENSTREAM_DOMAIN} {
+	import common
+	reverse_proxy web:3000
+}
+
+api.{$OPENSTREAM_DOMAIN} {
+	import common
+	reverse_proxy api:4000
+}
+
+admin.{$OPENSTREAM_DOMAIN} {
+	import common
+	reverse_proxy admin:3001
+}

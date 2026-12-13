@@ -1,5 +1,6 @@
 import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
+import { LegalLinks } from './legal-links';
 
 const link = (href: string) => (chunks: ReactNode) => (
   <a className="underline hover:text-fg" href={href} target="_blank" rel="noreferrer">
@@ -21,6 +22,9 @@ export function Attribution() {
         })}
       </p>
       <p className="mt-2">{t('notHosted')}</p>
+      <div className="mt-4">
+        <LegalLinks />
+      </div>
     </footer>
   );
 }

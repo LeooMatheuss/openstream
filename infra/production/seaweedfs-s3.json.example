@@ -1,0 +1,11 @@
+{
+  "identities": [
+    {
+      "name": "openstream",
+      "credentials": [
+        { "accessKey": "TROQUE-ESTA-CHAVE", "secretKey": "TROQUE-ESTE-SEGREDO-COM-32-CARACTERES" }
+      ],
+      "actions": ["Admin", "Read", "Write", "List", "Tagging"]
+    }
+  ]
+}

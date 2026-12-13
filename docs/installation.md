@@ -95,7 +95,6 @@ ffmpeg -re -f lavfi -i testsrc2=size=1280x720:rate=30 -f lavfi -i sine=frequency
   'srt://localhost:58890?streamid=publish:ch-<id>:openstream:<chave>&pkt_size=1316'
 ```
 
-## Produção (antes da Fase 8)
+## Produção
 
-Ainda não há imagens Docker oficiais. Requisitos mínimos ao operar: HTTPS (cookies `Secure` em `NODE_ENV=production`),
-`TRUST_PROXY` correto, `SWAGGER_ENABLED=false`, backups do PostgreSQL e SMTP real com SPF/DKIM.
+Imagens Docker, Compose com HTTPS automático (Caddy), backup e operação: veja [Produção](deployment.md).
