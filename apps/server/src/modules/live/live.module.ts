@@ -25,7 +25,7 @@ const fetchProvider = (fetchImpl?: FetchLike) => ({
   imports: [AuditModule, IdentityModule, LicensingModule],
   controllers: [LiveAdminController, LiveController, MediaMtxHookController],
   providers: [fetchProvider(), MediaMtx, MediaMtxAuth, ChannelService, EpgService, LiveCatalog],
-  exports: [LiveCatalog, MediaMtx],
+  exports: [LiveCatalog, MediaMtx, ChannelService],
 })
 export class LiveModule {}
 

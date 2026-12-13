@@ -6,7 +6,7 @@ export function proxy(request: NextRequest) {
   const isLogin = request.nextUrl.pathname.startsWith('/entrar');
   if (!hasSession && !isLogin) return NextResponse.redirect(new URL('/entrar', request.url));
   if (request.nextUrl.pathname === '/')
-    return NextResponse.redirect(new URL('/usuarios', request.url));
+    return NextResponse.redirect(new URL('/painel', request.url));
   return NextResponse.next();
 }
 

@@ -31,8 +31,8 @@ export function resetRateLimits() {
   );
 }
 
-/** Conta confirmada por e-mail, promovida a administradora pela CLI e conectada ao painel. */
-export async function adminAccount(browser: Browser, name: string, prefix: string) {
+/** Conta confirmada por e-mail, com a função dada pela CLI (padrão: admin) e conectada ao painel. */
+export async function adminAccount(browser: Browser, name: string, prefix: string, role = 'admin') {
   resetRateLimits();
   const email = `e2e-${prefix}-${name.toLowerCase()}-${Date.now()}@exemplo.org`;
   const context = await browser.newContext();
@@ -42,11 +42,12 @@ export async function adminAccount(browser: Browser, name: string, prefix: strin
   });
   await page.goto(await waitForMailLink(email, 'Confirme seu e-mail'));
   await expect(page.getByText('E-mail confirmado')).toBeVisible();
-  execFileSync('node', ['dist/cli.js', 'grant-role', email, 'admin'], { cwd: server });
+  execFileSync('node', ['dist/cli.js', 'grant-role', email, role], { cwd: server });
   await page.goto(`${ADMIN}/entrar`);
   await page.getByLabel('E-mail').fill(email);
   await page.getByLabel('Senha').fill(password);
   await page.getByRole('button', { name: 'Entrar' }).click();
-  await expect(page).toHaveURL(`${ADMIN}/usuarios`);
+  // O painel leva cada função à primeira área que ela pode abrir.
+  await expect(page).toHaveURL(role === 'moderator' ? `${ADMIN}/moderacao` : `${ADMIN}/painel`);
   return { page, email };
 }

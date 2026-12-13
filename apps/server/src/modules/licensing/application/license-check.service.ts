@@ -2,7 +2,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { APP_CONFIG, type AppConfig } from '../../../platform/config/config.js';
 import { KYSELY, type Db, type DbExecutor } from '../../../platform/database/database.js';
 import type { License } from '../../../platform/database/schema.js';
-import { isPlayable, todayIn } from '../domain/license-rules.js';
+import { isPlayable, termsOf, todayIn } from '../domain/license-rules.js';
 
 /**
  * Responde "existe licença que autoriza reproduzir este título agora?". Usado pela reprodução
@@ -11,7 +11,7 @@ import { isPlayable, todayIn } from '../domain/license-rules.js';
 @Injectable()
 export class LicenseCheck {
   readonly region: string;
-  private readonly timeZone: string;
+  readonly timeZone: string;
 
   constructor(
     @Inject(KYSELY) private readonly db: Db,
@@ -61,14 +61,7 @@ export class LicenseCheck {
       .where('status', '=', 'approved')
       .execute();
     for (const row of rows) {
-      const terms = {
-        status: row.status,
-        allowsStreaming: row.allows_streaming,
-        validFrom: row.valid_from,
-        validUntil: row.valid_until,
-        territories: row.territories,
-      };
-      if (!isPlayable(terms, today, this.region)) continue;
+      if (!isPlayable(termsOf(row), today, this.region)) continue;
       const key = row[column]!;
       const current = result.get(key);
       const ends = (l: License) => l.valid_until ?? '9999-12-31';
@@ -85,16 +78,6 @@ export class LicenseCheck {
       .where('id', '=', licenseId)
       .executeTakeFirst();
     if (!row) return false;
-    return isPlayable(
-      {
-        status: row.status,
-        allowsStreaming: row.allows_streaming,
-        validFrom: row.valid_from,
-        validUntil: row.valid_until,
-        territories: row.territories,
-      },
-      this.today(),
-      this.region,
-    );
+    return isPlayable(termsOf(row), this.today(), this.region);
   }
 }

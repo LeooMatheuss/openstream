@@ -20,7 +20,8 @@
     "headlineAccent": "Assista o que é aberto.",
     "intro": "Uma plataforma open source que reúne o catálogo de vários serviços e reproduz conteúdos de domínio público, Creative Commons e produções licenciadas.",
     "createAccount": "Criar conta",
-    "haveAccount": "Já tenho conta"
+    "haveAccount": "Já tenho conta",
+    "takedown": "Titular de direitos? Peça a retirada de um conteúdo"
   },
   "nav": {
     "homeLink": "Open Stream, início",
@@ -343,5 +344,48 @@
       "government": "Governo e utilidade pública",
       "other": "Outros"
     }
+  },
+  "report": {
+    "button": "Denunciar",
+    "title": "Denunciar conteúdo",
+    "intro": "A equipe de moderação analisa cada denúncia. Você recebe o resultado por e-mail.",
+    "reason": "Motivo",
+    "choose": "Escolha…",
+    "reasons": {
+      "copyright": "Violação de direitos autorais",
+      "inappropriate": "Conteúdo impróprio",
+      "wrong_rating": "Classificação indicativa errada",
+      "broken": "Não funciona",
+      "other": "Outro motivo"
+    },
+    "rightsHolder": "É titular dos direitos desta obra? Use o <link>pedido de retirada</link>, que tem prazo de resposta de 48 horas.",
+    "details": "Detalhes (opcional)",
+    "send": "Enviar denúncia",
+    "cancel": "Cancelar",
+    "close": "Fechar",
+    "sent": "Denúncia recebida. Obrigado por avisar.",
+    "duplicate": "Você já denunciou este conteúdo e a análise está em andamento."
+  },
+  "takedown": {
+    "title": "Pedido de retirada de conteúdo",
+    "intro": "Para titulares de direitos (ou quem os representa). Não precisa de conta. Depois de enviar, confirme seu e-mail: só então o pedido entra na análise, com resposta em até 48 horas.",
+    "contentUrl": "Endereço do conteúdo no Open Stream",
+    "contentUrlHint": "Copie da barra do navegador, na página do título ou do canal",
+    "name": "Seu nome",
+    "email": "E-mail",
+    "organization": "Empresa ou organização (opcional)",
+    "work": "Obra protegida e direito que você detém",
+    "workHint": "Ex.: somos os produtores e detemos os direitos de exibição no Brasil",
+    "evidence": "Comprovação (link, opcional)",
+    "evidenceHint": "Registro, contrato ou página oficial",
+    "details": "Mais informações (opcional)",
+    "goodFaith": "Declaro, de boa-fé, que as informações são verdadeiras e que sou titular dos direitos ou estou autorizado a agir em nome de quem é.",
+    "privacy": "Usamos seus dados só para analisar o pedido e responder. Pedidos não confirmados são apagados em 7 dias.",
+    "submit": "Enviar pedido",
+    "sent": "Pedido recebido. Enviamos um link de confirmação para {email}. Ele vale por 7 dias.",
+    "confirmTitle": "Confirmação do pedido de retirada",
+    "confirming": "Confirmando…",
+    "confirmed": "E-mail confirmado. Seu pedido está em análise e você receberá a resposta por e-mail em até 48 horas.",
+    "incompleteLink": "Link incompleto. Abra o link exatamente como recebeu no e-mail."
   }
 }

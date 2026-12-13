@@ -1,6 +1,16 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
-import { IsInt, IsNumber, IsOptional, IsUUID, Max, Min } from 'class-validator';
+import {
+  IsInt,
+  IsNumber,
+  IsOptional,
+  IsString,
+  IsUUID,
+  Matches,
+  Max,
+  Min,
+  ValidateNested,
+} from 'class-validator';
 
 export class StartPlaybackDto {
   @ApiProperty() @IsUUID('7') titleId: string;
@@ -22,12 +32,62 @@ export class StartPlaybackDto {
   episodeNumber?: number | null;
 }
 
+/** Qualidade medida pelo player, acumulada na sessão (ADR 0025). Nada identifica o aparelho. */
+export class PlaybackQualityDto {
+  @ApiPropertyOptional({ description: 'Tempo até o primeiro quadro (ms)' })
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  @Max(600_000)
+  startupMs?: number;
+
+  @ApiPropertyOptional({ description: 'Travamentos desde o início' })
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  @Max(100_000)
+  rebufferCount?: number;
+
+  @ApiPropertyOptional({ description: 'Tempo total travado (ms)' })
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  @Max(86_400_000)
+  rebufferMs?: number;
+
+  @ApiPropertyOptional({ description: 'Taxa da faixa em uso (kbps)' })
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  @Max(1_000_000)
+  bitrateKbps?: number;
+
+  @ApiPropertyOptional({ description: 'Altura da imagem em uso (px)' })
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  @Max(4320)
+  height?: number;
+
+  @ApiPropertyOptional({ description: 'Código do erro do player, se houve' })
+  @IsOptional()
+  @IsString()
+  @Matches(/^[A-Za-z0-9_.-]{1,40}$/)
+  errorCode?: string;
+}
+
 export class HeartbeatDto {
   @ApiProperty({ description: 'Posição atual em segundos' })
   @IsNumber({ allowNaN: false, allowInfinity: false })
   @Min(0)
   @Max(6 * 3600)
   positionSeconds: number;
+
+  @ApiPropertyOptional({ type: PlaybackQualityDto })
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => PlaybackQualityDto)
+  quality?: PlaybackQualityDto;
 }
 
 export class StopPlaybackDto {
@@ -37,6 +97,12 @@ export class StopPlaybackDto {
   @Min(0)
   @Max(6 * 3600)
   positionSeconds?: number;
+
+  @ApiPropertyOptional({ type: PlaybackQualityDto })
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => PlaybackQualityDto)
+  quality?: PlaybackQualityDto;
 }
 
 export class ManifestsDto {

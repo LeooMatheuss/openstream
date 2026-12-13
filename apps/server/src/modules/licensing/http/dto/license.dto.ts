@@ -21,7 +21,25 @@ export const LICENSE_KINDS = [
   'contract',
   'own_production',
 ] as const;
-export const LICENSE_STATUSES = ['draft', 'in_review', 'approved', 'rejected', 'revoked'] as const;
+export const LICENSE_STATUSES = [
+  'draft',
+  'in_review',
+  'approved',
+  'suspended',
+  'rejected',
+  'revoked',
+] as const;
+/** Estado nos termos do briefing (ADR 0024). */
+export const EFFECTIVE_STATUSES = [
+  'draft',
+  'in_review',
+  'approved',
+  'approved_with_restrictions',
+  'expired',
+  'suspended',
+  'rejected',
+  'removed',
+] as const;
 export const CC_VARIANTS = [
   'cc0',
   'by',
@@ -33,7 +51,9 @@ export const CC_VARIANTS = [
 ] as const;
 export const PLAYABILITY_PROBLEMS = [
   'not_approved',
+  'suspended',
   'streaming_not_allowed',
+  'hosting_not_allowed',
   'not_started',
   'expired',
   'territory',
@@ -73,6 +93,53 @@ export class LicenseInputDto {
   validUntil?: string | null;
 
   @ApiProperty() @IsBoolean() allowsStreaming: boolean;
+
+  @ApiPropertyOptional({
+    default: true,
+    description: 'Hospedar o arquivo aqui (exigido para vídeos)',
+  })
+  @IsOptional()
+  @IsBoolean()
+  allowsHosting?: boolean;
+
+  @ApiPropertyOptional({ default: false })
+  @IsOptional()
+  @IsBoolean()
+  allowsRedistribution?: boolean;
+
+  @ApiPropertyOptional({ default: false, description: 'Exibição/transmissão pública' })
+  @IsOptional()
+  @IsBoolean()
+  allowsPublicPerformance?: boolean;
+
+  @ApiPropertyOptional({ default: false }) @IsOptional() @IsBoolean() allowsCommercialUse?: boolean;
+
+  @ApiPropertyOptional({
+    type: [String],
+    example: ['US'],
+    description: 'Fora da licença mesmo com WW',
+  })
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(250)
+  @Matches(/^[A-Z]{2}$/, { each: true, message: 'Use códigos de país ISO (ex.: US).' })
+  excludedTerritories?: string[];
+
+  @ApiPropertyOptional({ nullable: true, type: String, description: 'Restrições de uso' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(2000)
+  restrictions?: string | null;
+
+  @ApiPropertyOptional({
+    nullable: true,
+    type: String,
+    example: '2027-06-30',
+    description: 'Próxima revisão',
+  })
+  @IsOptional()
+  @Matches(DATE, { message: 'Use o formato AAAA-MM-DD.' })
+  reviewDueOn?: string | null;
 
   @ApiPropertyOptional({
     nullable: true,
@@ -136,6 +203,44 @@ export class RevokeLicenseDto {
   @ApiProperty() @Transform(trim) @IsString() @MinLength(3) @MaxLength(2000) reason: string;
 }
 
+export class SuspendLicenseDto {
+  @ApiProperty() @Transform(trim) @IsString() @MinLength(3) @MaxLength(2000) reason: string;
+}
+
+export class ReinstateLicenseDto {
+  @ApiPropertyOptional() @IsOptional() @IsString() @MaxLength(2000) note?: string;
+}
+
+export class LicenseCalendarDto {
+  @ApiProperty({ example: '2026-12-12', description: 'Hoje no fuso da instância' }) today: string;
+  @ApiProperty({ example: 'America/Sao_Paulo' }) timeZone: string;
+  @ApiProperty({ example: 'BR' }) region: string;
+}
+
+export class PendingSubjectDto {
+  @ApiProperty({ enum: ['title', 'channel'] }) kind: string;
+  @ApiProperty() id: string;
+  @ApiProperty() name: string;
+}
+
+export class PendingLicenseDto {
+  @ApiProperty() id: string;
+  @ApiProperty({ type: PendingSubjectDto }) subject: PendingSubjectDto;
+  @ApiProperty() licensor: string;
+  @ApiProperty({ enum: LICENSE_STATUSES }) status: string;
+  @ApiPropertyOptional({ nullable: true, type: String }) validUntil: string | null;
+  @ApiPropertyOptional({ nullable: true, type: String }) reviewDueOn: string | null;
+}
+
+export class LicensePendingDto {
+  @ApiProperty() today: string;
+  @ApiProperty() expiringWithinDays: number;
+  @ApiProperty({ type: [PendingLicenseDto] }) expiring: PendingLicenseDto[];
+  @ApiProperty({ type: [PendingLicenseDto] }) reviewOverdue: PendingLicenseDto[];
+  @ApiProperty({ type: [PendingLicenseDto] }) suspended: PendingLicenseDto[];
+  @ApiProperty({ type: [PendingLicenseDto] }) inReview: PendingLicenseDto[];
+}
+
 export class DocumentUploadQueryDto {
   @ApiProperty({ description: 'Nome original do arquivo' })
   @IsString()
@@ -168,6 +273,8 @@ export class LicenseSummaryDto {
   @ApiProperty() validFrom: string;
   @ApiPropertyOptional({ nullable: true, type: String }) validUntil: string | null;
   @ApiProperty({ enum: LICENSE_STATUSES }) status: string;
+  @ApiProperty({ enum: EFFECTIVE_STATUSES }) effectiveStatus: string;
+  @ApiPropertyOptional({ nullable: true, type: String }) reviewDueOn: string | null;
   @ApiProperty({ description: 'Autoriza reprodução agora' }) playable: boolean;
   @ApiProperty() updatedAt: Date;
 }
@@ -226,10 +333,18 @@ export class LicenseDetailDto {
   @ApiProperty() validFrom: string;
   @ApiPropertyOptional({ nullable: true, type: String }) validUntil: string | null;
   @ApiProperty() allowsStreaming: boolean;
+  @ApiProperty() allowsHosting: boolean;
+  @ApiProperty() allowsRedistribution: boolean;
+  @ApiProperty() allowsPublicPerformance: boolean;
+  @ApiProperty() allowsCommercialUse: boolean;
+  @ApiProperty({ type: [String] }) excludedTerritories: string[];
+  @ApiPropertyOptional({ nullable: true, type: String }) restrictions: string | null;
+  @ApiPropertyOptional({ nullable: true, type: String }) reviewDueOn: string | null;
   @ApiPropertyOptional({ nullable: true, type: String }) attribution: string | null;
   @ApiPropertyOptional({ nullable: true, type: String }) sourceUrl: string | null;
   @ApiPropertyOptional({ nullable: true, type: String }) notes: string | null;
   @ApiProperty({ enum: LICENSE_STATUSES }) status: string;
+  @ApiProperty({ enum: EFFECTIVE_STATUSES }) effectiveStatus: string;
   @ApiProperty() playable: boolean;
   @ApiPropertyOptional({ enum: PLAYABILITY_PROBLEMS, nullable: true }) playabilityProblem:
     string | null;
@@ -242,6 +357,15 @@ export class LicenseDetailDto {
   @ApiPropertyOptional({ type: PersonRefDto, nullable: true }) revokedBy: PersonRefDto | null;
   @ApiPropertyOptional({ nullable: true, type: Date }) revokedAt: Date | null;
   @ApiPropertyOptional({ nullable: true, type: String }) revokeReason: string | null;
+  @ApiPropertyOptional({ type: PersonRefDto, nullable: true }) suspendedBy: PersonRefDto | null;
+  @ApiPropertyOptional({ nullable: true, type: Date }) suspendedAt: Date | null;
+  @ApiPropertyOptional({ nullable: true, type: String }) suspendReason: string | null;
+  @ApiPropertyOptional({
+    nullable: true,
+    type: Date,
+    description: 'Documentos expurgados (retenção)',
+  })
+  documentsPurgedAt: Date | null;
   @ApiProperty() createdAt: Date;
   @ApiProperty() updatedAt: Date;
   @ApiProperty({ type: [LicenseDocumentDto] }) documents: LicenseDocumentDto[];

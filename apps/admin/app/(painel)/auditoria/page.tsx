@@ -3,7 +3,7 @@
 import { unwrap, type Schemas } from '@openstream/api-client';
 import { Alert, Button, Spinner, TextField } from '@openstream/ui';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { api, errorMessage, formatDate } from '@/lib/api';
+import { API_URL, api, errorMessage, formatDate } from '@/lib/api';
 
 type Log = Schemas['AuditLogDto'];
 interface Filters {
@@ -11,8 +11,17 @@ interface Filters {
   entityType: string;
   entityId: string;
   actorUserId: string;
+  from: string;
+  to: string;
 }
-const EMPTY: Filters = { action: '', entityType: '', entityId: '', actorUserId: '' };
+const EMPTY: Filters = {
+  action: '',
+  entityType: '',
+  entityId: '',
+  actorUserId: '',
+  from: '',
+  to: '',
+};
 
 function compact(filters: Filters) {
   return Object.fromEntries(
@@ -76,10 +85,11 @@ export default function AuditPage() {
     setFilters(draft);
   }
 
-  const field = (key: keyof Filters, label: string) => (
+  const field = (key: keyof Filters, label: string, type = 'text') => (
     <div className="w-56">
       <TextField
         label={label}
+        type={type}
         value={draft[key]}
         onChange={(e) => setDraft({ ...draft, [key]: e.target.value })}
       />
@@ -97,6 +107,8 @@ export default function AuditPage() {
         {field('entityType', 'Tipo de entidade')}
         {field('entityId', 'Id da entidade')}
         {field('actorUserId', 'Id de quem agiu')}
+        {field('from', 'Desde', 'date')}
+        {field('to', 'Até', 'date')}
         <Button type="submit" variant="secondary">
           Filtrar
         </Button>
@@ -109,6 +121,12 @@ export default function AuditPage() {
         >
           Limpar
         </Button>
+        <a
+          href={`${API_URL}/v1/admin/audit-logs/export?${new URLSearchParams(compact(filters) as Record<string, string>)}`}
+          className="py-2 text-sm font-semibold text-accent-hover hover:underline"
+        >
+          Exportar CSV
+        </a>
       </form>
 
       {error && (

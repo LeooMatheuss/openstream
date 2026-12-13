@@ -331,7 +331,8 @@ type NumericOrNull = ColumnType<
 >;
 
 export type LicenseKind = 'public_domain' | 'creative_commons' | 'contract' | 'own_production';
-export type LicenseStatus = 'draft' | 'in_review' | 'approved' | 'rejected' | 'revoked';
+export type LicenseStatus =
+  'draft' | 'in_review' | 'approved' | 'suspended' | 'rejected' | 'revoked';
 export type CcVariant = 'cc0' | 'by' | 'by-sa' | 'by-nd' | 'by-nc' | 'by-nc-sa' | 'by-nc-nd';
 export type MediaStatus = 'uploading' | 'queued' | 'processing' | 'ready' | 'failed' | 'archived';
 export type MediaSource = 'upload' | 'internet_archive';
@@ -362,6 +363,17 @@ export interface LicensesTable {
   revoked_by: string | null;
   revoked_at: Date | null;
   revoke_reason: string | null;
+  allows_hosting: Generated<boolean>;
+  allows_redistribution: Generated<boolean>;
+  allows_public_performance: Generated<boolean>;
+  allows_commercial_use: Generated<boolean>;
+  excluded_territories: Generated<string[]>;
+  restrictions: string | null;
+  review_due_on: DateOnly | null;
+  suspended_by: string | null;
+  suspended_at: Date | null;
+  suspend_reason: string | null;
+  documents_purged_at: Date | null;
   created_at: CreatedAt;
   updated_at: Generated<Date>;
 }
@@ -445,6 +457,13 @@ export interface PlaybackSessionsTable {
   last_heartbeat_at: Generated<Date>;
   ended_at: Date | null;
   end_reason: PlaybackEndReason | null;
+  /** Qualidade informada pelo player nos batimentos (ADR 0025). */
+  startup_ms: number | null;
+  rebuffer_count: Generated<number>;
+  rebuffer_ms: Generated<number>;
+  bitrate_kbps: number | null;
+  height: number | null;
+  error_code: string | null;
 }
 
 export interface PlaybackProgressTable {
@@ -587,6 +606,10 @@ export interface Database {
   live_health_checks: LiveHealthChecksTable;
   channel_programs: ChannelProgramsTable;
   profile_favorite_channels: ProfileFavoriteChannelsTable;
+  moderation_reports: ModerationReportsTable;
+  moderation_events: ModerationEventsTable;
+  playback_daily_stats: PlaybackDailyStatsTable;
+  daily_activity: DailyActivityTable;
   title_ratings: TitleRatingsTable;
   search_history: SearchHistoryTable;
 }
@@ -600,3 +623,70 @@ export type Job = Selectable<JobsTable>;
 export type License = Selectable<LicensesTable>;
 export type MediaAsset = Selectable<MediaAssetsTable>;
 export type PlaybackSession = Selectable<PlaybackSessionsTable>;
+
+// ---------- Fase 6: administração ----------
+
+export type ModerationKind = 'report' | 'takedown';
+export type ModerationReason = 'copyright' | 'inappropriate' | 'wrong_rating' | 'broken' | 'other';
+export type ModerationStatus = 'unconfirmed' | 'open' | 'in_review' | 'upheld' | 'dismissed';
+export type ModerationAction = 'title_hidden' | 'channel_suspended' | 'license_suspended';
+export type ModerationEventKind =
+  'created' | 'confirmed' | 'note' | 'assigned' | 'status' | 'action' | 'action_lifted';
+
+export interface ModerationReportsTable {
+  id: Generated<string>;
+  kind: ModerationKind;
+  reason: ModerationReason;
+  status: ModerationStatus;
+  title_id: string | null;
+  channel_id: string | null;
+  details: string | null;
+  reporter_user_id: string | null;
+  claimant_name: string | null;
+  claimant_email: string | null;
+  claimant_organization: string | null;
+  work_description: string | null;
+  evidence_url: string | null;
+  confirm_token_hash: Buffer | null;
+  confirmed_at: Date | null;
+  due_at: Date | null;
+  assigned_to: string | null;
+  action: ModerationAction | null;
+  action_license_id: string | null;
+  interim: Generated<boolean>;
+  resolution_note: string | null;
+  resolved_by: string | null;
+  resolved_at: Date | null;
+  created_at: CreatedAt;
+  updated_at: Generated<Date>;
+}
+
+export interface ModerationEventsTable {
+  id: Generated<string>;
+  report_id: string;
+  actor_id: string | null;
+  kind: ModerationEventKind;
+  body: string | null;
+  created_at: CreatedAt;
+}
+
+export interface PlaybackDailyStatsTable {
+  day: DateOnly;
+  subject_kind: 'title' | 'channel';
+  subject_id: string;
+  plays: number;
+  profiles: number;
+  watch_seconds: string;
+  avg_startup_ms: number | null;
+  rebuffer_plays: number;
+  error_plays: number;
+}
+
+export interface DailyActivityTable {
+  day: DateOnly;
+  new_users: number;
+  active_users: number;
+  active_profiles: number;
+  plays: number;
+  watch_seconds: string;
+}

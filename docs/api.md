@@ -44,6 +44,8 @@ ao publicar), `CHANNEL_NOT_DRAFT` e `CHANNEL_HAS_LICENSES` (409 ao excluir), `CH
 `LOGO_TYPE_NOT_ALLOWED`, `GUIDE_INVALID`, `GUIDE_FETCH_FAILED`, `FAVORITES_FULL` (409),
 `LICENSE_SUBJECT_REQUIRED` (título ou canal, exatamente um), `LIVE_UNAVAILABLE` (503 na entrega: canal sem sinal).
 
+Códigos da administração (Fase 6): `INVALID_TERRITORIES`, `SUSPEND_REASON_REQUIRED`, `LICENSE_INVALID_STATE` (409, ex.: suspender o que não está aprovado), `REPORT_SUBJECT_REQUIRED`, `CONTENT_URL_INVALID`, `CONTENT_NOT_FOUND`, `GOOD_FAITH_REQUIRED`, `MODERATION_CLOSED` (409), `MODERATION_ACTION_ACTIVE` (409), `ACTION_NOT_APPLICABLE`, `ACTION_REASON_REQUIRED`, `NO_PLAYABLE_LICENSE` (409), `NO_ACTION` (409), `NOTE_REQUIRED`, `RESOLUTION_NOTE_REQUIRED`, `INVALID_PERIOD`.
+
 Códigos do catálogo (Fase 2): `PROFILE_NOT_SELECTED` (409: escolha um perfil antes), `SEARCH_UNAVAILABLE` (503),
 `HIDDEN_REASON_REQUIRED`, `TMDB_NOT_CONFIGURED`, `TMDB_IMPORT_FAILED`, `TMDB_IMPORT_REJECTED`,
 `MATCH_ALREADY_RESOLVED`, `MATCH_TARGET_REQUIRED`.
@@ -69,6 +71,8 @@ Códigos da Fase 1: `VALIDATION_FAILED`, `WEAK_PASSWORD`, `INVALID_CREDENTIALS`,
 | `admin/media/:id/parts/:n`                                          | 600 por minuto                                              |
 | `playback/sessions/live`                                            | 30 por minuto (o mesmo limite do início de vídeos)          |
 | `me/favorite-channels/:id`                                          | 120 por minuto (`experience.write`)                         |
+| `reports` (denúncias)                                               | 20 por hora                                                 |
+| `takedown-requests` e `takedown-requests/confirm`                   | 5 e 20 por hora                                             |
 
 Ao exceder: `429` com cabeçalho `Retry-After`.
 
@@ -144,6 +148,30 @@ Painel (`live.read` / `live.manage`): `admin/live/channels` (lista, criação, d
 rascunho), `:id/stream-key`, `:id/publish`, `:id/suspend` (`{ "reason" }`), `:id/logo` e `:id/guide` (PUT
 com o arquivo como `application/octet-stream`), `:id/guide/sync`. Licenças de canal: `admin/licenses` com
 `channelId` no lugar de `titleId` (filtro `channelId` na lista).
+
+## Endpoints da Fase 6
+
+Quem assiste (perfil escolhido): `reports` (POST `{ titleId | channelId, reason, details? }`; repetir uma
+denúncia em análise devolve a mesma, com `duplicate: true`). Heartbeat e stop de `playback/sessions` aceitam
+`quality` (`startupMs`, `rebufferCount`, `rebufferMs`, `bitrateKbps`, `height`, `errorCode`).
+
+Públicos, sem conta: `takedown-requests` (POST, 202; envia o e-mail de confirmação) e
+`takedown-requests/confirm` (POST `{ token }`, 204).
+
+Painel:
+
+- Licenças: campos novos em `admin/licenses` (permissões, `excludedTerritories`, `restrictions`,
+  `reviewDueOn`, `effectiveStatus`); `:id/suspend` (`{ reason }`) e `:id/reinstate` com `licenses.approve`;
+  `admin/licenses/pending` e `admin/licenses/calendar` com `licenses.read`.
+- Moderação (`moderation.read` / `moderation.manage`): `admin/moderation/reports` (lista: `status` — inclusive
+  `pending` —, `kind`, `titleId`, `channelId`), `:id`, `:id/claim`, `:id/notes`, `:id/action`
+  (`{ action, reason, interim? }`), `:id/lift`, `:id/resolve` (`{ decision, note }`).
+- Estatísticas (`reports.read`): `admin/stats/dashboard`, `admin/stats/playback`.
+- Relatórios CSV (`reports.read`): `admin/reports/plays.csv` (`month`, `kind`),
+  `admin/reports/license-pending.csv`, `admin/reports/moderation.csv` (`from`, `to`).
+- `admin/integrations` (`reports.read`), `admin/permissions` (`users.read`).
+- Auditoria: `admin/audit-logs` aceita `from` e `to` (dias locais); `admin/audit-logs/export` gera o CSV (até
+  10 mil linhas).
 
 ## Versionamento
 

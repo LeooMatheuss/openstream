@@ -9,9 +9,10 @@ import { useAdmin } from '@/components/admin-context';
 import { LicenseForm, type LicenseInput } from '@/components/license-form';
 import {
   CC_LABELS,
+  EffectiveStatus,
   formatDay,
   KIND_LABELS,
-  LicenseStatus,
+  PERMISSION_LABELS,
   PROBLEM_LABELS,
 } from '@/components/license-labels';
 import { API_URL, api, errorMessage, formatBytes, formatDate, sendBinary } from '@/lib/api';
@@ -27,6 +28,7 @@ export default function LicensePage() {
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState('');
   const [reason, setReason] = useState('');
+  const [suspendReason, setSuspendReason] = useState('');
 
   const load = useCallback(() => {
     unwrap(api.GET('/v1/admin/licenses/{id}', { params: { path: { id } } }))
@@ -84,6 +86,24 @@ export default function LicensePage() {
       'Licença revogada. As reproduções em andamento foram encerradas.',
     );
   };
+  const suspend = (event: FormEvent) => {
+    event.preventDefault();
+    return run(
+      () =>
+        unwrap(
+          api.POST('/v1/admin/licenses/{id}/suspend', {
+            ...path,
+            body: { reason: suspendReason.trim() },
+          }),
+        ),
+      'Licença suspensa. As reproduções em andamento foram encerradas.',
+    );
+  };
+  const reinstate = () =>
+    run(
+      () => unwrap(api.POST('/v1/admin/licenses/{id}/reinstate', { ...path, body: {} })),
+      'Suspensão desfeita.',
+    );
   const upload = (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     event.target.value = '';
@@ -129,7 +149,7 @@ export default function LicensePage() {
           )}
           {l.title?.year && <span className="text-muted"> ({l.title.year})</span>}
         </h1>
-        <LicenseStatus status={l.status} />
+        <EffectiveStatus status={l.effectiveStatus} />
         {l.playable ? (
           <Badge tone="success">Autoriza reprodução agora</Badge>
         ) : (
@@ -155,6 +175,13 @@ export default function LicensePage() {
               validFrom: l.validFrom,
               validUntil: l.validUntil,
               allowsStreaming: l.allowsStreaming,
+              allowsHosting: l.allowsHosting,
+              allowsRedistribution: l.allowsRedistribution,
+              allowsPublicPerformance: l.allowsPublicPerformance,
+              allowsCommercialUse: l.allowsCommercialUse,
+              excludedTerritories: l.excludedTerritories,
+              restrictions: l.restrictions,
+              reviewDueOn: l.reviewDueOn,
               attribution: l.attribution,
               sourceUrl: l.sourceUrl,
               notes: l.notes,
@@ -176,13 +203,30 @@ export default function LicensePage() {
             <dt className="text-muted">Licenciante</dt>
             <dd>{l.licensor}</dd>
             <dt className="text-muted">Territórios</dt>
-            <dd>{l.territories.join(', ')}</dd>
+            <dd>
+              {l.territories.join(', ')}
+              {l.excludedTerritories.length > 0 && (
+                <span className="text-muted"> · exceto {l.excludedTerritories.join(', ')}</span>
+              )}
+            </dd>
             <dt className="text-muted">Vigência</dt>
             <dd>
               {formatDay(l.validFrom)} – {l.validUntil ? formatDay(l.validUntil) : 'sem fim'}
             </dd>
-            <dt className="text-muted">Streaming</dt>
-            <dd>{l.allowsStreaming ? 'Autorizado' : 'Não autorizado'}</dd>
+            <dt className="text-muted">Próxima revisão</dt>
+            <dd>{formatDay(l.reviewDueOn)}</dd>
+            <dt className="text-muted">Permissões</dt>
+            <dd>
+              <ul>
+                {(Object.keys(PERMISSION_LABELS) as (keyof typeof PERMISSION_LABELS)[]).map((k) => (
+                  <li key={k}>
+                    {l[k] ? '✓' : '✗'} {PERMISSION_LABELS[k]}
+                  </li>
+                ))}
+              </ul>
+            </dd>
+            <dt className="text-muted">Restrições</dt>
+            <dd className="whitespace-pre-wrap">{l.restrictions ?? '—'}</dd>
             <dt className="text-muted">Atribuição</dt>
             <dd>{l.attribution ?? '—'}</dd>
             <dt className="text-muted">Fonte</dt>
@@ -204,8 +248,14 @@ export default function LicensePage() {
       <Card>
         <h2 className="font-semibold">Documentos</h2>
         <p className="mt-1 text-sm text-muted">
-          PDF, PNG, JPEG ou WebP, até 20 MB. O tipo é conferido pelo conteúdo.
+          PDF, PNG, JPEG ou WebP, até 20 MB. O tipo é conferido pelo conteúdo. Ficam guardados por 5
+          anos depois que a licença deixa de valer.
         </p>
+        {l.documentsPurgedAt && (
+          <p className="mt-2 text-sm">
+            Documentos expurgados pela política de retenção em {formatDate(l.documentsPurgedAt)}.
+          </p>
+        )}
         <ul className="mt-3 divide-y divide-border text-sm">
           {l.documents.map((d) => (
             <li key={d.id} className="flex flex-wrap items-center gap-3 py-2">
@@ -300,6 +350,15 @@ export default function LicensePage() {
             {l.reviewedBy ? `${l.reviewedBy.name} · ${formatDate(l.reviewedAt)}` : '—'}
             {l.reviewNote && <p className="text-muted">“{l.reviewNote}”</p>}
           </dd>
+          {l.suspendedAt && (
+            <>
+              <dt className="text-muted">Suspensa por</dt>
+              <dd>
+                {l.suspendedBy?.name ?? '—'} · {formatDate(l.suspendedAt)}
+                {l.suspendReason && <p className="text-muted">“{l.suspendReason}”</p>}
+              </dd>
+            </>
+          )}
           {l.revokedAt && (
             <>
               <dt className="text-muted">Revogada por</dt>
@@ -345,6 +404,31 @@ export default function LicensePage() {
         )}
 
         {l.status === 'approved' && admin.can('licenses.approve') && (
+          <form onSubmit={suspend} className="mt-4 max-w-xl space-y-3">
+            <TextField
+              label="Motivo da suspensão"
+              hint="Temporária e reversível: para as reproduções até a situação ser esclarecida"
+              value={suspendReason}
+              onChange={(e) => setSuspendReason(e.target.value)}
+              required
+              minLength={3}
+              maxLength={2000}
+            />
+            <Button type="submit" variant="ghost" disabled={busy}>
+              Suspender licença
+            </Button>
+          </form>
+        )}
+
+        {l.status === 'suspended' && admin.can('licenses.approve') && (
+          <div className="mt-4">
+            <Button disabled={busy} onClick={reinstate}>
+              Desfazer suspensão
+            </Button>
+          </div>
+        )}
+
+        {(l.status === 'approved' || l.status === 'suspended') && admin.can('licenses.approve') && (
           <form onSubmit={revoke} className="mt-4 max-w-xl space-y-3">
             <TextField
               label="Motivo da revogação"

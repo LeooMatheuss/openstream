@@ -5,7 +5,7 @@ import { Alert, Spinner } from '@openstream/ui';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useEffect, useState } from 'react';
-import { EMPTY_LICENSE, LicenseForm, type LicenseInput } from '@/components/license-form';
+import { emptyLicense, LicenseForm, type LicenseInput } from '@/components/license-form';
 import { api, errorMessage } from '@/lib/api';
 
 export default function NewLicensePage() {
@@ -22,8 +22,15 @@ function NewLicense() {
   const titleId = params.get('titleId') ?? '';
   const channelId = titleId ? '' : (params.get('channelId') ?? '');
   const [titleName, setTitleName] = useState<string | null>(null);
+  const [initial, setInitial] = useState<LicenseInput | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    unwrap(api.GET('/v1/admin/licenses/calendar'))
+      .then((c) => setInitial(emptyLicense(c.today, c.region)))
+      .catch((e) => setError(errorMessage(e)));
+  }, []);
 
   useEffect(() => {
     if (titleId) {
@@ -73,12 +80,11 @@ function NewLicense() {
         de outra pessoa com permissão de aprovar.
       </p>
       {error && <Alert tone="error">{error}</Alert>}
-      <LicenseForm
-        initial={EMPTY_LICENSE}
-        busy={busy}
-        submitLabel="Criar rascunho"
-        onSubmit={create}
-      />
+      {initial ? (
+        <LicenseForm initial={initial} busy={busy} submitLabel="Criar rascunho" onSubmit={create} />
+      ) : (
+        !error && <Spinner />
+      )}
     </div>
   );
 }

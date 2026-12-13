@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
+  addDays,
+  effectiveStatus,
   playabilityProblem,
   reviewerProblem,
   submissionProblems,
@@ -9,10 +11,13 @@ import {
 
 const approved: LicenseTerms = {
   status: 'approved',
+  subject: 'title',
   allowsStreaming: true,
+  allowsHosting: true,
   validFrom: '2026-01-01',
   validUntil: '2026-12-31',
   territories: ['BR'],
+  excludedTerritories: [],
 };
 
 describe('playabilityProblem', () => {
@@ -28,6 +33,9 @@ describe('playabilityProblem', () => {
   it.each([
     [{ status: 'in_review' as const }, 'not_approved'],
     [{ status: 'revoked' as const }, 'not_approved'],
+    [{ status: 'suspended' as const }, 'suspended'],
+    [{ allowsHosting: false }, 'hosting_not_allowed'],
+    [{ territories: ['WW'], excludedTerritories: ['BR'] }, 'territory'],
     [{ allowsStreaming: false }, 'streaming_not_allowed'],
     [{ validFrom: '2026-07-01' }, 'not_started'],
     [{ validUntil: '2026-06-14' }, 'expired'],
@@ -36,9 +44,32 @@ describe('playabilityProblem', () => {
     expect(playabilityProblem({ ...approved, ...change }, '2026-06-15', 'BR')).toBe(problem);
   });
 
+  it('canal ao vivo não depende da permissão de hospedagem', () => {
+    const live = { ...approved, subject: 'channel' as const, allowsHosting: false };
+    expect(playabilityProblem(live, '2026-06-15', 'BR')).toBeNull();
+  });
+
   it('aceita vigência sem fim e território mundial', () => {
     const forever = { ...approved, validUntil: null, territories: ['WW'] };
     expect(playabilityProblem(forever, '2090-01-01', 'BR')).toBeNull();
+  });
+});
+
+describe('effectiveStatus', () => {
+  const base = { status: 'approved' as const, validUntil: '2026-12-31', restrictions: null };
+  it.each([
+    [base, 'approved'],
+    [{ ...base, restrictions: 'Sem exibição em escolas.' }, 'approved_with_restrictions'],
+    [{ ...base, validUntil: '2026-01-01' }, 'expired'],
+    [{ ...base, status: 'revoked' as const }, 'removed'],
+    [{ ...base, status: 'suspended' as const }, 'suspended'],
+    [{ ...base, status: 'draft' as const }, 'draft'],
+  ])('%o → %s', (license, expected) => {
+    expect(effectiveStatus(license, '2026-06-15')).toBe(expected);
+  });
+
+  it('soma dias atravessando meses', () => {
+    expect(addDays('2026-12-12', 30)).toBe('2027-01-11');
   });
 });
 

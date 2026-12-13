@@ -13,8 +13,11 @@ Painel: `http://localhost:3001` (em produção, publique em um endereço separad
 | Função                  | Pode                                                                                                             |
 | ----------------------- | ---------------------------------------------------------------------------------------------------------------- |
 | Espectador (`viewer`)   | Usar o app web; sem acesso ao painel                                                                             |
-| Suporte (`support`)     | Consultar usuários, auditoria, catálogo, licenças e canais ao vivo                                               |
+| Suporte (`support`)     | Consultar usuários, auditoria, catálogo, licenças, canais, denúncias, estatísticas e relatórios                  |
+| Moderação (`moderator`) | Analisar denúncias e pedidos de retirada e retirar conteúdo do ar; consultar catálogo, licenças e canais         |
 | Administrador (`admin`) | Tudo: bloquear, encerrar sessões, alterar funções e configurações, gerenciar catálogo, licenças, vídeos e canais |
+
+A página **Funções** mostra a matriz de funções e permissões (fixas nesta versão).
 
 O sistema não permite remover o último administrador ativo nem que um administrador bloqueie a si mesmo.
 Mudanças de função valem em até 60 s (cache de permissões).
@@ -29,7 +32,8 @@ Mudanças de função valem em até 60 s (cache de permissões).
 ## Auditoria
 
 Lista eventos do mais recente para o mais antigo. Filtre por ação (ex.: `auth.login_failed`,
-`admin.user_blocked`), tipo e id de entidade, ou id de quem agiu. A partir do detalhe de um usuário,
+`admin.user_blocked`), tipo e id de entidade, id de quem agiu e período. **Exportar CSV** baixa o resultado
+filtrado (até 10 mil linhas). A partir do detalhe de um usuário,
 "Ver histórico na auditoria" filtra pelos eventos dele.
 
 ## Configurações
@@ -82,11 +86,19 @@ região da instância** (`CATALOG_REGION`) e com um vídeo pronto ([ADR 0015](ad
 2. Anexe os documentos (contrato, termo de cessão, captura da página da licença). Contratos exigem ao menos um.
 3. **Enviar para revisão.** Outra pessoa com permissão de aprovar confere e **aprova** ou **recusa** (com nota).
    Recusada, a licença volta a ser editável.
-4. **Revogar** (com motivo) encerra na hora as reproduções em andamento do título.
+4. **Suspender** (com motivo) para as reproduções na hora e é reversível (**Desfazer suspensão**). **Revogar**
+   (com motivo) é definitivo e também encerra na hora as reproduções em andamento.
+
+Campos da licença: permissões (streaming, hospedagem, redistribuição, exibição pública, uso comercial),
+territórios autorizados e **excluídos**, restrições de uso e **próxima revisão**. Vídeos só tocam com
+streaming e hospedagem autorizados; canais ao vivo, com streaming. A data inicial sugerida é hoje no fuso da
+instância. **Licenças → Pendências** mostra o que vence em 30 dias, revisões atrasadas, suspensas e em revisão.
+Documentos ficam 5 anos depois que a licença deixa de valer e então são expurgados automaticamente.
 
 Os **indícios** (licença declarada no Internet Archive, situação de direitos no Wikidata) ajudam na análise,
 mas não aprovam nada. Ações auditadas: `license.created`, `license.updated`, `license.submitted`,
-`license.approved`, `license.rejected`, `license.revoked`, `license.document_added`, `license.document_removed`.
+`license.approved`, `license.rejected`, `license.suspended`, `license.reinstated`, `license.revoked`,
+`license.document_added`, `license.document_removed`, `license.documents_purged`.
 
 ## Vídeo
 
@@ -124,3 +136,32 @@ listas IPTV.
 Ações auditadas: `live.channel_created`, `live.channel_updated`, `live.stream_key_rotated`,
 `live.channel_published`, `live.channel_suspended`, `live.channel_deleted`, `live.logo_updated`,
 `live.guide_imported`.
+
+## Moderação
+
+Denúncias de quem assiste e pedidos de retirada de titulares chegam à **Moderação**, ordenados pelo prazo
+(48 horas para pedidos de retirada, 7 dias para denúncias). Pedidos de retirada só aparecem depois que o
+titular confirma o e-mail. Processo completo na [política de conteúdo](policies/content-and-licensing.md).
+
+1. Abra o item e **Assuma a análise**.
+2. Se for preciso, **Retire do ar**: ocultar o título, suspender o canal ou suspender a licença valendo agora
+   (marque **Cautelar** enquanto a análise não termina). Quem está assistindo é interrompido. Nada sai do ar
+   sem essa ação.
+3. Registre anotações internas no histórico.
+4. **Conclua** como procedente ou improcedente, com explicação: quem denunciou recebe por e-mail. Para concluir
+   como improcedente, desfaça antes a retirada.
+
+Ações auditadas: `moderation.reported`, `moderation.takedown_requested`, `moderation.takedown_confirmed`,
+`moderation.claimed`, `moderation.noted`, `moderation.action_applied`, `moderation.action_lifted`,
+`moderation.resolved`.
+
+## Painel, monitoramento e relatórios
+
+- **Painel**: assistindo agora, reproduções e contas ativas por dia (30 dias, consolidados de hora em hora),
+  mais vistos, qualidade (tempo até começar, travamentos, erros), licenças por estado, canais com problema e
+  denúncias pendentes.
+- **Monitoramento**: reproduções em andamento com a qualidade informada pelo player e erros das últimas 24 h,
+  sem mostrar quem está assistindo.
+- **Relatórios**: CSV de reproduções por mês, pendências de licenças e moderação por período.
+- **Integrações**: situação de TMDB, Wikidata, Internet Archive, Meilisearch, S3, SMTP e MediaMTX. Somente
+  leitura: credenciais ficam nas variáveis de ambiente.

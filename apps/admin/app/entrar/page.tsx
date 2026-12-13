@@ -27,7 +27,7 @@ export default function AdminLoginPage() {
         setLoading(false);
         return;
       }
-      window.location.assign('/usuarios');
+      window.location.assign('/painel');
     } catch (e) {
       setError(errorMessage(e));
       setLoading(false);

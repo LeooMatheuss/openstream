@@ -7,6 +7,7 @@ import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { ChannelLogo, HealthDot, NowPlaying, useTimeFormat } from '@/components/live-channel';
+import { ReportButton } from '@/components/report-button';
 import { LicenseNote, StreamPlayer } from '@/components/stream-player';
 import { api } from '@/lib/api';
 import { useCatalog } from '@/lib/use-catalog';
@@ -86,6 +87,7 @@ export default function LiveChannelPage() {
         <Button variant="secondary" onClick={toggleFavorite} aria-pressed={isFavorite}>
           {isFavorite ? `★ ${t('unfavorite')}` : `☆ ${t('addFavorite')}`}
         </Button>
+        <ReportButton channelId={c.id} />
       </div>
 
       {playError ? (

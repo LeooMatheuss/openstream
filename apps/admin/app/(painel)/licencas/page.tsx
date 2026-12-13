@@ -5,11 +5,11 @@ import { Alert, Badge, Button, SelectField, Spinner } from '@openstream/ui';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { Suspense, useEffect, useState } from 'react';
-import { CC_LABELS, formatDay, KIND_LABELS, LicenseStatus } from '@/components/license-labels';
+import { CC_LABELS, EffectiveStatus, formatDay, KIND_LABELS } from '@/components/license-labels';
 import { api, errorMessage } from '@/lib/api';
 
 type Page = Schemas['LicensePageDto'];
-type Status = '' | 'draft' | 'in_review' | 'approved' | 'rejected' | 'revoked';
+type Status = '' | 'draft' | 'in_review' | 'approved' | 'suspended' | 'rejected' | 'revoked';
 const PAGE_SIZE = 25;
 
 export default function LicensesPage() {
@@ -52,7 +52,11 @@ function Licenses() {
       <h1 className="text-2xl font-bold">Licenças</h1>
       <p className="mt-2 max-w-3xl text-sm text-muted">
         Um título só é reproduzido no Open Stream com uma licença aprovada, vigente, que autorize
-        streaming na região desta instância. Para cadastrar uma licença, abra o título em Catálogo.
+        streaming na região desta instância. Para cadastrar uma licença, abra o título em Catálogo.{' '}
+        <Link href="/licencas/pendencias" className="underline">
+          Ver pendências
+        </Link>
+        .
       </p>
       {titleId && (
         <p className="mt-2 text-sm">
@@ -74,6 +78,7 @@ function Licenses() {
           <option value="">Todas</option>
           <option value="in_review">Em revisão</option>
           <option value="approved">Aprovadas</option>
+          <option value="suspended">Suspensas</option>
           <option value="draft">Rascunhos</option>
           <option value="rejected">Recusadas</option>
           <option value="revoked">Revogadas</option>
@@ -124,7 +129,7 @@ function Licenses() {
                     </td>
                     <td className="px-4 py-3">
                       <div className="flex flex-wrap gap-2">
-                        <LicenseStatus status={l.status} />
+                        <EffectiveStatus status={l.effectiveStatus} />
                         {l.playable && <Badge tone="success">Reproduzível</Badge>}
                       </div>
                     </td>

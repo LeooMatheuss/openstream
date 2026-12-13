@@ -95,6 +95,11 @@ export class SetRolesDto {
   roles: string[];
 }
 
+export class PermissionDto {
+  @ApiProperty() key: string;
+  @ApiProperty() description: string;
+}
+
 export class RoleDto {
   @ApiProperty() key: string;
   @ApiProperty() name: string;

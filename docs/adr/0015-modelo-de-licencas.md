@@ -31,4 +31,5 @@ Nada pode ser reproduzido sem autorização. A licença declarada por uma fonte 
 ## Consequências
 
 O título só aparece como "Assistir no Open Stream" com licença aprovada, vigente, com streaming autorizado
-e território coberto, mais um vídeo pronto. Revisões periódicas e relatórios de vencimento ficam para a Fase 6.
+e território coberto, mais um vídeo pronto. Revisões periódicas, permissões completas, territórios excluídos e
+suspensão foram acrescentados na [ADR 0024](0024-revisao-do-modelo-de-licencas.md).

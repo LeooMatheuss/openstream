@@ -20,7 +20,8 @@
     "headlineAccent": "Watch what is open.",
     "intro": "An open source platform that brings together the catalog of many services and plays public domain, Creative Commons and licensed content.",
     "createAccount": "Create account",
-    "haveAccount": "I already have an account"
+    "haveAccount": "I already have an account",
+    "takedown": "Rights holder? Request content removal"
   },
   "nav": {
     "homeLink": "Open Stream, home",
@@ -75,7 +76,11 @@
       "PLAYBACK_ENDED": "This playback ended, perhaps because it was opened on another screen.",
       "LIST_FULL": "Your list is full (up to 500 titles).",
       "LIVE_UNAVAILABLE": "The channel is off air right now.",
-      "FAVORITES_FULL": "You reached the limit of favorite channels (200)."
+      "FAVORITES_FULL": "You reached the limit of favorite channels (200).",
+      "CONTENT_URL_INVALID": "Paste the address of the title or channel page on Open Stream.",
+      "CONTENT_NOT_FOUND": "We could not find that content.",
+      "GOOD_FAITH_REQUIRED": "Please confirm the good-faith statement.",
+      "REPORT_SUBJECT_REQUIRED": "Choose the title or the channel."
     }
   },
   "auth": {
@@ -401,5 +406,48 @@
       "government": "Government and public service",
       "other": "Other"
     }
+  },
+  "report": {
+    "button": "Report",
+    "title": "Report content",
+    "intro": "Our moderation team reviews every report. You will get the outcome by email.",
+    "reason": "Reason",
+    "choose": "Choose…",
+    "reasons": {
+      "copyright": "Copyright infringement",
+      "inappropriate": "Inappropriate content",
+      "wrong_rating": "Wrong age rating",
+      "broken": "Does not play",
+      "other": "Other"
+    },
+    "rightsHolder": "Do you hold the rights to this work? Use the <link>takedown request</link>, answered within 48 hours.",
+    "details": "Details (optional)",
+    "send": "Send report",
+    "cancel": "Cancel",
+    "close": "Close",
+    "sent": "Report received. Thanks for letting us know.",
+    "duplicate": "You already reported this content and it is under review."
+  },
+  "takedown": {
+    "title": "Content takedown request",
+    "intro": "For rights holders (or their representatives). No account needed. After sending, confirm your email: only then the request is reviewed, within 48 hours.",
+    "contentUrl": "Content address on Open Stream",
+    "contentUrlHint": "Copy it from the browser bar on the title or channel page",
+    "name": "Your name",
+    "email": "Email",
+    "organization": "Company or organization (optional)",
+    "work": "Protected work and the right you hold",
+    "workHint": "E.g. we produced it and hold the exhibition rights in Brazil",
+    "evidence": "Evidence (link, optional)",
+    "evidenceHint": "Registration, contract or official page",
+    "details": "More information (optional)",
+    "goodFaith": "I declare in good faith that this information is true and that I hold the rights or am authorized to act on behalf of the holder.",
+    "privacy": "We use your data only to review the request and reply. Unconfirmed requests are deleted after 7 days.",
+    "submit": "Send request",
+    "sent": "Request received. We sent a confirmation link to {email}. It is valid for 7 days.",
+    "confirmTitle": "Takedown request confirmation",
+    "confirming": "Confirming…",
+    "confirmed": "Email confirmed. Your request is under review and you will get a reply by email within 48 hours.",
+    "incompleteLink": "Incomplete link. Open the link exactly as you received it."
   }
 }

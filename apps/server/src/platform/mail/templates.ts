@@ -5,7 +5,13 @@ export type MailTemplate =
   | { template: 'already-registered'; data: { name: string; loginLink: string; resetLink: string } }
   | { template: 'reset-password'; data: { name: string; link: string } }
   | { template: 'password-changed'; data: { name: string } }
-  | { template: 'account-deleted'; data: { name: string } };
+  | { template: 'account-deleted'; data: { name: string } }
+  | { template: 'takedown-confirm'; data: { name: string; content: string; link: string } }
+  | { template: 'takedown-received'; data: { name: string; content: string; dueHours: number } }
+  | {
+      template: 'moderation-resolved';
+      data: { name: string; content: string; upheld: boolean; note: string };
+    };
 
 export interface RenderedMail {
   subject: string;
@@ -69,6 +75,29 @@ export function renderMail(mail: MailTemplate): RenderedMail {
       return build('Sua conta foi excluída', [
         `Olá, ${mail.data.name}.`,
         'Sua conta e seus dados pessoais foram excluídos, conforme solicitado.',
+      ]);
+    case 'takedown-confirm':
+      return build(
+        'Confirme seu pedido de retirada',
+        [
+          `Olá, ${mail.data.name}.`,
+          `Recebemos um pedido de retirada sobre “${mail.data.content}”. Para que ele entre na fila de análise, confirme este endereço de e-mail. O link vale por 7 dias.`,
+          'Se você não fez este pedido, ignore esta mensagem.',
+        ],
+        { label: 'Confirmar pedido', url: mail.data.link },
+      );
+    case 'takedown-received':
+      return build('Pedido de retirada recebido', [
+        `Olá, ${mail.data.name}.`,
+        `Seu pedido sobre “${mail.data.content}” foi confirmado e está em análise. Responderemos em até ${mail.data.dueHours} horas.`,
+      ]);
+    case 'moderation-resolved':
+      return build(mail.data.upheld ? 'Sua denúncia foi atendida' : 'Sua denúncia foi analisada', [
+        `Olá, ${mail.data.name}.`,
+        mail.data.upheld
+          ? `Analisamos sua denúncia sobre “${mail.data.content}” e tomamos providências.`
+          : `Analisamos sua denúncia sobre “${mail.data.content}” e não encontramos motivo para retirar o conteúdo.`,
+        ...(mail.data.note ? [`Observação: ${mail.data.note}`] : []),
       ]);
   }
 }
