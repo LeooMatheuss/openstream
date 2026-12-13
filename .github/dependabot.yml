@@ -18,6 +18,9 @@ updates:
       # TypeScript 7 aguarda suporte do NestJS CLI e do typescript-eslint.
       - dependency-name: typescript
         versions: ['>=7']
+      # Os tipos do Node acompanham o runtime (Node 22: .nvmrc e imagens Docker).
+      - dependency-name: '@types/node'
+        versions: ['>=23']
   - package-ecosystem: github-actions
     directory: /
     # Atualizações entram na develop e sobem para a main junto com o resto.
