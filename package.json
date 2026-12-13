@@ -32,5 +32,11 @@
     "prettier": "^3.10.2",
     "typescript": "6.0.3",
     "typescript-eslint": "^8.75.0"
+  },
+  "pnpm": {
+    "overrides": {
+      "archiver-utils>glob": "^14.0.9",
+      "minimatch@>=7 <11.0.10": "^11.0.13"
+    }
   }
 }
