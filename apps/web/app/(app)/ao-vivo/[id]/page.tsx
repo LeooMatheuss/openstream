@@ -17,6 +17,7 @@ type Session = Schemas['LivePlaybackSessionDto'];
 
 export default function LiveChannelPage() {
   const t = useTranslations('live');
+  const tw = useTranslations('watch');
   const { id } = useParams<{ id: string }>();
   const time = useTimeFormat();
   const errorMessage = useErrorMessage();
@@ -102,6 +103,8 @@ export default function LiveChannelPage() {
           token={session.token}
           heartbeatIntervalSeconds={session.heartbeatIntervalSeconds}
           manifests={session.manifests}
+          mediaTitle={session.channel.name}
+          mediaSubtitle={tw('liveBadge')}
         />
       )}
 

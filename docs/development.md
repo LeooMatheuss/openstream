@@ -28,6 +28,14 @@ pnpm --dir apps/admin dev
 
 Depois de mudar controllers ou DTOs: `pnpm openapi` (gera `openapi.json` e `schema.d.ts`). O CI falha se estiverem desatualizados.
 
+## App instalável (PWA)
+
+O manifesto fica em `apps/web/app/manifest.ts`, os ícones em `apps/web/public` e o service worker em
+`apps/web/public/sw.js` ([ADR 0026](adr/0026-plataforma-web-instalavel.md)). O service worker só é
+registrado no build de produção (`pnpm build && pnpm --dir apps/web start`): em `next dev` ele atrapalharia
+o recarregamento. Ele guarda apenas a página `/offline` e os ícones; nunca acrescente API, mídia ou páginas
+autenticadas ao cache. Ao mudar o `sw.js`, troque o nome do cache (`openstream-shell-vN`).
+
 ## Testes
 
 - Unitários: `*.spec.ts` ao lado do código.

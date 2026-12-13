@@ -230,7 +230,9 @@
     "liveBadge": "Ao vivo",
     "liveRevoked": "A autorização deste canal deixou de valer. A transmissão foi interrompida.",
     "liveEnded": "Esta transmissão foi encerrada: o canal saiu do ar ou foi aberto em outra tela.",
-    "liveLoadFailed": "Não foi possível carregar o canal. Ele pode estar sem sinal; tente de novo em instantes."
+    "liveLoadFailed": "Não foi possível carregar o canal. Ele pode estar sem sinal; tente de novo em instantes.",
+    "shortcuts": "Atalhos: espaço ou K pausa e continua · F tela cheia · M som · ← → voltar e avançar 10 s",
+    "shortcutsLive": "Atalhos: espaço ou K pausa e continua · F tela cheia · M som"
   },
   "license": {
     "source": "Fonte da obra",
@@ -387,5 +389,12 @@
     "confirming": "Confirmando…",
     "confirmed": "E-mail confirmado. Seu pedido está em análise e você receberá a resposta por e-mail em até 48 horas.",
     "incompleteLink": "Link incompleto. Abra o link exatamente como recebeu no e-mail."
+  },
+  "pwa": {
+    "description": "Filmes, séries e canais ao vivo com licença, em software livre.",
+    "install": "Instalar no computador",
+    "offlineTitle": "Sem conexão",
+    "offlineText": "O Open Stream precisa de internet para mostrar o catálogo e reproduzir. Confira sua conexão e tente de novo.",
+    "retry": "Tentar de novo"
   }
 }

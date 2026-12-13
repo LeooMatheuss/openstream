@@ -4,6 +4,7 @@ import { ApiError, unwrap, type Schemas } from '@openstream/api-client';
 import { Alert, Badge, Button, Card, SelectField, Spinner, TextField } from '@openstream/ui';
 import { useFormatter, useTranslations } from 'next-intl';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { InstallAppButton } from '@/components/pwa';
 import { api } from '@/lib/api';
 import { LOCALE_NAMES, LOCALES, toLocale } from '@/lib/locale';
 import { useErrorMessage } from '@/lib/use-error-message';
@@ -30,7 +31,10 @@ export default function AccountPage() {
 
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-6">
-      <h1 className="text-3xl font-bold">{t('title')}</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-3xl font-bold">{t('title')}</h1>
+        <InstallAppButton />
+      </div>
       <AccountDetails me={me} onChange={setMe} />
       <PasswordForm />
       <Sessions />

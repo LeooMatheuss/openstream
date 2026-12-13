@@ -86,7 +86,7 @@ Até N perfis por conta (configurável, padrão 5). Perfil infantil exige classi
 | 4. Experiência           | Listas, histórico, avaliações, continuar assistindo, recomendações ([ADR 0018](../adr/0018-recomendacoes-por-conteudo.md)), home personalizada, i18n                    | **Concluída** |
 | 5. Ao vivo               | Canais autorizados por licença, MediaMTX ([ADR 0020](../adr/0020-canais-ao-vivo-com-mediamtx.md)), saúde das fontes, guia XMLTV, favoritos                              | **Concluída** |
 | 6. Administração         | Denúncias e retirada ([ADR 0023](../adr/0023-moderacao-e-retirada.md)), licenças completas, painel, QoE ([ADR 0025](../adr/0025-metricas-de-reproducao.md)), relatórios | **Concluída** |
-| 7. Aplicações            | Login por código para TVs, SDK estável, apps React Native / Media3                                                                                                      | Próxima       |
+| 7. Web no computador     | Site instalável (PWA, [ADR 0026](../adr/0026-plataforma-web-instalavel.md)), página sem conexão, atalhos de teclado e Media Session no player                           | **Concluída** |
 | 8. Produção              | Imagens Docker, CSP, DAST, carga (k6), observabilidade (OTel, Loki), políticas públicas                                                                                 |               |
 
 ## Riscos acompanhados
