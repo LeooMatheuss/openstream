@@ -1,4 +1,5 @@
 import { readFileSync, statSync } from 'node:fs';
+import { sql } from 'kysely';
 import { afterAll, beforeAll, beforeEach, describe, expect, inject, it, vi } from 'vitest';
 import {
   bearer,
@@ -12,6 +13,7 @@ import {
 } from '../../test/helpers.js';
 import { CatalogSyncService } from '../catalog/application/catalog-sync.service.js';
 import { MediaProcessor } from '../media/application/media-processor.js';
+import { ObjectStorage } from '../../platform/storage/object-storage.js';
 
 /*
  * Cadeia completa da Fase 3 contra PostgreSQL, S3 (SeaweedFS) e FFmpeg reais:
@@ -21,6 +23,7 @@ import { MediaProcessor } from '../media/application/media-processor.js';
 let ctx: TestContext;
 let sync: CatalogSyncService;
 let processor: MediaProcessor;
+let storage: ObjectStorage;
 const clip = readFileSync(inject('clipPath'));
 const PDF = Buffer.from('%PDF-1.4\n% contrato de teste\n');
 const job = { id: '00000000-0000-7000-8000-000000000000', attempts: 1, max_attempts: 3 } as never;
@@ -29,6 +32,7 @@ beforeAll(async () => {
   ctx = await createTestContext();
   sync = ctx.app.get(CatalogSyncService);
   processor = ctx.app.get(MediaProcessor);
+  storage = ctx.app.get(ObjectStorage);
 }, 60_000);
 beforeEach(() => resetState(ctx));
 afterAll(() => ctx.close());
@@ -416,6 +420,59 @@ describe('mídia e reprodução', () => {
     const detail = await ctx.http.get(`/v1/titles/${title}`).set(carla).expect(200);
     expect(detail.body.playback.resume).toMatchObject({ positionSeconds: 4, completed: false });
   }, 60_000);
+
+  it('vídeo substituído continua servindo quem já assistia e sai depois', async () => {
+    await sync.importFromTmdb('movie/1999990001');
+    const title = await titleId('movie/1999990001');
+    const ana = await admin('ana.admin@exemplo.org');
+    const bia = await admin('bia.admin@exemplo.org');
+    const oldAsset = await uploadClip(ana, { titleId: title });
+    await approvedLicense(title, ana, bia);
+    const carla = await viewer('carla@exemplo.org');
+    const watching = (
+      await ctx.http.post('/v1/playback/sessions').set(carla).send({ titleId: title }).expect(200)
+    ).body;
+    const oldBase = watching.manifests.dash.replace(/manifest\.mpd$/, '');
+
+    // Novo vídeo do mesmo título: o anterior é arquivado, mas os arquivos ficam.
+    const newAsset = await uploadClip(ana, { titleId: title });
+    const archived = await ctx.db
+      .selectFrom('media_assets')
+      .selectAll()
+      .where('id', '=', oldAsset)
+      .executeTakeFirstOrThrow();
+    expect(archived).toMatchObject({ status: 'archived', files_removed_at: null });
+    expect(archived.archived_at).not.toBeNull();
+    await stream(`${oldBase}seg-0-00001.m4s`).expect(200);
+
+    // Com a sessão ativa, a manutenção não apaga; quem começa agora recebe o vídeo novo.
+    expect(await processor.removeArchivedFiles()).toBe(0);
+    await stream(`${oldBase}seg-0-00002.m4s`).expect(200);
+    const dora = await viewer('dora@exemplo.org');
+    const fresh = (
+      await ctx.http.post('/v1/playback/sessions').set(dora).send({ titleId: title }).expect(200)
+    ).body;
+    expect(fresh.manifests.dash).toContain(`/${newAsset}/manifest.mpd`);
+
+    // Terminada a sessão, os arquivos do vídeo antigo saem; os do novo ficam.
+    await ctx.http.post(`/v1/playback/sessions/${watching.sessionId}/stop`).set(carla).send({});
+    expect(await processor.removeArchivedFiles()).toBe(1);
+    expect(await storage.list(`packages/${oldAsset}/`)).toEqual([]);
+    expect(await storage.list(archived.master_key.replace(/[^/]+$/, ''))).toEqual([]);
+    expect(await storage.list(`packages/${newAsset}/`)).not.toEqual([]);
+    expect(await processor.removeArchivedFiles()).toBe(0);
+
+    // Sessão esquecida aberta não segura o armazenamento além do prazo: Dora segue no vídeo que
+    // acaba de ser substituído.
+    await uploadClip(ana, { titleId: title });
+    expect(await processor.removeArchivedFiles()).toBe(0);
+    await ctx.db
+      .updateTable('media_assets')
+      .set({ archived_at: sql<Date>`now() - interval '25 hours'` })
+      .where('id', '=', newAsset)
+      .execute();
+    expect(await processor.removeArchivedFiles()).toBe(1);
+  }, 120_000);
 
   it('perfil infantil não reproduz título acima do limite', async () => {
     await sync.importFromTmdb('movie/1999990002'); // classificação 18

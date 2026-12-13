@@ -23,6 +23,7 @@ import {
   progressSeconds,
   selectRenditions,
 } from '../domain/packaging.js';
+import { STALE_AFTER_SECONDS } from '../../playback/domain/sessions.js';
 import { FfmpegError, runTool } from './ffmpeg.js';
 import { MEDIA_FETCH, PART_SIZE, type FetchLike } from './media-fetch.js';
 
@@ -32,6 +33,8 @@ export const MEDIA_JOBS = {
 } as const;
 const LEASE_SECONDS = 900;
 const UPLOAD_CONCURRENCY = 8;
+/** Prazo máximo para um vídeo substituído continuar servindo sessões abertas. */
+export const ARCHIVED_GRACE_HOURS = 24;
 
 /**
  * Processamento de vídeo no worker (ADR 0016): baixa o original do S3, valida com ffprobe, gera as
@@ -149,12 +152,13 @@ export class MediaProcessor {
         this.storage.putFile(`${prefix}${file}`, join(outputDir, file), contentTypeOf(file)),
       );
 
-      const replaced = await this.publish(asset, {
+      // O vídeo substituído fica arquivado com os arquivos: quem já assistia continua até o fim, e a
+      // manutenção apaga o pacote depois (removeArchivedFiles).
+      await this.publish(asset, {
         renditions,
         prefix,
         durationSeconds: probe.durationSeconds,
       });
-      for (const old of replaced) await this.removeFiles(old);
       this.logger.log(
         `Vídeo ${assetId} pronto: ${renditions.map((r) => `${r.height}p`).join(', ')}`,
       );
@@ -174,17 +178,16 @@ export class MediaProcessor {
       prefix: string;
       durationSeconds: number;
     },
-  ): Promise<MediaAsset[]> {
-    return this.db.transaction().execute(async (trx) => {
-      const replaced = await trx
+  ): Promise<void> {
+    await this.db.transaction().execute(async (trx) => {
+      await trx
         .updateTable('media_assets')
-        .set({ status: 'archived' })
+        .set({ status: 'archived', archived_at: new Date() })
         .where('title_id', '=', asset.title_id)
         .where(sql<boolean>`season_number IS NOT DISTINCT FROM ${asset.season_number}`)
         .where(sql<boolean>`episode_number IS NOT DISTINCT FROM ${asset.episode_number}`)
         .where('status', '=', 'ready')
         .where('id', '<>', asset.id)
-        .returningAll()
         .execute();
       await trx
         .updateTable('media_assets')
@@ -199,18 +202,61 @@ export class MediaProcessor {
         })
         .where('id', '=', asset.id)
         .execute();
-      return replaced;
     });
   }
 
   /** Apaga do S3 o original e o pacote de uma versão substituída (a linha fica como histórico). */
-  private async removeFiles(asset: MediaAsset) {
-    try {
-      await this.storage.deletePrefix(asset.master_key);
-      if (asset.package_prefix) await this.storage.deletePrefix(asset.package_prefix);
-    } catch (error) {
-      this.logger.warn(`Não foi possível apagar os arquivos de ${asset.id}: ${String(error)}`);
+  /**
+   * Apaga os arquivos dos vídeos substituídos que ninguém mais está assistindo. Um vídeo arquivado há
+   * mais de `ARCHIVED_GRACE_HOURS` sai mesmo com sessão aberta: o player pausado não segura o
+   * armazenamento para sempre. Retorna quantos vídeos tiveram os arquivos apagados.
+   */
+  async removeArchivedFiles(): Promise<number> {
+    const assets = await this.db
+      .selectFrom('media_assets as a')
+      .select(['a.id', 'a.master_key', 'a.package_prefix'])
+      .where('a.status', '=', 'archived')
+      .where('a.files_removed_at', 'is', null)
+      .where((eb) =>
+        eb.or([
+          eb(
+            'a.archived_at',
+            '<',
+            sql<Date>`now() - make_interval(hours => ${ARCHIVED_GRACE_HOURS})`,
+          ),
+          eb.not(
+            eb.exists(
+              eb
+                .selectFrom('playback_sessions as p')
+                .select('p.id')
+                .whereRef('p.media_asset_id', '=', 'a.id')
+                .where('p.ended_at', 'is', null)
+                .where(
+                  'p.last_heartbeat_at',
+                  '>',
+                  sql<Date>`now() - make_interval(secs => ${STALE_AFTER_SECONDS})`,
+                ),
+            ),
+          ),
+        ]),
+      )
+      .execute();
+    let removed = 0;
+    for (const asset of assets) {
+      try {
+        await this.storage.deletePrefix(asset.master_key.replace(/[^/]+$/, ''));
+        await this.storage.deletePrefix(asset.package_prefix ?? `packages/${asset.id}/`);
+        await this.db
+          .updateTable('media_assets')
+          .set({ files_removed_at: new Date() })
+          .where('id', '=', asset.id)
+          .execute();
+        removed++;
+      } catch (error) {
+        this.logger.warn(`Não foi possível apagar os arquivos de ${asset.id}: ${String(error)}`);
+      }
     }
+    return removed;
   }
 
   async importArchive(assetId: string, job: Job): Promise<void> {

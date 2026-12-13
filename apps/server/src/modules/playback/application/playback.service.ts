@@ -20,8 +20,9 @@ export interface PlaybackQuality {
   height?: number;
   errorCode?: string;
 }
-/** Sem batimento por este tempo, a sessão deixa de contar no limite de telas e de servir segmentos. */
-export const STALE_AFTER_SECONDS = 180;
+import { STALE_AFTER_SECONDS } from '../domain/sessions.js';
+
+export { STALE_AFTER_SECONDS };
 
 export interface PlaybackTarget {
   titleId: string;

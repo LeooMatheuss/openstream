@@ -422,6 +422,10 @@ export interface MediaAssetsTable {
   created_at: CreatedAt;
   updated_at: Generated<Date>;
   ready_at: Date | null;
+  /** Quando foi substituído por outro vídeo (status `archived`). */
+  archived_at: Date | null;
+  /** Quando os arquivos do vídeo arquivado foram apagados do armazenamento. */
+  files_removed_at: Date | null;
 }
 
 export interface MediaUploadPartsTable {

@@ -64,6 +64,7 @@ export class MaintenanceService {
     private readonly storage: ObjectStorage,
     private readonly live: LiveSync,
     private readonly licenseRetention: LicenseRetention,
+    private readonly media: MediaProcessor,
   ) {}
 
   async run(): Promise<void> {
@@ -96,6 +97,9 @@ export class MaintenanceService {
 
     // Documentos de licenças encerradas há 5 anos.
     await this.licenseRetention.purgeDocuments();
+
+    // Arquivos de vídeos substituídos, quando ninguém mais os assiste (ou após 24 h).
+    await this.media.removeArchivedFiles();
 
     // Buscas recentes ficam 12 meses (política de retenção).
     await this.db.deleteFrom('search_history').where('searched_at', '<', days(365)).execute();
