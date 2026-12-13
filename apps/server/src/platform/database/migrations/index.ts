@@ -3,6 +3,7 @@ import * as m0001 from './0001_foundation.js';
 import * as m0002 from './0002_catalog.js';
 import * as m0003 from './0003_playback.js';
 import * as m0004 from './0004_experience.js';
+import * as m0005 from './0005_live.js';
 
 /**
  * Registro explícito das migrations, em ordem. Toda migration deve exportar `up` e `down`.
@@ -13,4 +14,5 @@ export const migrations: Record<string, Migration> = {
   '0002_catalog': m0002,
   '0003_playback': m0003,
   '0004_experience': m0004,
+  '0005_live': m0005,
 };

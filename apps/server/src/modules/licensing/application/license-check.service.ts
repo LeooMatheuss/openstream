@@ -35,13 +35,29 @@ export class LicenseCheck {
     titleIds: string[],
     db: DbExecutor = this.db,
   ): Promise<Map<string, License>> {
+    return this.playable('title_id', titleIds, db);
+  }
+
+  /** O mesmo para canais ao vivo: licença válida agora, por canal. */
+  async playableChannelLicenses(
+    channelIds: string[],
+    db: DbExecutor = this.db,
+  ): Promise<Map<string, License>> {
+    return this.playable('channel_id', channelIds, db);
+  }
+
+  private async playable(
+    column: 'title_id' | 'channel_id',
+    ids: string[],
+    db: DbExecutor,
+  ): Promise<Map<string, License>> {
     const result = new Map<string, License>();
-    if (!titleIds.length) return result;
+    if (!ids.length) return result;
     const today = this.today();
     const rows = await db
       .selectFrom('licenses')
       .selectAll()
-      .where('title_id', 'in', titleIds)
+      .where(column, 'in', ids)
       .where('status', '=', 'approved')
       .execute();
     for (const row of rows) {
@@ -53,9 +69,10 @@ export class LicenseCheck {
         territories: row.territories,
       };
       if (!isPlayable(terms, today, this.region)) continue;
-      const current = result.get(row.title_id);
+      const key = row[column]!;
+      const current = result.get(key);
       const ends = (l: License) => l.valid_until ?? '9999-12-31';
-      if (!current || ends(row) > ends(current)) result.set(row.title_id, row);
+      if (!current || ends(row) > ends(current)) result.set(key, row);
     }
     return result;
   }

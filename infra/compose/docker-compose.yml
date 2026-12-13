@@ -84,6 +84,22 @@ services:
       timeout: 3s
       retries: 30
 
+  # Canais ao vivo (Fase 5): recebe o sinal dos parceiros (SRT/RTMP) ou capta um HLS oficial e gera
+  # o HLS lido pela API. A autorização de cada ação é pedida à API do Open Stream (rodando no host).
+  mediamtx:
+    image: bluenviron/mediamtx:1.22.1
+    environment:
+      MTX_AUTHHTTPADDRESS: http://host.docker.internal:${API_PORT:-4000}/v1/internal/mediamtx/auth?secret=${MEDIAMTX_SECRET:-openstream-dev-mediamtx-secret}
+    extra_hosts:
+      - 'host.docker.internal:host-gateway'
+    ports:
+      - '127.0.0.1:${MEDIAMTX_API_PORT:-59997}:9997'
+      - '127.0.0.1:${MEDIAMTX_HLS_PORT:-58888}:8888'
+      - '127.0.0.1:${MEDIAMTX_SRT_PORT:-58890}:8890/udp'
+      - '127.0.0.1:${MEDIAMTX_RTMP_PORT:-51935}:1935'
+    volumes:
+      - ./mediamtx/mediamtx.yml:/mediamtx.yml:ro
+
 volumes:
   postgres-data:
   valkey-data:

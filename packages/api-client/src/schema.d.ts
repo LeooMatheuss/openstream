@@ -998,6 +998,231 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/admin/live/channels": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Listar canais ao vivo */
+        get: operations["LiveAdmin_list"];
+        put?: never;
+        /** Cadastrar canal (rascunho) */
+        post: operations["LiveAdmin_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/live/channels/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Canal: fonte, saúde, licenças e guia */
+        get: operations["LiveAdmin_detail"];
+        /** Editar canal (trocar a fonte derruba o sinal atual) */
+        put: operations["LiveAdmin_update"];
+        post?: never;
+        /** Excluir canal em rascunho e sem licenças */
+        delete: operations["LiveAdmin_remove"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/live/channels/{id}/stream-key": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Gerar ou trocar a chave de envio (mostrada uma única vez) */
+        post: operations["LiveAdmin_rotateKey"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/live/channels/{id}/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Publicar (exige licença aprovada e válida) */
+        post: operations["LiveAdmin_publish"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/live/channels/{id}/suspend": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Suspender: tira do app, derruba o sinal e encerra as reproduções */
+        post: operations["LiveAdmin_suspend"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/live/channels/{id}/logo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Enviar logotipo (PNG, JPEG ou WebP, até 1 MB) */
+        put: operations["LiveAdmin_logo"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/live/channels/{id}/guide": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Importar guia de um arquivo XMLTV (até 20 MB) */
+        put: operations["LiveAdmin_importGuide"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/live/channels/{id}/guide/sync": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Atualizar o guia agora, pelo endereço configurado */
+        post: operations["LiveAdmin_syncGuide"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/live/channels": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Canais disponíveis ao perfil, com o que passa agora e a seguir */
+        get: operations["Live_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/live/guide": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Grade de programação (janela de até 24 horas) */
+        get: operations["Live_guide"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/live/channels/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Canal: programação das próximas 24 horas e licença */
+        get: operations["Live_detail"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/live/channels/{id}/logo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Logotipo do canal */
+        get: operations["Live_logo"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me/favorite-channels/{channelId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Favoritar canal */
+        put: operations["Live_favorite"];
+        post?: never;
+        /** Tirar dos favoritos */
+        delete: operations["Live_unfavorite"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/playback/sessions": {
         parameters: {
             query?: never;
@@ -1012,6 +1237,26 @@ export interface paths {
          * @description Confere perfil, classificação, licença válida, vídeo pronto e limite de telas. Erros: NOT_LICENSED (403), STREAM_LIMIT_REACHED (409), PROFILE_NOT_SELECTED (409).
          */
         post: operations["Playback_start"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/playback/sessions/live": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Assistir um canal ao vivo
+         * @description Confere perfil, classificação, canal publicado com licença válida e limite de telas. Batimento e encerramento são os mesmos das demais reproduções. Erros: NOT_FOUND, STREAM_LIMIT_REACHED (409), PROFILE_NOT_SELECTED (409).
+         */
+        post: operations["Playback_startLive"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1817,9 +2062,14 @@ export interface components {
             name: string;
             year?: number | null;
         };
+        LicenseChannelRefDto: {
+            id: string;
+            name: string;
+        };
         LicenseSummaryDto: {
             id: string;
-            title: components["schemas"]["LicenseTitleRefDto"];
+            title?: components["schemas"]["LicenseTitleRefDto"] | null;
+            channel?: components["schemas"]["LicenseChannelRefDto"] | null;
             /** @enum {string} */
             kind: "public_domain" | "creative_commons" | "contract" | "own_production";
             /** @enum {string|null} */
@@ -1865,7 +2115,10 @@ export interface components {
             /** @example https://archive.org/details/... */
             sourceUrl?: string | null;
             notes?: string | null;
-            titleId: string;
+            /** @description Título licenciado (ou channelId) */
+            titleId?: string;
+            /** @description Canal ao vivo licenciado (ou titleId) */
+            channelId?: string;
         };
         LicenseTitleDto: {
             id: string;
@@ -1900,7 +2153,8 @@ export interface components {
         };
         LicenseDetailDto: {
             id: string;
-            title: components["schemas"]["LicenseTitleDto"];
+            title?: components["schemas"]["LicenseTitleDto"] | null;
+            channel?: components["schemas"]["LicenseChannelRefDto"] | null;
             /** @enum {string} */
             kind: "public_domain" | "creative_commons" | "contract" | "own_production";
             /** @enum {string|null} */
@@ -2041,6 +2295,212 @@ export interface components {
             /** @description Identificador do item no Internet Archive (já ligado ao título) */
             identifier: string;
         };
+        ChannelSummaryDto: {
+            id: string;
+            name: string;
+            /** @enum {string} */
+            category: "news" | "sports" | "kids" | "education" | "culture" | "music" | "entertainment" | "documentary" | "religion" | "government" | "other";
+            /** @enum {string} */
+            status: "draft" | "published" | "suspended";
+            /** @enum {string} */
+            sourceKind: "push" | "pull";
+            /** @enum {string} */
+            health: "unknown" | "online" | "unstable" | "offline";
+            /** Format: date-time */
+            healthCheckedAt?: string | null;
+            /** @description Tem licença aprovada e válida agora */
+            licensed: boolean;
+            logoUrl?: string | null;
+        };
+        ChannelPageDto: {
+            items: components["schemas"]["ChannelSummaryDto"][];
+            total: number;
+            page: number;
+            pageSize: number;
+        };
+        ChannelInputDto: {
+            name: string;
+            description?: string | null;
+            /** @enum {string} */
+            category: "news" | "sports" | "kids" | "education" | "culture" | "music" | "entertainment" | "documentary" | "religion" | "government" | "other";
+            /** @example BR */
+            country: string;
+            /** @example pt-BR */
+            language: string;
+            maturityRatingId?: string | null;
+            /**
+             * @description push: o parceiro envia o sinal; pull: captar um HLS oficial
+             * @enum {string}
+             */
+            sourceKind: "push" | "pull";
+            /** @description HLS oficial (https), só para pull */
+            sourceUrl?: string | null;
+            /** @description Guia XMLTV (http/https) */
+            epgUrl?: string | null;
+            /** @description Identificador do canal no XMLTV */
+            epgChannelId?: string | null;
+        };
+        IngestDto: {
+            /** @description Modelo do endereço SRT; CHAVE é substituída pela chave gerada */
+            srt: string;
+            /** @description Modelo do endereço RTMP */
+            rtmp: string;
+        };
+        UpcomingProgramDto: {
+            /** Format: date-time */
+            startsAt: string;
+            /** Format: date-time */
+            endsAt: string;
+            title: string;
+        };
+        ChannelLicenseRefDto: {
+            id: string;
+            status: string;
+            licensor: string;
+            validFrom: string;
+            validUntil?: string | null;
+        };
+        HealthCheckDto: {
+            /** Format: date-time */
+            checkedAt: string;
+            /** @enum {string} */
+            health: "unknown" | "online" | "unstable" | "offline";
+            bitrateKbps?: number | null;
+            width?: number | null;
+            height?: number | null;
+            detail?: string | null;
+        };
+        ChannelAdminDto: {
+            id: string;
+            name: string;
+            description?: string | null;
+            /** @enum {string} */
+            category: "news" | "sports" | "kids" | "education" | "culture" | "music" | "entertainment" | "documentary" | "religion" | "government" | "other";
+            country: string;
+            language: string;
+            maturityRatingId?: string | null;
+            /** @enum {string} */
+            status: "draft" | "published" | "suspended";
+            /** @enum {string} */
+            sourceKind: "push" | "pull";
+            sourceUrl?: string | null;
+            hasStreamKey: boolean;
+            /** Format: date-time */
+            streamKeyRotatedAt?: string | null;
+            ingest?: components["schemas"]["IngestDto"] | null;
+            epgUrl?: string | null;
+            epgChannelId?: string | null;
+            /** Format: date-time */
+            epgSyncedAt?: string | null;
+            epgError?: string | null;
+            upcoming: components["schemas"]["UpcomingProgramDto"][];
+            /** @enum {string} */
+            health: "unknown" | "online" | "unstable" | "offline";
+            /** Format: date-time */
+            healthCheckedAt?: string | null;
+            /** Format: date-time */
+            healthChangedAt?: string | null;
+            videoCodec?: string | null;
+            width?: number | null;
+            height?: number | null;
+            bitrateKbps?: number | null;
+            logoUrl?: string | null;
+            licensed: boolean;
+            licenses: components["schemas"]["ChannelLicenseRefDto"][];
+            recentChecks: components["schemas"]["HealthCheckDto"][];
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        StreamKeyDto: {
+            /** @description Mostrada uma única vez; guardamos só o hash */
+            streamKey: string;
+            srtUrl: string;
+            rtmpUrl: string;
+        };
+        SuspendChannelDto: {
+            reason: string;
+        };
+        GuideImportDto: {
+            imported: number;
+            /** Format: date-time */
+            from?: string | null;
+            /** Format: date-time */
+            to?: string | null;
+        };
+        ProgramDto: {
+            title: string;
+            subtitle?: string | null;
+            description?: string | null;
+            category?: string | null;
+            rating?: string | null;
+            /** Format: date-time */
+            startsAt: string;
+            /** Format: date-time */
+            endsAt: string;
+        };
+        LiveChannelDto: {
+            id: string;
+            name: string;
+            logoUrl?: string | null;
+            /** @enum {string} */
+            category: "news" | "sports" | "kids" | "education" | "culture" | "music" | "entertainment" | "documentary" | "religion" | "government" | "other";
+            country: string;
+            language: string;
+            maturityRatingId?: string | null;
+            /** @enum {string} */
+            health: "unknown" | "online" | "unstable" | "offline";
+            favorite: boolean;
+            now?: components["schemas"]["ProgramDto"] | null;
+            next?: components["schemas"]["ProgramDto"] | null;
+        };
+        GuideChannelDto: {
+            id: string;
+            name: string;
+            logoUrl?: string | null;
+            /** @enum {string} */
+            category: "news" | "sports" | "kids" | "education" | "culture" | "music" | "entertainment" | "documentary" | "religion" | "government" | "other";
+            country: string;
+            language: string;
+            maturityRatingId?: string | null;
+            /** @enum {string} */
+            health: "unknown" | "online" | "unstable" | "offline";
+            favorite: boolean;
+            programs: components["schemas"]["ProgramDto"][];
+        };
+        GuideDto: {
+            /** Format: date-time */
+            from: string;
+            /** Format: date-time */
+            to: string;
+            channels: components["schemas"]["GuideChannelDto"][];
+        };
+        LiveLicenseDto: {
+            kind: string;
+            ccVariant?: string | null;
+            attribution?: string | null;
+            sourceUrl?: string | null;
+        };
+        LiveChannelDetailDto: {
+            id: string;
+            name: string;
+            logoUrl?: string | null;
+            /** @enum {string} */
+            category: "news" | "sports" | "kids" | "education" | "culture" | "music" | "entertainment" | "documentary" | "religion" | "government" | "other";
+            country: string;
+            language: string;
+            maturityRatingId?: string | null;
+            /** @enum {string} */
+            health: "unknown" | "online" | "unstable" | "offline";
+            favorite: boolean;
+            now?: components["schemas"]["ProgramDto"] | null;
+            next?: components["schemas"]["ProgramDto"] | null;
+            description?: string | null;
+            /** @description Programação das próximas 24 horas */
+            schedule: components["schemas"]["ProgramDto"][];
+            license: components["schemas"]["LiveLicenseDto"];
+        };
         StartPlaybackDto: {
             titleId: string;
             seasonNumber?: number | null;
@@ -2083,6 +2543,28 @@ export interface components {
             title: components["schemas"]["PlaybackTitleDto"];
             license: components["schemas"]["PlaybackLicenseDto"];
         };
+        StartLivePlaybackDto: {
+            channelId: string;
+        };
+        LiveManifestsDto: {
+            hls: string;
+        };
+        PlaybackChannelDto: {
+            id: string;
+            name: string;
+            logoUrl?: string | null;
+        };
+        LivePlaybackSessionDto: {
+            /** @description Substitui o token nas URLs de streaming */
+            token: string;
+            /** Format: date-time */
+            expiresAt: string;
+            sessionId: string;
+            heartbeatIntervalSeconds: number;
+            manifests: components["schemas"]["LiveManifestsDto"];
+            channel: components["schemas"]["PlaybackChannelDto"];
+            license: components["schemas"]["PlaybackLicenseDto"];
+        };
         HeartbeatDto: {
             /** @description Posição atual em segundos */
             positionSeconds: number;
@@ -2120,6 +2602,8 @@ export interface components {
         HomeDto: {
             continueWatching: components["schemas"]["ContinueItemDto"][];
             rows: components["schemas"]["HomeRowDto"][];
+            /** @description Canais no ar agora (favoritos primeiro) */
+            liveNow: components["schemas"]["LiveChannelDto"][];
         };
         TitleStateDto: {
             inMyList: boolean;
@@ -3179,6 +3663,7 @@ export interface operations {
                 pageSize?: number;
                 status?: "draft" | "in_review" | "approved" | "rejected" | "revoked";
                 titleId?: string;
+                channelId?: string;
                 q?: string;
             };
             header?: never;
@@ -3634,6 +4119,383 @@ export interface operations {
             };
         };
     };
+    LiveAdmin_list: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+                q?: string;
+                status?: "draft" | "published" | "suspended";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChannelPageDto"];
+                };
+            };
+        };
+    };
+    LiveAdmin_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChannelInputDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChannelAdminDto"];
+                };
+            };
+        };
+    };
+    LiveAdmin_detail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChannelAdminDto"];
+                };
+            };
+        };
+    };
+    LiveAdmin_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChannelInputDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChannelAdminDto"];
+                };
+            };
+        };
+    };
+    LiveAdmin_remove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    LiveAdmin_rotateKey: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StreamKeyDto"];
+                };
+            };
+        };
+    };
+    LiveAdmin_publish: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChannelAdminDto"];
+                };
+            };
+        };
+    };
+    LiveAdmin_suspend: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SuspendChannelDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChannelAdminDto"];
+                };
+            };
+        };
+    };
+    LiveAdmin_logo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/octet-stream": string;
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChannelAdminDto"];
+                };
+            };
+        };
+    };
+    LiveAdmin_importGuide: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/octet-stream": string;
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GuideImportDto"];
+                };
+            };
+        };
+    };
+    LiveAdmin_syncGuide: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GuideImportDto"];
+                };
+            };
+        };
+    };
+    Live_list: {
+        parameters: {
+            query?: {
+                q?: string;
+                category?: "news" | "sports" | "kids" | "education" | "culture" | "music" | "entertainment" | "documentary" | "religion" | "government" | "other";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LiveChannelDto"][];
+                };
+            };
+        };
+    };
+    Live_guide: {
+        parameters: {
+            query?: {
+                /** @description Início da janela (ISO 8601); padrão: agora */
+                from?: string;
+                hours?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GuideDto"];
+                };
+            };
+        };
+    };
+    Live_detail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LiveChannelDetailDto"];
+                };
+            };
+        };
+    };
+    Live_logo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/png": string;
+                    "image/jpeg": string;
+                    "image/webp": string;
+                };
+            };
+        };
+    };
+    Live_favorite: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                channelId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    Live_unfavorite: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                channelId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     Playback_start: {
         parameters: {
             query?: never;
@@ -3653,6 +4515,29 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PlaybackSessionDto"];
+                };
+            };
+        };
+    };
+    Playback_startLive: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StartLivePlaybackDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LivePlaybackSessionDto"];
                 };
             };
         };

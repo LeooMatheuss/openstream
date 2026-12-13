@@ -11,7 +11,8 @@ export const EMPTY_LICENSE: LicenseInput = {
   kind: 'public_domain',
   licensor: '',
   territories: ['BR'],
-  validFrom: new Date().toISOString().slice(0, 10),
+  // Data local (YYYY-MM-DD): em UTC, depois das 21h no Brasil, já seria "amanhã".
+  validFrom: new Date().toLocaleDateString('sv-SE'),
   allowsStreaming: true,
 };
 

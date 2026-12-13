@@ -99,7 +99,15 @@ export class LicenseInputDto {
 }
 
 export class CreateLicenseDto extends LicenseInputDto {
-  @ApiProperty() @IsUUID('7') titleId: string;
+  @ApiPropertyOptional({ description: 'Título licenciado (ou channelId)' })
+  @IsOptional()
+  @IsUUID('7')
+  titleId?: string;
+
+  @ApiPropertyOptional({ description: 'Canal ao vivo licenciado (ou titleId)' })
+  @IsOptional()
+  @IsUUID('7')
+  channelId?: string;
 }
 
 export class LicenseQueryDto extends PageQueryDto {
@@ -109,6 +117,7 @@ export class LicenseQueryDto extends PageQueryDto {
   status?: (typeof LICENSE_STATUSES)[number];
 
   @ApiPropertyOptional() @IsOptional() @IsUUID('7') titleId?: string;
+  @ApiPropertyOptional() @IsOptional() @IsUUID('7') channelId?: string;
   @ApiPropertyOptional() @IsOptional() @IsString() @MaxLength(100) q?: string;
 }
 
@@ -141,9 +150,17 @@ export class LicenseTitleRefDto {
   @ApiPropertyOptional({ nullable: true, type: Number }) year: number | null;
 }
 
+export class LicenseChannelRefDto {
+  @ApiProperty() id: string;
+  @ApiProperty() name: string;
+}
+
 export class LicenseSummaryDto {
   @ApiProperty() id: string;
-  @ApiProperty({ type: LicenseTitleRefDto }) title: LicenseTitleRefDto;
+  @ApiPropertyOptional({ type: LicenseTitleRefDto, nullable: true })
+  title: LicenseTitleRefDto | null;
+  @ApiPropertyOptional({ type: LicenseChannelRefDto, nullable: true })
+  channel: LicenseChannelRefDto | null;
   @ApiProperty({ enum: LICENSE_KINDS }) kind: string;
   @ApiPropertyOptional({ enum: CC_VARIANTS, nullable: true }) ccVariant: string | null;
   @ApiProperty() licensor: string;
@@ -199,7 +216,9 @@ export class LicenseTitleDto extends LicenseTitleRefDto {
 
 export class LicenseDetailDto {
   @ApiProperty() id: string;
-  @ApiProperty({ type: LicenseTitleDto }) title: LicenseTitleDto;
+  @ApiPropertyOptional({ type: LicenseTitleDto, nullable: true }) title: LicenseTitleDto | null;
+  @ApiPropertyOptional({ type: LicenseChannelRefDto, nullable: true })
+  channel: LicenseChannelRefDto | null;
   @ApiProperty({ enum: LICENSE_KINDS }) kind: string;
   @ApiPropertyOptional({ enum: CC_VARIANTS, nullable: true }) ccVariant: string | null;
   @ApiProperty() licensor: string;

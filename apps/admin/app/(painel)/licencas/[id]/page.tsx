@@ -116,10 +116,18 @@ export default function LicensePage() {
       </Link>
       <div className="flex flex-wrap items-center gap-3">
         <h1 className="text-2xl font-bold">
-          <Link href={`/catalogo/${l.title.id}`} className="hover:underline">
-            {l.title.name}
-          </Link>
-          {l.title.year && <span className="text-muted"> ({l.title.year})</span>}
+          {l.title ? (
+            <Link href={`/catalogo/${l.title.id}`} className="hover:underline">
+              {l.title.name}
+            </Link>
+          ) : (
+            l.channel && (
+              <Link href={`/ao-vivo/${l.channel.id}`} className="hover:underline">
+                {l.channel.name}
+              </Link>
+            )
+          )}
+          {l.title?.year && <span className="text-muted"> ({l.title.year})</span>}
         </h1>
         <LicenseStatus status={l.status} />
         {l.playable ? (

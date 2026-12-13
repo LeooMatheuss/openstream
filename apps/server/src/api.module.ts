@@ -9,6 +9,7 @@ import { AuditModule } from './modules/audit/audit.module.js';
 import { CatalogModule } from './modules/catalog/catalog.module.js';
 import { IdentityModule } from './modules/identity/identity.module.js';
 import { LicensingModule } from './modules/licensing/licensing.module.js';
+import { LiveModule } from './modules/live/live.module.js';
 import { MediaModule } from './modules/media/media.module.js';
 import { PlaybackModule } from './modules/playback/playback.module.js';
 import { ExperienceModule } from './modules/experience/experience.module.js';
@@ -45,6 +46,7 @@ export class ApiModule implements NestModule {
         CatalogModule,
         LicensingModule,
         MediaModule,
+        LiveModule,
         PlaybackModule,
         ExperienceModule,
       ],

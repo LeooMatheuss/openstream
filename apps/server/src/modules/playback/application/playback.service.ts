@@ -7,6 +7,7 @@ import { AppError, Errors } from '../../../platform/http/problem.js';
 import { SettingsService } from '../../../platform/settings/settings.service.js';
 import type { Viewer } from '../../identity/application/viewer.service.js';
 import { LicenseCheck } from '../../licensing/application/license-check.service.js';
+import { LiveCatalog } from '../../live/application/live-catalog.service.js';
 import { isCompleted, resumePosition, signPlaybackToken } from '../domain/playback-token.js';
 
 export const HEARTBEAT_SECONDS = 15;
@@ -38,6 +39,7 @@ export class PlaybackService {
   private readonly secret: string;
   private readonly ttl: number;
   private readonly streamBase: string;
+  private readonly liveBase: string;
   private readonly locale: string;
 
   constructor(
@@ -45,10 +47,12 @@ export class PlaybackService {
     @Inject(APP_CONFIG) config: AppConfig,
     private readonly licenses: LicenseCheck,
     private readonly settings: SettingsService,
+    private readonly live: LiveCatalog,
   ) {
     this.secret = config.PLAYBACK_SIGNING_SECRET;
     this.ttl = config.PLAYBACK_TOKEN_TTL_SECONDS;
     this.streamBase = `${config.API_PUBLIC_URL.replace(/\/$/, '')}/v1/stream`;
+    this.liveBase = `${config.API_PUBLIC_URL.replace(/\/$/, '')}/v1/live-stream`;
     this.locale = config.CATALOG_LANGUAGE;
   }
 
@@ -102,52 +106,12 @@ export class PlaybackService {
       throw Errors.notFound('O vídeo deste título ainda não está disponível.');
     }
 
-    const maxStreams = await this.settings.get('playback.max_concurrent_streams');
-    const sessionId = await this.db.transaction().execute(async (trx) => {
-      // Serializa inícios da mesma conta para o limite de telas não ser furado em paralelo.
-      await sql`SELECT pg_advisory_xact_lock(hashtextextended(${`playback:${viewer.userId}`}, 0))`.execute(
-        trx,
-      );
-      // O mesmo dispositivo (sessão de login) assiste uma coisa por vez.
-      await trx
-        .updateTable('playback_sessions')
-        .set({ ended_at: new Date(), end_reason: 'replaced' })
-        .where('auth_session_id', '=', authSessionId)
-        .where('ended_at', 'is', null)
-        .execute();
-      const { active } = await trx
-        .selectFrom('playback_sessions')
-        .select(({ fn }) => fn.countAll<string>().as('active'))
-        .where('user_id', '=', viewer.userId)
-        .where('ended_at', 'is', null)
-        .where(
-          'last_heartbeat_at',
-          '>',
-          sql<Date>`now() - make_interval(secs => ${STALE_AFTER_SECONDS})`,
-        )
-        .executeTakeFirstOrThrow();
-      if (Number(active) >= maxStreams) {
-        throw new AppError(
-          HttpStatus.CONFLICT,
-          'STREAM_LIMIT_REACHED',
-          `Sua conta já está assistindo em ${maxStreams} ${maxStreams === 1 ? 'tela' : 'telas'}. Encerre uma delas para continuar.`,
-        );
-      }
-      const row = await trx
-        .insertInto('playback_sessions')
-        .values({
-          user_id: viewer.userId,
-          profile_id: viewer.profileId,
-          auth_session_id: authSessionId,
-          media_asset_id: asset.id,
-          license_id: license.id,
-          title_id: title.id,
-          season_number: season,
-          episode_number: episode,
-        })
-        .returning('id')
-        .executeTakeFirstOrThrow();
-      return row.id;
+    const sessionId = await this.openSession(viewer, authSessionId, {
+      media_asset_id: asset.id,
+      license_id: license.id,
+      title_id: title.id,
+      season_number: season,
+      episode_number: episode,
     });
 
     const [progress, tracks, episodeRow] = await Promise.all([
@@ -217,6 +181,30 @@ export class PlaybackService {
     };
   }
 
+  /** Reprodução de um canal ao vivo autorizado (ADR 0020): sem progresso, com o mesmo limite de telas. */
+  async startLive(viewer: Viewer, authSessionId: string, channelId: string) {
+    const channel = await this.live.forPlayback(viewer, channelId);
+    const sessionId = await this.openSession(viewer, authSessionId, {
+      channel_id: channel.id,
+      license_id: channel.license.id,
+    });
+    const { token, expiresAt } = this.token(sessionId, liveResource(channel.id));
+    return {
+      sessionId,
+      token,
+      expiresAt,
+      heartbeatIntervalSeconds: HEARTBEAT_SECONDS,
+      manifests: { hls: `${this.liveBase}/${token}/${channel.id}/index.m3u8` },
+      channel: { id: channel.id, name: channel.name, logoUrl: channel.logoUrl },
+      license: {
+        kind: channel.license.kind,
+        ccVariant: channel.license.cc_variant,
+        attribution: channel.license.attribution,
+        sourceUrl: channel.license.source_url,
+      },
+    };
+  }
+
   async heartbeat(viewer: Viewer, sessionId: string, positionSeconds: number) {
     const session = await this.owned(viewer, sessionId);
     if (session.ended_at) throw ended(session.end_reason);
@@ -224,20 +212,89 @@ export class PlaybackService {
       await this.end(sessionId, 'license_revoked');
       throw ended('license_revoked');
     }
+    if (session.channel_id && !(await this.live.stillOnAir(session.channel_id))) {
+      await this.end(sessionId, 'stopped');
+      throw ended('stopped');
+    }
     await this.db
       .updateTable('playback_sessions')
       .set({ last_heartbeat_at: new Date() })
       .where('id', '=', sessionId)
       .execute();
+    if (session.channel_id) return this.token(sessionId, liveResource(session.channel_id));
     await this.saveProgress(session, positionSeconds);
-    return this.token(sessionId, session.media_asset_id);
+    return this.token(sessionId, session.media_asset_id!);
   }
 
   async stop(viewer: Viewer, sessionId: string, positionSeconds: number | undefined) {
     const session = await this.owned(viewer, sessionId);
     if (session.ended_at) return;
-    if (positionSeconds !== undefined) await this.saveProgress(session, positionSeconds);
+    if (positionSeconds !== undefined && !session.channel_id) {
+      await this.saveProgress(session, positionSeconds);
+    }
     await this.end(sessionId, 'stopped');
+  }
+
+  /**
+   * Abre a sessão sob o limite de telas da conta: inícios da mesma conta são serializados, e o
+   * mesmo login assiste uma coisa por vez (vídeo ou canal).
+   */
+  private async openSession(
+    viewer: Viewer,
+    authSessionId: string,
+    target:
+      | {
+          media_asset_id: string;
+          license_id: string;
+          title_id: string;
+          season_number: number | null;
+          episode_number: number | null;
+        }
+      | { channel_id: string; license_id: string },
+  ): Promise<string> {
+    const maxStreams = await this.settings.get('playback.max_concurrent_streams');
+    return this.db.transaction().execute(async (trx) => {
+      // Serializa inícios da mesma conta para o limite de telas não ser furado em paralelo.
+      await sql`SELECT pg_advisory_xact_lock(hashtextextended(${`playback:${viewer.userId}`}, 0))`.execute(
+        trx,
+      );
+      // O mesmo dispositivo (sessão de login) assiste uma coisa por vez.
+      await trx
+        .updateTable('playback_sessions')
+        .set({ ended_at: new Date(), end_reason: 'replaced' })
+        .where('auth_session_id', '=', authSessionId)
+        .where('ended_at', 'is', null)
+        .execute();
+      const { active } = await trx
+        .selectFrom('playback_sessions')
+        .select(({ fn }) => fn.countAll<string>().as('active'))
+        .where('user_id', '=', viewer.userId)
+        .where('ended_at', 'is', null)
+        .where(
+          'last_heartbeat_at',
+          '>',
+          sql<Date>`now() - make_interval(secs => ${STALE_AFTER_SECONDS})`,
+        )
+        .executeTakeFirstOrThrow();
+      if (Number(active) >= maxStreams) {
+        throw new AppError(
+          HttpStatus.CONFLICT,
+          'STREAM_LIMIT_REACHED',
+          `Sua conta já está assistindo em ${maxStreams} ${maxStreams === 1 ? 'tela' : 'telas'}. Encerre uma delas para continuar.`,
+        );
+      }
+      const row = await trx
+        .insertInto('playback_sessions')
+        .values({
+          user_id: viewer.userId,
+          profile_id: viewer.profileId,
+          auth_session_id: authSessionId,
+          ...target,
+        })
+        .returning('id')
+        .executeTakeFirstOrThrow();
+      return row.id;
+    });
   }
 
   private token(sessionId: string, assetId: string) {
@@ -251,7 +308,7 @@ export class PlaybackService {
   private async owned(viewer: Viewer, sessionId: string) {
     const session = await this.db
       .selectFrom('playback_sessions as p')
-      .innerJoin('media_assets as a', 'a.id', 'p.media_asset_id')
+      .leftJoin('media_assets as a', 'a.id', 'p.media_asset_id')
       .selectAll('p')
       .select('a.duration_seconds')
       .where('p.id', '=', sessionId)
@@ -274,13 +331,14 @@ export class PlaybackService {
   private async saveProgress(
     session: {
       profile_id: string;
-      title_id: string;
+      title_id: string | null;
       season_number: number | null;
       episode_number: number | null;
       duration_seconds: string | null;
     },
     positionSeconds: number,
   ) {
+    if (!session.title_id) return;
     const duration = Number(session.duration_seconds);
     const position = Math.min(Math.max(0, positionSeconds), duration);
     const completed = isCompleted(position, duration);
@@ -288,7 +346,7 @@ export class PlaybackService {
       .insertInto('playback_progress')
       .values({
         profile_id: session.profile_id,
-        title_id: session.title_id,
+        title_id: session.title_id!,
         season_number: session.season_number,
         episode_number: session.episode_number,
         position_seconds: position,
@@ -308,3 +366,6 @@ export class PlaybackService {
       .execute();
   }
 }
+
+/** O token de um canal assina `channel:<id>` (nunca coincide com o id de um vídeo). */
+export const liveResource = (channelId: string) => `channel:${channelId}`;

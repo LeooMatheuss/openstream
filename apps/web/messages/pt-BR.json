@@ -31,7 +31,8 @@
     "profiles": "Perfis",
     "account": "Conta",
     "signOut": "Sair",
-    "history": "Histórico"
+    "history": "Histórico",
+    "live": "Ao vivo"
   },
   "rating": {
     "free": "Livre para todos os públicos",
@@ -224,7 +225,11 @@
     "revoked": "A licença deste título deixou de valer. A reprodução foi interrompida.",
     "ended": "Esta reprodução foi encerrada, talvez por ter sido aberta em outra tela.",
     "unsupported": "Este navegador não consegue reproduzir o vídeo. Atualize-o ou use outro.",
-    "loadFailed": "Não foi possível carregar o vídeo. Tente novamente em instantes."
+    "loadFailed": "Não foi possível carregar o vídeo. Tente novamente em instantes.",
+    "liveBadge": "Ao vivo",
+    "liveRevoked": "A autorização deste canal deixou de valer. A transmissão foi interrompida.",
+    "liveEnded": "Esta transmissão foi encerrada: o canal saiu do ar ou foi aberto em outra tela.",
+    "liveLoadFailed": "Não foi possível carregar o canal. Ele pode estar sem sinal; tente de novo em instantes."
   },
   "license": {
     "source": "Fonte da obra",
@@ -292,5 +297,51 @@
     "previous": "Anterior",
     "next": "Próxima",
     "pageOf": "Página {page} de {total}"
+  },
+  "live": {
+    "title": "Ao vivo",
+    "subtitle": "Canais com autorização de distribuição comprovada.",
+    "guideLink": "Ver a grade de programação",
+    "search": "Buscar canal",
+    "categories": "Categorias",
+    "allCategories": "Todas",
+    "empty": "Nenhum canal ao vivo disponível para este perfil.",
+    "noResults": "Nenhum canal encontrado.",
+    "favorite": "Favorito",
+    "addFavorite": "Favoritar",
+    "unfavorite": "Favoritado",
+    "now": "Agora",
+    "next": "A seguir",
+    "onNow": "Passando agora",
+    "schedule": "Programação",
+    "noGuide": "Sem guia de programação.",
+    "back": "Voltar aos canais",
+    "notFound": "Canal não encontrado ou indisponível para este perfil.",
+    "preparing": "Sintonizando o canal…",
+    "liveNow": "Ao vivo agora",
+    "seeAll": "Ver todos",
+    "guideTitle": "Grade de programação",
+    "earlier": "Antes",
+    "later": "Depois",
+    "channel": "Canal",
+    "health": {
+      "unknown": "Sem leitura",
+      "online": "No ar",
+      "unstable": "Sinal instável",
+      "offline": "Sem sinal"
+    },
+    "category": {
+      "news": "Notícias",
+      "sports": "Esportes",
+      "kids": "Infantil",
+      "education": "Educação",
+      "culture": "Cultura",
+      "music": "Música",
+      "entertainment": "Entretenimento",
+      "documentary": "Documentários",
+      "religion": "Religião",
+      "government": "Governo e utilidade pública",
+      "other": "Outros"
+    }
   }
 }

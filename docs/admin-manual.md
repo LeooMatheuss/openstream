@@ -10,11 +10,11 @@ Painel: `http://localhost:3001` (em produção, publique em um endereço separad
 
 ## Funções
 
-| Função                  | Pode                                                                                                       |
-| ----------------------- | ---------------------------------------------------------------------------------------------------------- |
-| Espectador (`viewer`)   | Usar o app web; sem acesso ao painel                                                                       |
-| Suporte (`support`)     | Consultar usuários, auditoria, catálogo e licenças                                                         |
-| Administrador (`admin`) | Tudo: bloquear, encerrar sessões, alterar funções e configurações, gerenciar o catálogo, licenças e vídeos |
+| Função                  | Pode                                                                                                             |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| Espectador (`viewer`)   | Usar o app web; sem acesso ao painel                                                                             |
+| Suporte (`support`)     | Consultar usuários, auditoria, catálogo, licenças e canais ao vivo                                               |
+| Administrador (`admin`) | Tudo: bloquear, encerrar sessões, alterar funções e configurações, gerenciar catálogo, licenças, vídeos e canais |
 
 O sistema não permite remover o último administrador ativo nem que um administrador bloqueie a si mesmo.
 Mudanças de função valem em até 60 s (cache de permissões).
@@ -101,3 +101,26 @@ No título (Catálogo), **Vídeo** abre a mídia do título:
 
 Ações auditadas: `media.upload_started`, `media.uploaded`, `media.archive_import_started`, `media.deleted`,
 `media.subtitle_added`, `media.subtitle_removed`.
+
+## Ao vivo
+
+Só entram canais com **origem identificada e autorização de distribuição comprovada**. Não há importação de
+listas IPTV.
+
+1. **Ao vivo → Novo canal**: nome, categoria, país, idioma, classificação e a fonte:
+   - **O parceiro envia o sinal** (SRT ou RTMP, H.264 e AAC): depois de criar, use **Gerar chave de envio** e
+     passe ao parceiro o endereço com a chave. Ela aparece **uma única vez**; trocar a chave derruba o envio atual.
+   - **HLS oficial**: endereço `https` público publicado pelo detentor dos direitos. Endereços internos são recusados.
+2. **Nova licença** (no canal): o documento que comprova a autorização, territórios e vigência. Outra pessoa aprova.
+3. **Publicar**: só com fonte completa e licença aprovada e vigente. O canal aparece no app para perfis dentro da
+   classificação.
+4. **Guia**: endereço XMLTV (lido a cada 6 horas; **Atualizar agora** força a leitura) ou **Enviar arquivo XMLTV**.
+   Se o arquivo tiver vários canais, informe o identificador do canal no XMLTV.
+5. **Saúde**: o worker lê o sinal a cada 30 s — **No ar**, **Instável** (erros ou menos de 64 kbps) ou
+   **Sem sinal** —, com taxa e resolução. As leituras ficam 30 dias.
+6. **Suspender** (com motivo): tira o canal do app, derruba o sinal e encerra quem estiver assistindo.
+   Revogar a licença tem o mesmo efeito para quem assiste. Só rascunhos sem licenças podem ser excluídos.
+
+Ações auditadas: `live.channel_created`, `live.channel_updated`, `live.stream_key_rotated`,
+`live.channel_published`, `live.channel_suspended`, `live.channel_deleted`, `live.logo_updated`,
+`live.guide_imported`.

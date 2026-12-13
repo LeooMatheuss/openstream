@@ -65,8 +65,8 @@ export class LicensesAdminController {
     @Body() dto: CreateLicenseDto,
     @ReqMeta() meta: RequestMeta,
   ): Promise<LicenseDetailDto> {
-    const { titleId, ...input } = dto;
-    return this.licenses.create(auth.userId, titleId, input, meta);
+    const { titleId, channelId, ...input } = dto;
+    return this.licenses.create(auth.userId, { titleId, channelId }, input, meta);
   }
 
   @Get(':id')
