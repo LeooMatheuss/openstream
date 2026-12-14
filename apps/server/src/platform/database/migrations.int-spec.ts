@@ -1,4 +1,4 @@
-import { sql, type Kysely } from 'kysely';
+import { sql, type Kysely, type RawBuilder } from 'kysely';
 import { inject, describe, expect, it } from 'vitest';
 import { createDatabase } from './database.js';
 import { migrations } from './migrations/index.js';
@@ -22,8 +22,8 @@ describe('migrations', () => {
   it('0009 apaga o que era do ao vivo e mantém o que é de títulos', async () => {
     const db = createDatabase(inject('databaseUrl'), 1) as unknown as Kysely<unknown>;
     const migrator = createMigrator(db);
-    const count = async (query: string) =>
-      Number((await sql<{ n: string }>`${sql.raw(query)}`.execute(db)).rows[0]!.n);
+    const count = async (query: RawBuilder<{ n: string }>) =>
+      Number((await query.execute(db)).rows[0]!.n);
     try {
       expect(assertMigrationResult(await migrator.migrateDown())).toEqual([
         'Down 0009_remove_live: Success',
@@ -65,15 +65,17 @@ describe('migrations', () => {
 
       assertMigrationResult(await migrator.migrateToLatest());
 
-      expect(await count(`SELECT count(*) AS n FROM licenses`)).toBe(1);
-      expect(await count(`SELECT count(*) AS n FROM moderation_reports`)).toBe(1);
-      expect(await count(`SELECT count(*) AS n FROM playback_daily_stats`)).toBe(1);
-      expect(await count(`SELECT count(*) AS n FROM jobs WHERE type LIKE 'live.%'`)).toBe(0);
-      expect(await count(`SELECT count(*) AS n FROM jobs`)).toBe(1);
-      expect(await count(`SELECT count(*) AS n FROM permissions WHERE key LIKE 'live.%'`)).toBe(0);
+      expect(await count(sql`SELECT count(*) AS n FROM licenses`)).toBe(1);
+      expect(await count(sql`SELECT count(*) AS n FROM moderation_reports`)).toBe(1);
+      expect(await count(sql`SELECT count(*) AS n FROM playback_daily_stats`)).toBe(1);
+      expect(await count(sql`SELECT count(*) AS n FROM jobs WHERE type LIKE 'live.%'`)).toBe(0);
+      expect(await count(sql`SELECT count(*) AS n FROM jobs`)).toBe(1);
+      expect(await count(sql`SELECT count(*) AS n FROM permissions WHERE key LIKE 'live.%'`)).toBe(
+        0,
+      );
       expect(
         await count(
-          `SELECT count(*) AS n FROM information_schema.tables WHERE table_name IN
+          sql`SELECT count(*) AS n FROM information_schema.tables WHERE table_name IN
            ('live_channels', 'live_health_checks', 'channel_programs', 'profile_favorite_channels')`,
         ),
       ).toBe(0);
