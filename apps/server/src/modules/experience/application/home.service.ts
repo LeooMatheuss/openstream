@@ -5,7 +5,6 @@ import {
   type HomeRow,
   type TitleCard,
 } from '../../catalog/application/catalog-query.service.js';
-import { LiveCatalog } from '../../live/application/live-catalog.service.js';
 import { PlaybackAvailability } from '../../playback/application/playback-availability.service.js';
 import { PersonalService, type ContinueEntry } from './personal.service.js';
 import { RecommendationService } from './recommendations.service.js';
@@ -15,11 +14,10 @@ const ROW_SIZE = 20;
 export interface HomePage {
   continueWatching: (Omit<ContinueEntry, 'titleId'> & { title: TitleCard })[];
   rows: HomeRow[];
-  liveNow: Awaited<ReturnType<LiveCatalog['onAirNow']>>;
 }
 
 /**
- * Página inicial do perfil: continuar assistindo, canais no ar agora, minha lista, o que dá para assistir aqui e
+ * Página inicial do perfil: continuar assistindo, minha lista, o que dá para assistir aqui e
  * recomendações, seguidos das fileiras gerais do catálogo. Fileiras vazias não aparecem.
  */
 @Injectable()
@@ -29,19 +27,16 @@ export class HomeService {
     private readonly personal: PersonalService,
     private readonly recommendations: RecommendationService,
     private readonly playback: PlaybackAvailability,
-    private readonly live: LiveCatalog,
   ) {}
 
   async home(viewer: Viewer): Promise<HomePage> {
-    const [continueEntries, listIds, availableIds, recommendedIds, seedId, liveNow] =
-      await Promise.all([
-        this.personal.continueWatching(viewer),
-        this.personal.listIds(viewer, ROW_SIZE),
-        this.playback.allAvailableTitleIds(),
-        this.recommendations.forProfile(viewer, ROW_SIZE),
-        this.recommendations.lastWatched(viewer),
-        this.live.onAirNow(viewer, ROW_SIZE),
-      ]);
+    const [continueEntries, listIds, availableIds, recommendedIds, seedId] = await Promise.all([
+      this.personal.continueWatching(viewer),
+      this.personal.listIds(viewer, ROW_SIZE),
+      this.playback.allAvailableTitleIds(),
+      this.recommendations.forProfile(viewer, ROW_SIZE),
+      this.recommendations.lastWatched(viewer),
+    ]);
     const continueCards = new Map(
       (
         await this.catalog.cardsFor(
@@ -85,6 +80,6 @@ export class HomeService {
       }
     }
     rows.push(...(await this.catalog.generalRows(viewer)));
-    return { continueWatching, rows, liveNow };
+    return { continueWatching, rows };
   }
 }

@@ -68,12 +68,7 @@ export default function ModerationReportPage() {
   const path = { params: { path: { id } } };
   const open = r.status === 'open' || r.status === 'in_review';
   const manage = admin.can('moderation.manage');
-  const actions: Action[] =
-    r.subject.kind === 'title'
-      ? ['title_hidden', 'license_suspended']
-      : ['channel_suspended', 'license_suspended'];
-  const subjectHref =
-    r.subject.kind === 'title' ? `/catalogo/${r.subject.id}` : `/ao-vivo/${r.subject.id}`;
+  const actions: Action[] = ['title_hidden', 'license_suspended'];
 
   const claim = () =>
     run(
@@ -134,8 +129,8 @@ export default function ModerationReportPage() {
       <div className="flex flex-wrap items-center gap-3">
         <h1 className="text-2xl font-bold">
           {KIND_LABELS[r.kind]}:{' '}
-          <Link href={subjectHref} className="hover:underline">
-            {r.subject.name}
+          <Link href={`/catalogo/${r.title.id}`} className="hover:underline">
+            {r.title.name}
           </Link>
         </h1>
         <ModerationStatus status={r.status} />
@@ -155,13 +150,12 @@ export default function ModerationReportPage() {
           <dd>{REASON_LABELS[r.reason] ?? r.reason}</dd>
           <dt className="text-muted">Conteúdo</dt>
           <dd>
-            {r.subject.kind === 'title' ? 'Título' : 'Canal ao vivo'} · situação atual:{' '}
-            {r.subject.status}
-            {r.subject.playableLicenseId ? (
+            Título · situação atual: {r.title.status}
+            {r.title.playableLicenseId ? (
               <>
                 {' '}
                 ·{' '}
-                <Link href={`/licencas/${r.subject.playableLicenseId}`} className="underline">
+                <Link href={`/licencas/${r.title.playableLicenseId}`} className="underline">
                   licença valendo
                 </Link>
               </>

@@ -26,7 +26,7 @@ transmissão sem autorização comprovada.
 
 Estados: **Pendente de verificação**, **Aprovada**, **Aprovada com restrições**, **Expirada**, **Suspensa**,
 **Removida** (e Rascunho e Recusada no fluxo interno). Um vídeo só toca com licença aprovada, vigente, que
-autorize streaming e hospedagem na região da instância; um canal ao vivo, com streaming autorizado.
+autorize streaming e hospedagem na região da instância.
 
 ## Revisão periódica
 
@@ -36,7 +36,7 @@ autorize streaming e hospedagem na região da instância; um canal ao vivo, com 
 
 ## Denúncias
 
-Quem assiste pode denunciar um título ou canal pelo botão **Denunciar** (direitos autorais, conteúdo
+Quem assiste pode denunciar um título pelo botão **Denunciar** (direitos autorais, conteúdo
 impróprio, classificação indicativa errada, não funciona, outro motivo). A equipe de moderação analisa em até
 **7 dias** e avisa o resultado por e-mail.
 
@@ -49,7 +49,7 @@ impróprio, classificação indicativa errada, não funciona, outro motivo). A e
    confirmados são apagados em 7 dias.
 3. A moderação responde em até **48 horas**. Durante a análise, pode retirar o conteúdo **cautelarmente**.
    Nenhum conteúdo sai do ar só porque um formulário foi enviado.
-4. Procedente: o conteúdo continua fora do ar (título oculto, canal suspenso ou licença suspensa/revogada).
+4. Procedente: o conteúdo continua fora do ar (título oculto ou licença suspensa/revogada).
    Improcedente: a retirada cautelar é desfeita. O titular recebe a decisão por e-mail.
 
 Pedidos falsos ou de má-fé podem ter consequências legais para quem os envia.

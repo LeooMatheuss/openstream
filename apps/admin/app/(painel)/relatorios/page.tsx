@@ -1,6 +1,6 @@
 'use client';
 
-import { Card, SelectField, TextField } from '@openstream/ui';
+import { Card, TextField } from '@openstream/ui';
 import { useState } from 'react';
 import { useAdmin } from '@/components/admin-context';
 import { API_URL } from '@/lib/api';
@@ -11,7 +11,6 @@ const link = 'mt-4 inline-block text-sm font-semibold text-accent-hover hover:un
 export default function ReportsPage() {
   const admin = useAdmin();
   const [month, setMonth] = useState(thisMonth);
-  const [kind, setKind] = useState<'title' | 'channel'>('title');
   const [from, setFrom] = useState(`${thisMonth()}-01`);
   const [to, setTo] = useState(new Date().toLocaleDateString('sv-SE'));
 
@@ -27,8 +26,8 @@ export default function ReportsPage() {
       <Card>
         <h2 className="font-semibold">Reproduções por mês</h2>
         <p className="mt-1 text-sm text-muted">
-          Por título ou canal: reproduções, horas assistidas e qualidade. Vem dos totais diários,
-          guardados por 25 meses.
+          Por título: reproduções, horas assistidas e qualidade. Vem dos totais diários, guardados
+          por 25 meses.
         </p>
         <div className="mt-3 flex flex-wrap gap-4">
           <div className="w-44">
@@ -39,22 +38,9 @@ export default function ReportsPage() {
               onChange={(e) => setMonth(e.target.value)}
             />
           </div>
-          <div className="w-44">
-            <SelectField
-              label="Conteúdo"
-              value={kind}
-              onChange={(e) => setKind(e.target.value as 'title' | 'channel')}
-            >
-              <option value="title">Títulos</option>
-              <option value="channel">Canais ao vivo</option>
-            </SelectField>
-          </div>
         </div>
         {month && (
-          <a
-            className={link}
-            href={`${API_URL}/v1/admin/reports/plays.csv?month=${month}&kind=${kind}`}
-          >
+          <a className={link} href={`${API_URL}/v1/admin/reports/plays.csv?month=${month}`}>
             Baixar CSV
           </a>
         )}

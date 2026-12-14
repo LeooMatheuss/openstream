@@ -1,6 +1,7 @@
 # ADR 0023 — Moderação, denúncias e pedidos de retirada
 
 - Estado: aceito (2026-12-12)
+- Atualização: na Fase 10, as denúncias passaram a ser só de títulos e a ação `channel_suspended` saiu ([ADR 0034](0034-plataforma-somente-sob-demanda.md)).
 
 ## Contexto
 

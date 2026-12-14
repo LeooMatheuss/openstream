@@ -58,14 +58,12 @@ export default function MonitoringPage() {
                 {data.sessions.map((s) => (
                   <tr key={s.id}>
                     <td className="px-4 py-3">
-                      {s.subject.name}
-                      <span className="text-muted">
-                        {s.subject.kind === 'channel'
-                          ? ' · ao vivo'
-                          : s.seasonNumber
-                            ? ` · T${s.seasonNumber}E${s.episodeNumber}`
-                            : ''}
-                      </span>
+                      {s.title.name}
+                      {s.seasonNumber && (
+                        <span className="text-muted">
+                          {` · T${s.seasonNumber}E${s.episodeNumber}`}
+                        </span>
+                      )}
                     </td>
                     <td className="px-4 py-3 text-muted">{formatDate(s.startedAt)}</td>
                     <td className="px-4 py-3 text-right">

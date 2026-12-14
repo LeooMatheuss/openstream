@@ -1,6 +1,7 @@
 # ADR 0024 — Revisão do modelo de licenças: permissões, exclusões, suspensão e estados
 
 - Estado: aceito (2026-12-12). Complementa a [ADR 0015](0015-modelo-de-licencas.md).
+- Atualização: na Fase 10, licenças passaram a ser só de títulos (sempre com streaming e hospedagem) ([ADR 0034](0034-plataforma-somente-sob-demanda.md)).
 
 ## Contexto
 

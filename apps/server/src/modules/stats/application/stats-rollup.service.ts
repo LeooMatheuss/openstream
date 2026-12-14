@@ -70,10 +70,8 @@ export class StatsRollup {
             .selectFrom('playback_sessions as s')
             .select([
               sql<string>`${day}::date`.as('day'),
-              sql<
-                'title' | 'channel'
-              >`CASE WHEN s.channel_id IS NULL THEN 'title' ELSE 'channel' END`.as('subject_kind'),
-              sql<string>`coalesce(s.title_id, s.channel_id)`.as('subject_id'),
+              sql<'title'>`'title'`.as('subject_kind'),
+              's.title_id as subject_id',
               sql<number>`count(*)::int`.as('plays'),
               sql<number>`count(DISTINCT s.profile_id)::int`.as('profiles'),
               sql<string>`round(sum(${watched}))::bigint`.as('watch_seconds'),
@@ -83,8 +81,7 @@ export class StatsRollup {
             ])
             .where('s.started_at', '>=', from)
             .where('s.started_at', '<', to)
-            .groupBy(sql`coalesce(s.title_id, s.channel_id)`)
-            .groupBy(sql`s.channel_id IS NULL`),
+            .groupBy('s.title_id'),
         )
         .execute();
 

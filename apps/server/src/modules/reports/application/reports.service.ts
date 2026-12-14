@@ -19,20 +19,15 @@ export class ReportsService {
     this.timeZone = config.APP_TIME_ZONE;
   }
 
-  /** Reproduções por título ou canal no mês (AAAA-MM), a partir dos agregados diários. */
-  async plays(month: string, kind: 'title' | 'channel') {
+  /** Reproduções por título no mês (AAAA-MM), a partir dos agregados diários. */
+  async plays(month: string) {
     const from = `${month}-01`;
     const rows = await this.db
       .selectFrom('playback_daily_stats as d')
-      .leftJoin('titles as t', (j) =>
-        j.onRef('t.id', '=', 'd.subject_id').on('d.subject_kind', '=', 'title'),
-      )
-      .leftJoin('live_channels as c', (j) =>
-        j.onRef('c.id', '=', 'd.subject_id').on('d.subject_kind', '=', 'channel'),
-      )
+      .leftJoin('titles as t', 't.id', 'd.subject_id')
       .select([
         'd.subject_id',
-        sql<string>`coalesce(c.name, (
+        sql<string>`coalesce((
           SELECT l.title FROM title_localizations l WHERE l.title_id = t.id AND l.locale = ${this.locale}
         ), t.original_title, '(removido)')`.as('name'),
         sql<string>`sum(d.plays)`.as('plays'),
@@ -46,16 +41,15 @@ export class ReportsService {
         sql<string>`sum(d.rebuffer_plays)`.as('rebuffer_plays'),
         sql<string>`sum(d.error_plays)`.as('error_plays'),
       ])
-      .where('d.subject_kind', '=', kind)
       .where('d.day', '>=', from)
       .where('d.day', '<', sql<string>`(${from}::date + interval '1 month')::date`)
-      .groupBy(['d.subject_id', 'c.name', 't.id', 't.original_title'])
+      .groupBy(['d.subject_id', 't.id', 't.original_title'])
       .orderBy(sql`sum(d.plays)`, 'desc')
       .execute();
     return {
       header: [
         'month',
-        `${kind}_id`,
+        'title_id',
         'name',
         'plays',
         'peak_daily_profiles',
@@ -91,9 +85,8 @@ export class ReportsService {
       header: [
         'situation',
         'license_id',
-        'subject_kind',
-        'subject_id',
-        'subject_name',
+        'title_id',
+        'title_name',
         'licensor',
         'status',
         'valid_until',
@@ -103,9 +96,8 @@ export class ReportsService {
         items.map((i) => [
           situation,
           i.id,
-          i.subject.kind,
-          i.subject.id,
-          i.subject.name,
+          i.title.id,
+          i.title.name,
           i.licensor,
           i.status,
           i.validUntil,
@@ -120,15 +112,13 @@ export class ReportsService {
     const rows = await this.db
       .selectFrom('moderation_reports as r')
       .leftJoin('titles as t', 't.id', 'r.title_id')
-      .leftJoin('live_channels as c', 'c.id', 'r.channel_id')
       .select([
         'r.id',
         'r.kind',
         'r.reason',
         'r.status',
         'r.title_id',
-        'r.channel_id',
-        sql<string>`coalesce(c.name, (
+        sql<string>`coalesce((
           SELECT l.title FROM title_localizations l WHERE l.title_id = t.id AND l.locale = ${this.locale}
         ), t.original_title, '(removido)')`.as('name'),
         'r.created_at',
@@ -158,9 +148,8 @@ export class ReportsService {
         'kind',
         'reason',
         'status',
-        'subject_kind',
-        'subject_id',
-        'subject_name',
+        'title_id',
+        'title_name',
         'created_at',
         'confirmed_at',
         'due_at',
@@ -174,8 +163,7 @@ export class ReportsService {
         r.kind,
         r.reason,
         r.status,
-        r.title_id ? 'title' : 'channel',
-        r.title_id ?? r.channel_id,
+        r.title_id,
         r.name,
         r.created_at,
         r.confirmed_at,

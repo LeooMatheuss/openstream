@@ -20,7 +20,6 @@ function NewLicense() {
   const router = useRouter();
   const params = useSearchParams();
   const titleId = params.get('titleId') ?? '';
-  const channelId = titleId ? '' : (params.get('channelId') ?? '');
   const [titleName, setTitleName] = useState<string | null>(null);
   const [initial, setInitial] = useState<LicenseInput | null>(null);
   const [busy, setBusy] = useState(false);
@@ -33,25 +32,17 @@ function NewLicense() {
   }, []);
 
   useEffect(() => {
-    if (titleId) {
-      unwrap(api.GET('/v1/admin/catalog/titles/{id}', { params: { path: { id: titleId } } }))
-        .then((t) => setTitleName(t.title))
-        .catch((e) => setError(errorMessage(e)));
-    } else if (channelId) {
-      unwrap(api.GET('/v1/admin/live/channels/{id}', { params: { path: { id: channelId } } }))
-        .then((c) => setTitleName(c.name))
-        .catch((e) => setError(errorMessage(e)));
-    }
-  }, [titleId, channelId]);
+    if (!titleId) return;
+    unwrap(api.GET('/v1/admin/catalog/titles/{id}', { params: { path: { id: titleId } } }))
+      .then((t) => setTitleName(t.title))
+      .catch((e) => setError(errorMessage(e)));
+  }, [titleId]);
 
   async function create(input: LicenseInput) {
     setBusy(true);
     setError(null);
     try {
-      const subject = titleId ? { titleId } : { channelId };
-      const license = await unwrap(
-        api.POST('/v1/admin/licenses', { body: { ...input, ...subject } }),
-      );
+      const license = await unwrap(api.POST('/v1/admin/licenses', { body: { ...input, titleId } }));
       router.push(`/licencas/${license.id}`);
     } catch (e) {
       setError(errorMessage(e));
@@ -59,20 +50,15 @@ function NewLicense() {
     }
   }
 
-  if (!titleId && !channelId) {
+  if (!titleId) {
     return (
-      <Alert tone="error">
-        Escolha o título em Catálogo (ou o canal em Ao vivo) e use “Nova licença” na página dele.
-      </Alert>
+      <Alert tone="error">Escolha o título em Catálogo e use “Nova licença” na página dele.</Alert>
     );
   }
   return (
     <div className="space-y-6">
-      <Link
-        href={titleId ? `/catalogo/${titleId}` : `/ao-vivo/${channelId}`}
-        className="text-sm text-muted hover:text-fg"
-      >
-        ← {titleId ? 'Voltar ao título' : 'Voltar ao canal'}
+      <Link href={`/catalogo/${titleId}`} className="text-sm text-muted hover:text-fg">
+        ← Voltar ao título
       </Link>
       <h1 className="text-2xl font-bold">Nova licença{titleName && `: ${titleName}`}</h1>
       <p className="max-w-3xl text-sm text-muted">

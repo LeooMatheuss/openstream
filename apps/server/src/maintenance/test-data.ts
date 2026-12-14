@@ -1,5 +1,5 @@
 import type { Db } from '../platform/database/database.js';
-import { removeOrphanFixturePeople, removeTitlesAndChannels, removeUsers } from './removal.js';
+import { removeOrphanFixturePeople, removeTitles, removeUsers } from './removal.js';
 
 /** Ids do TMDB reservados aos títulos fictícios das fixtures de teste. */
 export const FIXTURE_IDS = [
@@ -18,8 +18,8 @@ const TEST_ACCOUNT_PATTERNS = ['e2e-%', 'carga-%@exemplo.org'];
 
 /**
  * Remove os dados que os testes deixam no banco de desenvolvimento: as contas de teste (com perfis,
- * sessões e histórico), as denúncias que elas abriram, os canais que elas cadastraram (com licenças e guia) e os títulos fictícios
- * das fixtures (com licenças e vídeos). Dados de demonstração (`demo_records`) nunca entram.
+ * sessões e histórico), as denúncias que elas abriram e os títulos fictícios das fixtures (com
+ * licenças e vídeos). Dados de demonstração (`demo_records`) nunca entram.
  * Retorna os totais e os prefixos do S3 a apagar.
  */
 export async function removeTestData(db: Db) {
@@ -40,13 +40,6 @@ export async function removeTestData(db: Db) {
       )
       .execute();
     const userIds = users.map((u) => u.id);
-    const channels = userIds.length
-      ? await trx
-          .selectFrom('live_channels')
-          .select('id')
-          .where('created_by', 'in', userIds)
-          .execute()
-      : [];
     const titles = await trx
       .selectFrom('title_external_ids')
       .select('title_id')
@@ -54,7 +47,6 @@ export async function removeTestData(db: Db) {
       .where('external_id', 'in', FIXTURE_IDS)
       .execute();
     const titleIds = titles.map((t) => t.title_id);
-    const channelIds = channels.map((c) => c.id);
     // Denúncias feitas pelos testes (por conta de teste ou pelo formulário público com e-mail de teste).
     const reports = await trx
       .deleteFrom('moderation_reports')
@@ -65,11 +57,10 @@ export async function removeTestData(db: Db) {
         ]),
       )
       .executeTakeFirst();
-    const prefixes = await removeTitlesAndChannels(trx, { titleIds, channelIds });
+    const prefixes = await removeTitles(trx, titleIds);
     const removedUsers = await removeUsers(trx, userIds);
     return {
       users: removedUsers,
-      channels: channelIds.length,
       titles: titleIds.length,
       reports: Number(reports.numDeletedRows),
       prefixes,
@@ -88,7 +79,10 @@ export async function removeFixtureTitles(db: Db) {
       .where('source', '=', 'tmdb')
       .where('external_id', 'in', FIXTURE_IDS)
       .execute();
-    return removeTitlesAndChannels(trx, { titleIds: rows.map((r) => r.title_id), channelIds: [] });
+    return removeTitles(
+      trx,
+      rows.map((r) => r.title_id),
+    );
   });
   await removeOrphanFixturePeople(db);
   return prefixes;

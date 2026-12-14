@@ -210,7 +210,7 @@ describe('denúncias e moderação', () => {
       .set(mod)
       .expect(200);
     expect(claimed.body.status).toBe('in_review');
-    expect(claimed.body.subject.playableLicenseId).toBe(licenseId);
+    expect(claimed.body.title.playableLicenseId).toBe(licenseId);
 
     // Moderação não aprova licenças, mas suspende pela denúncia (a licença fica vinculada).
     await ctx.http
@@ -387,7 +387,7 @@ describe('denúncias e moderação', () => {
       .set(mod)
       .send({ action: 'channel_suspended', reason: 'cautelar' })
       .expect(400);
-    expect(wrong.body.code).toBe('ACTION_NOT_APPLICABLE');
+    expect(wrong.body.code).toBe('VALIDATION_FAILED');
     await ctx.http
       .post(`/v1/admin/moderation/reports/${item.id}/action`)
       .set(mod)
@@ -500,7 +500,7 @@ describe('licença completa', () => {
     let pending = (await ctx.http.get('/v1/admin/licenses/pending').set(ana).expect(200)).body;
     expect(pending.expiring.map((l: { id: string }) => l.id)).toEqual([good]);
     expect(pending.reviewOverdue.map((l: { id: string }) => l.id)).toEqual([good]);
-    expect(pending.expiring[0].subject).toMatchObject({ kind: 'title', id: title });
+    expect(pending.expiring[0].title).toMatchObject({ id: title });
 
     const noReason = await ctx.http
       .post(`/v1/admin/licenses/${good}/suspend`)
@@ -592,7 +592,7 @@ describe('estatísticas, relatórios e integrações', () => {
     const monitor = (await ctx.http.get('/v1/admin/stats/playback').set(ana).expect(200)).body;
     expect(monitor.sessions).toHaveLength(1);
     expect(monitor.sessions[0]).toMatchObject({
-      subject: { kind: 'title', id: title },
+      title: { id: title },
       startupMs: 1200,
       height: 360,
     });
@@ -621,12 +621,12 @@ describe('estatísticas, relatórios e integrações', () => {
       errorRatio: 1,
     });
     expect(dash.licensesByState).toEqual({ approved: 1 });
-    expect(dash.streamsNow).toEqual({ titles: 0, channels: 0 });
+    expect(dash.streamsNow).toBe(0);
     expect(dash.moderation).toEqual({ pending: 0, overdue: 0, interim: 0 });
 
     const month = dash.today.slice(0, 7);
     const csv = await ctx.http
-      .get(`/v1/admin/reports/plays.csv?month=${month}&kind=title`)
+      .get(`/v1/admin/reports/plays.csv?month=${month}`)
       .set(ana)
       .expect(200);
     expect(csv.headers['content-type']).toContain('text/csv');
@@ -638,9 +638,15 @@ describe('estatísticas, relatórios e integrações', () => {
       'month,title_id,name,plays,peak_daily_profiles,watch_hours,avg_startup_ms,rebuffer_plays,error_plays',
     );
     expect(lines[1]).toContain(`${month},${title},`);
-    await ctx.http.get('/v1/admin/reports/plays.csv?month=2026-13&kind=title').set(ana).expect(400);
+    await ctx.http.get('/v1/admin/reports/plays.csv?month=2026-13').set(ana).expect(400);
 
-    await ctx.http.get('/v1/admin/reports/license-pending.csv').set(ana).expect(200);
+    const pendingCsv = await ctx.http
+      .get('/v1/admin/reports/license-pending.csv')
+      .set(ana)
+      .expect(200);
+    expect(pendingCsv.text.replace(/^\uFEFF/, '').split('\r\n')[0]).toBe(
+      'situation,license_id,title_id,title_name,licensor,status,valid_until,review_due_on',
+    );
     const mod = await ctx.http
       .get(`/v1/admin/reports/moderation.csv?from=${dash.today}&to=${dash.today}`)
       .set(ana)
@@ -682,7 +688,6 @@ describe('estatísticas, relatórios e integrações', () => {
       'search',
       'storage',
       'smtp',
-      'mediamtx',
     ]);
     expect(integrations.find((i) => i.key === 'storage')?.state).toBe('ok');
     expect(integrations.find((i) => i.key === 'search')?.state).toBe('ok');

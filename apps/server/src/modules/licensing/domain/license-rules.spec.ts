@@ -11,7 +11,6 @@ import {
 
 const approved: LicenseTerms = {
   status: 'approved',
-  subject: 'title',
   allowsStreaming: true,
   allowsHosting: true,
   validFrom: '2026-01-01',
@@ -42,11 +41,6 @@ describe('playabilityProblem', () => {
     [{ territories: ['PT'] }, 'territory'],
   ])('recusa %o', (change, problem) => {
     expect(playabilityProblem({ ...approved, ...change }, '2026-06-15', 'BR')).toBe(problem);
-  });
-
-  it('canal ao vivo não depende da permissão de hospedagem', () => {
-    const live = { ...approved, subject: 'channel' as const, allowsHosting: false };
-    expect(playabilityProblem(live, '2026-06-15', 'BR')).toBeNull();
   });
 
   it('aceita vigência sem fim e território mundial', () => {

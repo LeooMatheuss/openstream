@@ -11,8 +11,8 @@ import { useErrorMessage } from '@/lib/use-error-message';
 const REASONS = ['copyright', 'inappropriate', 'wrong_rating', 'broken', 'other'] as const;
 type Reason = (typeof REASONS)[number];
 
-/** Denúncia de um título ou canal pelo perfil escolhido. Vai para a fila da moderação. */
-export function ReportButton({ titleId, channelId }: { titleId?: string; channelId?: string }) {
+/** Denúncia de um título pelo perfil escolhido. Vai para a fila da moderação. */
+export function ReportButton({ titleId }: { titleId: string }) {
   const t = useTranslations('report');
   const errorMessage = useErrorMessage();
   const dialog = useRef<HTMLDialogElement>(null);
@@ -31,7 +31,7 @@ export function ReportButton({ titleId, channelId }: { titleId?: string; channel
         api.POST('/v1/reports', {
           body: {
             reason,
-            ...(titleId ? { titleId } : { channelId }),
+            titleId,
             details: details.trim() || null,
           },
         }),

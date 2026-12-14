@@ -50,30 +50,3 @@ export class StreamController {
     });
   }
 }
-
-/** Canais ao vivo: o HLS do MediaMTX repassado ao player, com o token de reprodução no caminho. */
-@ApiExcludeController()
-@Controller('live-stream')
-export class LiveStreamController {
-  constructor(private readonly delivery: StreamDelivery) {}
-
-  @Get(':token/:channelId/:file')
-  @Public()
-  async file(
-    @Param('token') token: string,
-    @Param('channelId', ParseUUIDPipe) channelId: string,
-    @Param('file') file: string,
-    @Res({ passthrough: true }) res: Response,
-  ): Promise<StreamableFile> {
-    const object = await this.delivery.openLive(token, channelId, file);
-    // Playlists mudam a cada segmento; segmentos podem ficar um pouco no cache do navegador.
-    res.setHeader('Cache-Control', object.playlist ? 'private, no-cache' : 'private, max-age=60');
-    res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
-    if (Buffer.isBuffer(object.body))
-      return new StreamableFile(object.body, { type: object.contentType });
-    return new StreamableFile(object.body, {
-      type: object.contentType,
-      length: object.contentLength,
-    });
-  }
-}

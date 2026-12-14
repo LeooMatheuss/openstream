@@ -1812,14 +1812,6 @@
             }
           },
           {
-            "name": "channelId",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
             "name": "q",
             "required": false,
             "in": "query",
@@ -2676,634 +2668,9 @@
         ]
       }
     },
-    "/v1/admin/live/channels": {
-      "get": {
-        "operationId": "LiveAdmin_list",
-        "parameters": [
-          {
-            "name": "page",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "minimum": 1,
-              "default": 1,
-              "type": "number"
-            }
-          },
-          {
-            "name": "pageSize",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "minimum": 1,
-              "maximum": 100,
-              "default": 25,
-              "type": "number"
-            }
-          },
-          {
-            "name": "q",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "status",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "enum": [
-                "draft",
-                "published",
-                "suspended"
-              ]
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ChannelPageDto"
-                }
-              }
-            }
-          }
-        },
-        "summary": "Listar canais ao vivo",
-        "tags": [
-          "admin"
-        ]
-      },
-      "post": {
-        "operationId": "LiveAdmin_create",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ChannelInputDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ChannelAdminDto"
-                }
-              }
-            }
-          }
-        },
-        "summary": "Cadastrar canal (rascunho)",
-        "tags": [
-          "admin"
-        ]
-      }
-    },
-    "/v1/admin/live/channels/{id}": {
-      "get": {
-        "operationId": "LiveAdmin_detail",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ChannelAdminDto"
-                }
-              }
-            }
-          }
-        },
-        "summary": "Canal: fonte, saúde, licenças e guia",
-        "tags": [
-          "admin"
-        ]
-      },
-      "put": {
-        "operationId": "LiveAdmin_update",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ChannelInputDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ChannelAdminDto"
-                }
-              }
-            }
-          }
-        },
-        "summary": "Editar canal (trocar a fonte derruba o sinal atual)",
-        "tags": [
-          "admin"
-        ]
-      },
-      "delete": {
-        "operationId": "LiveAdmin_remove",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": ""
-          }
-        },
-        "summary": "Excluir canal em rascunho e sem licenças",
-        "tags": [
-          "admin"
-        ]
-      }
-    },
-    "/v1/admin/live/channels/{id}/stream-key": {
-      "post": {
-        "operationId": "LiveAdmin_rotateKey",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/StreamKeyDto"
-                }
-              }
-            }
-          }
-        },
-        "summary": "Gerar ou trocar a chave de envio (mostrada uma única vez)",
-        "tags": [
-          "admin"
-        ]
-      }
-    },
-    "/v1/admin/live/channels/{id}/publish": {
-      "post": {
-        "operationId": "LiveAdmin_publish",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ChannelAdminDto"
-                }
-              }
-            }
-          }
-        },
-        "summary": "Publicar (exige licença aprovada e válida)",
-        "tags": [
-          "admin"
-        ]
-      }
-    },
-    "/v1/admin/live/channels/{id}/suspend": {
-      "post": {
-        "operationId": "LiveAdmin_suspend",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/SuspendChannelDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ChannelAdminDto"
-                }
-              }
-            }
-          }
-        },
-        "summary": "Suspender: tira do app, derruba o sinal e encerra as reproduções",
-        "tags": [
-          "admin"
-        ]
-      }
-    },
-    "/v1/admin/live/channels/{id}/logo": {
-      "put": {
-        "operationId": "LiveAdmin_logo",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/octet-stream": {
-              "schema": {
-                "type": "string",
-                "format": "binary"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ChannelAdminDto"
-                }
-              }
-            }
-          }
-        },
-        "summary": "Enviar logotipo (PNG, JPEG ou WebP, até 1 MB)",
-        "tags": [
-          "admin"
-        ]
-      }
-    },
-    "/v1/admin/live/channels/{id}/guide": {
-      "put": {
-        "operationId": "LiveAdmin_importGuide",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/octet-stream": {
-              "schema": {
-                "type": "string",
-                "format": "binary"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/GuideImportDto"
-                }
-              }
-            }
-          }
-        },
-        "summary": "Importar guia de um arquivo XMLTV (até 20 MB)",
-        "tags": [
-          "admin"
-        ]
-      }
-    },
-    "/v1/admin/live/channels/{id}/guide/sync": {
-      "post": {
-        "operationId": "LiveAdmin_syncGuide",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/GuideImportDto"
-                }
-              }
-            }
-          }
-        },
-        "summary": "Atualizar o guia agora, pelo endereço configurado",
-        "tags": [
-          "admin"
-        ]
-      }
-    },
-    "/v1/live/channels": {
-      "get": {
-        "operationId": "Live_list",
-        "parameters": [
-          {
-            "name": "q",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "category",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "enum": [
-                "news",
-                "sports",
-                "kids",
-                "education",
-                "culture",
-                "music",
-                "entertainment",
-                "documentary",
-                "religion",
-                "government",
-                "other"
-              ]
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/LiveChannelDto"
-                  }
-                }
-              }
-            }
-          }
-        },
-        "summary": "Canais disponíveis ao perfil, com o que passa agora e a seguir",
-        "tags": [
-          "live"
-        ]
-      }
-    },
-    "/v1/live/guide": {
-      "get": {
-        "operationId": "Live_guide",
-        "parameters": [
-          {
-            "name": "from",
-            "required": false,
-            "in": "query",
-            "description": "Início da janela (ISO 8601); padrão: agora",
-            "schema": {
-              "format": "date-time",
-              "type": "string"
-            }
-          },
-          {
-            "name": "hours",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "minimum": 1,
-              "maximum": 24,
-              "default": 6,
-              "type": "number"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/GuideDto"
-                }
-              }
-            }
-          }
-        },
-        "summary": "Grade de programação (janela de até 24 horas)",
-        "tags": [
-          "live"
-        ]
-      }
-    },
-    "/v1/live/channels/{id}": {
-      "get": {
-        "operationId": "Live_detail",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/LiveChannelDetailDto"
-                }
-              }
-            }
-          }
-        },
-        "summary": "Canal: programação das próximas 24 horas e licença",
-        "tags": [
-          "live"
-        ]
-      }
-    },
-    "/v1/live/channels/{id}/logo": {
-      "get": {
-        "operationId": "Live_logo",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "image/png": {
-                "schema": {
-                  "type": "string",
-                  "format": "binary"
-                }
-              },
-              "image/jpeg": {
-                "schema": {
-                  "type": "string",
-                  "format": "binary"
-                }
-              },
-              "image/webp": {
-                "schema": {
-                  "type": "string",
-                  "format": "binary"
-                }
-              }
-            }
-          }
-        },
-        "summary": "Logotipo do canal",
-        "tags": [
-          "live"
-        ]
-      }
-    },
-    "/v1/me/favorite-channels/{channelId}": {
-      "put": {
-        "operationId": "Live_favorite",
-        "parameters": [
-          {
-            "name": "channelId",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": ""
-          }
-        },
-        "summary": "Favoritar canal",
-        "tags": [
-          "live"
-        ]
-      },
-      "delete": {
-        "operationId": "Live_unfavorite",
-        "parameters": [
-          {
-            "name": "channelId",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": ""
-          }
-        },
-        "summary": "Tirar dos favoritos",
-        "tags": [
-          "live"
-        ]
-      }
-    },
     "/v1/reports": {
       "post": {
-        "description": "Erros: REPORT_SUBJECT_REQUIRED, NOT_FOUND.",
+        "description": "Erros: NOT_FOUND.",
         "operationId": "Moderation_report",
         "parameters": [],
         "requestBody": {
@@ -3328,7 +2695,7 @@
             }
           }
         },
-        "summary": "Denunciar um título ou canal",
+        "summary": "Denunciar um título",
         "tags": [
           "moderation"
         ]
@@ -3441,14 +2808,6 @@
           },
           {
             "name": "titleId",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "channelId",
             "required": false,
             "in": "query",
             "schema": {
@@ -3613,7 +2972,7 @@
             }
           }
         },
-        "summary": "Retirar do ar: ocultar título, suspender canal ou suspender a licença",
+        "summary": "Retirar do ar: ocultar o título ou suspender a licença",
         "tags": [
           "admin"
         ]
@@ -3717,7 +3076,7 @@
             }
           }
         },
-        "summary": "Painel: agora, últimos 30 dias, qualidade, licenças, canais e denúncias",
+        "summary": "Painel: agora, últimos 30 dias, qualidade, licenças e denúncias",
         "tags": [
           "admin"
         ]
@@ -3757,18 +3116,6 @@
               "example": "2026-12",
               "type": "string"
             }
-          },
-          {
-            "name": "kind",
-            "required": true,
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "enum": [
-                "title",
-                "channel"
-              ]
-            }
           }
         ],
         "responses": {
@@ -3784,7 +3131,7 @@
             }
           }
         },
-        "summary": "CSV: reproduções por título ou canal no mês",
+        "summary": "CSV: reproduções por título no mês",
         "tags": [
           "admin"
         ]
@@ -3908,39 +3255,6 @@
           }
         },
         "summary": "Iniciar reprodução",
-        "tags": [
-          "playback"
-        ]
-      }
-    },
-    "/v1/playback/sessions/live": {
-      "post": {
-        "description": "Confere perfil, classificação, canal publicado com licença válida e limite de telas. Batimento e encerramento são os mesmos das demais reproduções. Erros: NOT_FOUND, STREAM_LIMIT_REACHED (409), PROFILE_NOT_SELECTED (409).",
-        "operationId": "Playback_startLive",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/StartLivePlaybackDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/LivePlaybackSessionDto"
-                }
-              }
-            }
-          }
-        },
-        "summary": "Assistir um canal ao vivo",
         "tags": [
           "playback"
         ]
@@ -6577,21 +5891,6 @@
           "name"
         ]
       },
-      "LicenseChannelRefDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "name": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "name"
-        ]
-      },
       "LicenseSummaryDto": {
         "type": "object",
         "properties": {
@@ -6599,22 +5898,7 @@
             "type": "string"
           },
           "title": {
-            "nullable": true,
-            "type": "object",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/LicenseTitleRefDto"
-              }
-            ]
-          },
-          "channel": {
-            "nullable": true,
-            "type": "object",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/LicenseChannelRefDto"
-              }
-            ]
+            "$ref": "#/components/schemas/LicenseTitleRefDto"
           },
           "kind": {
             "type": "string",
@@ -6693,6 +5977,7 @@
         },
         "required": [
           "id",
+          "title",
           "kind",
           "licensor",
           "territories",
@@ -6752,16 +6037,9 @@
           "region"
         ]
       },
-      "PendingSubjectDto": {
+      "PendingTitleDto": {
         "type": "object",
         "properties": {
-          "kind": {
-            "type": "string",
-            "enum": [
-              "title",
-              "channel"
-            ]
-          },
           "id": {
             "type": "string"
           },
@@ -6770,7 +6048,6 @@
           }
         },
         "required": [
-          "kind",
           "id",
           "name"
         ]
@@ -6781,8 +6058,8 @@
           "id": {
             "type": "string"
           },
-          "subject": {
-            "$ref": "#/components/schemas/PendingSubjectDto"
+          "title": {
+            "$ref": "#/components/schemas/PendingTitleDto"
           },
           "licensor": {
             "type": "string"
@@ -6809,7 +6086,7 @@
         },
         "required": [
           "id",
-          "subject",
+          "title",
           "licensor",
           "status"
         ]
@@ -6963,11 +6240,7 @@
           },
           "titleId": {
             "type": "string",
-            "description": "Título licenciado (ou channelId)"
-          },
-          "channelId": {
-            "type": "string",
-            "description": "Canal ao vivo licenciado (ou titleId)"
+            "description": "Título licenciado"
           }
         },
         "required": [
@@ -6975,7 +6248,8 @@
           "licensor",
           "territories",
           "validFrom",
-          "allowsStreaming"
+          "allowsStreaming",
+          "titleId"
         ]
       },
       "LicenseTitleDto": {
@@ -7104,22 +6378,7 @@
             "type": "string"
           },
           "title": {
-            "nullable": true,
-            "type": "object",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/LicenseTitleDto"
-              }
-            ]
-          },
-          "channel": {
-            "nullable": true,
-            "type": "object",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/LicenseChannelRefDto"
-              }
-            ]
+            "$ref": "#/components/schemas/LicenseTitleDto"
           },
           "kind": {
             "type": "string",
@@ -7348,6 +6607,7 @@
         },
         "required": [
           "id",
+          "title",
           "kind",
           "licensor",
           "territories",
@@ -7780,846 +7040,10 @@
           "identifier"
         ]
       },
-      "ChannelSummaryDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "name": {
-            "type": "string"
-          },
-          "category": {
-            "type": "string",
-            "enum": [
-              "news",
-              "sports",
-              "kids",
-              "education",
-              "culture",
-              "music",
-              "entertainment",
-              "documentary",
-              "religion",
-              "government",
-              "other"
-            ]
-          },
-          "status": {
-            "type": "string",
-            "enum": [
-              "draft",
-              "published",
-              "suspended"
-            ]
-          },
-          "sourceKind": {
-            "type": "string",
-            "enum": [
-              "push",
-              "pull"
-            ]
-          },
-          "health": {
-            "type": "string",
-            "enum": [
-              "unknown",
-              "online",
-              "unstable",
-              "offline"
-            ]
-          },
-          "healthCheckedAt": {
-            "format": "date-time",
-            "type": "string",
-            "nullable": true
-          },
-          "licensed": {
-            "type": "boolean",
-            "description": "Tem licença aprovada e válida agora"
-          },
-          "logoUrl": {
-            "type": "string",
-            "nullable": true
-          }
-        },
-        "required": [
-          "id",
-          "name",
-          "category",
-          "status",
-          "sourceKind",
-          "health",
-          "licensed"
-        ]
-      },
-      "ChannelPageDto": {
-        "type": "object",
-        "properties": {
-          "items": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ChannelSummaryDto"
-            }
-          },
-          "total": {
-            "type": "number"
-          },
-          "page": {
-            "type": "number"
-          },
-          "pageSize": {
-            "type": "number"
-          }
-        },
-        "required": [
-          "items",
-          "total",
-          "page",
-          "pageSize"
-        ]
-      },
-      "ChannelInputDto": {
-        "type": "object",
-        "properties": {
-          "name": {
-            "type": "string",
-            "maxLength": 120
-          },
-          "description": {
-            "type": "string",
-            "nullable": true
-          },
-          "category": {
-            "type": "string",
-            "enum": [
-              "news",
-              "sports",
-              "kids",
-              "education",
-              "culture",
-              "music",
-              "entertainment",
-              "documentary",
-              "religion",
-              "government",
-              "other"
-            ]
-          },
-          "country": {
-            "type": "string",
-            "example": "BR"
-          },
-          "language": {
-            "type": "string",
-            "example": "pt-BR"
-          },
-          "maturityRatingId": {
-            "type": "string",
-            "nullable": true
-          },
-          "sourceKind": {
-            "type": "string",
-            "enum": [
-              "push",
-              "pull"
-            ],
-            "description": "push: o parceiro envia o sinal; pull: captar um HLS oficial"
-          },
-          "sourceUrl": {
-            "type": "string",
-            "nullable": true,
-            "description": "HLS oficial (https), só para pull"
-          },
-          "epgUrl": {
-            "type": "string",
-            "nullable": true,
-            "description": "Guia XMLTV (http/https)"
-          },
-          "epgChannelId": {
-            "type": "string",
-            "nullable": true,
-            "description": "Identificador do canal no XMLTV"
-          }
-        },
-        "required": [
-          "name",
-          "category",
-          "country",
-          "language",
-          "sourceKind"
-        ]
-      },
-      "IngestDto": {
-        "type": "object",
-        "properties": {
-          "srt": {
-            "type": "string",
-            "description": "Modelo do endereço SRT; CHAVE é substituída pela chave gerada"
-          },
-          "rtmp": {
-            "type": "string",
-            "description": "Modelo do endereço RTMP"
-          }
-        },
-        "required": [
-          "srt",
-          "rtmp"
-        ]
-      },
-      "UpcomingProgramDto": {
-        "type": "object",
-        "properties": {
-          "startsAt": {
-            "format": "date-time",
-            "type": "string"
-          },
-          "endsAt": {
-            "format": "date-time",
-            "type": "string"
-          },
-          "title": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "startsAt",
-          "endsAt",
-          "title"
-        ]
-      },
-      "ChannelLicenseRefDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "status": {
-            "type": "string"
-          },
-          "licensor": {
-            "type": "string"
-          },
-          "validFrom": {
-            "type": "string"
-          },
-          "validUntil": {
-            "type": "string",
-            "nullable": true
-          }
-        },
-        "required": [
-          "id",
-          "status",
-          "licensor",
-          "validFrom"
-        ]
-      },
-      "HealthCheckDto": {
-        "type": "object",
-        "properties": {
-          "checkedAt": {
-            "format": "date-time",
-            "type": "string"
-          },
-          "health": {
-            "type": "string",
-            "enum": [
-              "unknown",
-              "online",
-              "unstable",
-              "offline"
-            ]
-          },
-          "bitrateKbps": {
-            "type": "number",
-            "nullable": true
-          },
-          "width": {
-            "type": "number",
-            "nullable": true
-          },
-          "height": {
-            "type": "number",
-            "nullable": true
-          },
-          "detail": {
-            "type": "string",
-            "nullable": true
-          }
-        },
-        "required": [
-          "checkedAt",
-          "health"
-        ]
-      },
-      "ChannelAdminDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "name": {
-            "type": "string"
-          },
-          "description": {
-            "type": "string",
-            "nullable": true
-          },
-          "category": {
-            "type": "string",
-            "enum": [
-              "news",
-              "sports",
-              "kids",
-              "education",
-              "culture",
-              "music",
-              "entertainment",
-              "documentary",
-              "religion",
-              "government",
-              "other"
-            ]
-          },
-          "country": {
-            "type": "string"
-          },
-          "language": {
-            "type": "string"
-          },
-          "maturityRatingId": {
-            "type": "string",
-            "nullable": true
-          },
-          "status": {
-            "type": "string",
-            "enum": [
-              "draft",
-              "published",
-              "suspended"
-            ]
-          },
-          "sourceKind": {
-            "type": "string",
-            "enum": [
-              "push",
-              "pull"
-            ]
-          },
-          "sourceUrl": {
-            "type": "string",
-            "nullable": true
-          },
-          "hasStreamKey": {
-            "type": "boolean"
-          },
-          "streamKeyRotatedAt": {
-            "format": "date-time",
-            "type": "string",
-            "nullable": true
-          },
-          "ingest": {
-            "nullable": true,
-            "type": "object",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/IngestDto"
-              }
-            ]
-          },
-          "epgUrl": {
-            "type": "string",
-            "nullable": true
-          },
-          "epgChannelId": {
-            "type": "string",
-            "nullable": true
-          },
-          "epgSyncedAt": {
-            "format": "date-time",
-            "type": "string",
-            "nullable": true
-          },
-          "epgError": {
-            "type": "string",
-            "nullable": true
-          },
-          "upcoming": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/UpcomingProgramDto"
-            }
-          },
-          "health": {
-            "type": "string",
-            "enum": [
-              "unknown",
-              "online",
-              "unstable",
-              "offline"
-            ]
-          },
-          "healthCheckedAt": {
-            "format": "date-time",
-            "type": "string",
-            "nullable": true
-          },
-          "healthChangedAt": {
-            "format": "date-time",
-            "type": "string",
-            "nullable": true
-          },
-          "videoCodec": {
-            "type": "string",
-            "nullable": true
-          },
-          "width": {
-            "type": "number",
-            "nullable": true
-          },
-          "height": {
-            "type": "number",
-            "nullable": true
-          },
-          "bitrateKbps": {
-            "type": "number",
-            "nullable": true
-          },
-          "logoUrl": {
-            "type": "string",
-            "nullable": true
-          },
-          "licensed": {
-            "type": "boolean"
-          },
-          "licenses": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ChannelLicenseRefDto"
-            }
-          },
-          "recentChecks": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/HealthCheckDto"
-            }
-          },
-          "createdAt": {
-            "format": "date-time",
-            "type": "string"
-          },
-          "updatedAt": {
-            "format": "date-time",
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "name",
-          "category",
-          "country",
-          "language",
-          "status",
-          "sourceKind",
-          "hasStreamKey",
-          "upcoming",
-          "health",
-          "licensed",
-          "licenses",
-          "recentChecks",
-          "createdAt",
-          "updatedAt"
-        ]
-      },
-      "StreamKeyDto": {
-        "type": "object",
-        "properties": {
-          "streamKey": {
-            "type": "string",
-            "description": "Mostrada uma única vez; guardamos só o hash"
-          },
-          "srtUrl": {
-            "type": "string"
-          },
-          "rtmpUrl": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "streamKey",
-          "srtUrl",
-          "rtmpUrl"
-        ]
-      },
-      "SuspendChannelDto": {
-        "type": "object",
-        "properties": {
-          "reason": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "reason"
-        ]
-      },
-      "GuideImportDto": {
-        "type": "object",
-        "properties": {
-          "imported": {
-            "type": "number"
-          },
-          "from": {
-            "format": "date-time",
-            "type": "string",
-            "nullable": true
-          },
-          "to": {
-            "format": "date-time",
-            "type": "string",
-            "nullable": true
-          }
-        },
-        "required": [
-          "imported"
-        ]
-      },
-      "ProgramDto": {
-        "type": "object",
-        "properties": {
-          "title": {
-            "type": "string"
-          },
-          "subtitle": {
-            "type": "string",
-            "nullable": true
-          },
-          "description": {
-            "type": "string",
-            "nullable": true
-          },
-          "category": {
-            "type": "string",
-            "nullable": true
-          },
-          "rating": {
-            "type": "string",
-            "nullable": true
-          },
-          "startsAt": {
-            "format": "date-time",
-            "type": "string"
-          },
-          "endsAt": {
-            "format": "date-time",
-            "type": "string"
-          }
-        },
-        "required": [
-          "title",
-          "startsAt",
-          "endsAt"
-        ]
-      },
-      "LiveChannelDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "name": {
-            "type": "string"
-          },
-          "logoUrl": {
-            "type": "string",
-            "nullable": true
-          },
-          "category": {
-            "type": "string",
-            "enum": [
-              "news",
-              "sports",
-              "kids",
-              "education",
-              "culture",
-              "music",
-              "entertainment",
-              "documentary",
-              "religion",
-              "government",
-              "other"
-            ]
-          },
-          "country": {
-            "type": "string"
-          },
-          "language": {
-            "type": "string"
-          },
-          "maturityRatingId": {
-            "type": "string",
-            "nullable": true
-          },
-          "health": {
-            "type": "string",
-            "enum": [
-              "unknown",
-              "online",
-              "unstable",
-              "offline"
-            ]
-          },
-          "favorite": {
-            "type": "boolean"
-          },
-          "now": {
-            "nullable": true,
-            "type": "object",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/ProgramDto"
-              }
-            ]
-          },
-          "next": {
-            "nullable": true,
-            "type": "object",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/ProgramDto"
-              }
-            ]
-          }
-        },
-        "required": [
-          "id",
-          "name",
-          "category",
-          "country",
-          "language",
-          "health",
-          "favorite"
-        ]
-      },
-      "GuideChannelDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "name": {
-            "type": "string"
-          },
-          "logoUrl": {
-            "type": "string",
-            "nullable": true
-          },
-          "category": {
-            "type": "string",
-            "enum": [
-              "news",
-              "sports",
-              "kids",
-              "education",
-              "culture",
-              "music",
-              "entertainment",
-              "documentary",
-              "religion",
-              "government",
-              "other"
-            ]
-          },
-          "country": {
-            "type": "string"
-          },
-          "language": {
-            "type": "string"
-          },
-          "maturityRatingId": {
-            "type": "string",
-            "nullable": true
-          },
-          "health": {
-            "type": "string",
-            "enum": [
-              "unknown",
-              "online",
-              "unstable",
-              "offline"
-            ]
-          },
-          "favorite": {
-            "type": "boolean"
-          },
-          "programs": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ProgramDto"
-            }
-          }
-        },
-        "required": [
-          "id",
-          "name",
-          "category",
-          "country",
-          "language",
-          "health",
-          "favorite",
-          "programs"
-        ]
-      },
-      "GuideDto": {
-        "type": "object",
-        "properties": {
-          "from": {
-            "format": "date-time",
-            "type": "string"
-          },
-          "to": {
-            "format": "date-time",
-            "type": "string"
-          },
-          "channels": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/GuideChannelDto"
-            }
-          }
-        },
-        "required": [
-          "from",
-          "to",
-          "channels"
-        ]
-      },
-      "LiveLicenseDto": {
-        "type": "object",
-        "properties": {
-          "kind": {
-            "type": "string"
-          },
-          "ccVariant": {
-            "type": "string",
-            "nullable": true
-          },
-          "attribution": {
-            "type": "string",
-            "nullable": true
-          },
-          "sourceUrl": {
-            "type": "string",
-            "nullable": true
-          }
-        },
-        "required": [
-          "kind"
-        ]
-      },
-      "LiveChannelDetailDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "name": {
-            "type": "string"
-          },
-          "logoUrl": {
-            "type": "string",
-            "nullable": true
-          },
-          "category": {
-            "type": "string",
-            "enum": [
-              "news",
-              "sports",
-              "kids",
-              "education",
-              "culture",
-              "music",
-              "entertainment",
-              "documentary",
-              "religion",
-              "government",
-              "other"
-            ]
-          },
-          "country": {
-            "type": "string"
-          },
-          "language": {
-            "type": "string"
-          },
-          "maturityRatingId": {
-            "type": "string",
-            "nullable": true
-          },
-          "health": {
-            "type": "string",
-            "enum": [
-              "unknown",
-              "online",
-              "unstable",
-              "offline"
-            ]
-          },
-          "favorite": {
-            "type": "boolean"
-          },
-          "now": {
-            "nullable": true,
-            "type": "object",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/ProgramDto"
-              }
-            ]
-          },
-          "next": {
-            "nullable": true,
-            "type": "object",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/ProgramDto"
-              }
-            ]
-          },
-          "description": {
-            "type": "string",
-            "nullable": true
-          },
-          "schedule": {
-            "description": "Programação das próximas 24 horas",
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ProgramDto"
-            }
-          },
-          "license": {
-            "$ref": "#/components/schemas/LiveLicenseDto"
-          }
-        },
-        "required": [
-          "id",
-          "name",
-          "category",
-          "country",
-          "language",
-          "health",
-          "favorite",
-          "schedule",
-          "license"
-        ]
-      },
       "CreateReportDto": {
         "type": "object",
         "properties": {
           "titleId": {
-            "type": "string"
-          },
-          "channelId": {
             "type": "string"
           },
           "reason": {
@@ -8638,6 +7062,7 @@
           }
         },
         "required": [
+          "titleId",
           "reason"
         ]
       },
@@ -8662,7 +7087,7 @@
         "properties": {
           "contentUrl": {
             "type": "string",
-            "description": "Endereço da página do título ou do canal no Open Stream"
+            "description": "Endereço da página do título no Open Stream"
           },
           "claimantName": {
             "type": "string"
@@ -8711,16 +7136,9 @@
           "token"
         ]
       },
-      "SubjectRefDto": {
+      "TitleRefDto": {
         "type": "object",
         "properties": {
-          "kind": {
-            "type": "string",
-            "enum": [
-              "title",
-              "channel"
-            ]
-          },
           "id": {
             "type": "string"
           },
@@ -8729,7 +7147,6 @@
           }
         },
         "required": [
-          "kind",
           "id",
           "name"
         ]
@@ -8767,8 +7184,8 @@
               "dismissed"
             ]
           },
-          "subject": {
-            "$ref": "#/components/schemas/SubjectRefDto"
+          "title": {
+            "$ref": "#/components/schemas/TitleRefDto"
           },
           "dueAt": {
             "format": "date-time",
@@ -8782,7 +7199,6 @@
             "type": "string",
             "enum": [
               "title_hidden",
-              "channel_suspended",
               "license_suspended"
             ],
             "nullable": true
@@ -8809,7 +7225,7 @@
           "kind",
           "reason",
           "status",
-          "subject",
+          "title",
           "overdue",
           "interim",
           "createdAt"
@@ -8841,16 +7257,9 @@
           "pageSize"
         ]
       },
-      "ModerationSubjectDto": {
+      "ModerationTitleDto": {
         "type": "object",
         "properties": {
-          "kind": {
-            "type": "string",
-            "enum": [
-              "title",
-              "channel"
-            ]
-          },
           "id": {
             "type": "string"
           },
@@ -8859,7 +7268,7 @@
           },
           "status": {
             "type": "string",
-            "description": "published, hidden, draft, suspended ou removed"
+            "description": "published, hidden, draft ou removed"
           },
           "playableLicenseId": {
             "type": "string",
@@ -8867,7 +7276,6 @@
           }
         },
         "required": [
-          "kind",
           "id",
           "name",
           "status"
@@ -8971,8 +7379,8 @@
               "dismissed"
             ]
           },
-          "subject": {
-            "$ref": "#/components/schemas/ModerationSubjectDto"
+          "title": {
+            "$ref": "#/components/schemas/ModerationTitleDto"
           },
           "details": {
             "type": "string",
@@ -9014,7 +7422,6 @@
             "type": "string",
             "enum": [
               "title_hidden",
-              "channel_suspended",
               "license_suspended"
             ],
             "nullable": true
@@ -9064,7 +7471,7 @@
           "kind",
           "reason",
           "status",
-          "subject",
+          "title",
           "interim",
           "otherOpenReports",
           "events",
@@ -9089,7 +7496,6 @@
             "type": "string",
             "enum": [
               "title_hidden",
-              "channel_suspended",
               "license_suspended"
             ]
           },
@@ -9132,21 +7538,6 @@
         "required": [
           "decision",
           "note"
-        ]
-      },
-      "StreamsNowDto": {
-        "type": "object",
-        "properties": {
-          "titles": {
-            "type": "number"
-          },
-          "channels": {
-            "type": "number"
-          }
-        },
-        "required": [
-          "titles",
-          "channels"
         ]
       },
       "UsersSummaryDto": {
@@ -9270,34 +7661,6 @@
           "inReview"
         ]
       },
-      "ChannelAttentionDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "name": {
-            "type": "string"
-          },
-          "health": {
-            "type": "string",
-            "enum": [
-              "offline",
-              "unstable"
-            ]
-          },
-          "since": {
-            "format": "date-time",
-            "type": "string",
-            "nullable": true
-          }
-        },
-        "required": [
-          "id",
-          "name",
-          "health"
-        ]
-      },
       "ModerationCountsDto": {
         "type": "object",
         "properties": {
@@ -9331,7 +7694,8 @@
             "type": "number"
           },
           "streamsNow": {
-            "$ref": "#/components/schemas/StreamsNowDto"
+            "type": "number",
+            "description": "Reproduções em andamento"
           },
           "users": {
             "$ref": "#/components/schemas/UsersSummaryDto"
@@ -9344,12 +7708,6 @@
             }
           },
           "topTitles": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/TopItemDto"
-            }
-          },
-          "topChannels": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/TopItemDto"
@@ -9368,12 +7726,6 @@
           "licensePending": {
             "$ref": "#/components/schemas/LicensePendingCountsDto"
           },
-          "channelsAttention": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ChannelAttentionDto"
-            }
-          },
           "moderation": {
             "$ref": "#/components/schemas/ModerationCountsDto"
           }
@@ -9386,24 +7738,15 @@
           "users",
           "series",
           "topTitles",
-          "topChannels",
           "quality",
           "licensesByState",
           "licensePending",
-          "channelsAttention",
           "moderation"
         ]
       },
-      "MonitorSubjectDto": {
+      "MonitorTitleDto": {
         "type": "object",
         "properties": {
-          "kind": {
-            "type": "string",
-            "enum": [
-              "title",
-              "channel"
-            ]
-          },
           "id": {
             "type": "string"
           },
@@ -9412,7 +7755,6 @@
           }
         },
         "required": [
-          "kind",
           "id",
           "name"
         ]
@@ -9423,8 +7765,8 @@
           "id": {
             "type": "string"
           },
-          "subject": {
-            "$ref": "#/components/schemas/MonitorSubjectDto"
+          "title": {
+            "$ref": "#/components/schemas/MonitorTitleDto"
           },
           "seasonNumber": {
             "type": "number",
@@ -9467,7 +7809,7 @@
         },
         "required": [
           "id",
-          "subject",
+          "title",
           "startedAt",
           "lastHeartbeatAt",
           "rebufferCount",
@@ -9561,8 +7903,7 @@
               "internet_archive",
               "search",
               "storage",
-              "smtp",
-              "mediamtx"
+              "smtp"
             ]
           },
           "state": {
@@ -9757,84 +8098,6 @@
           "license"
         ]
       },
-      "StartLivePlaybackDto": {
-        "type": "object",
-        "properties": {
-          "channelId": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "channelId"
-        ]
-      },
-      "LiveManifestsDto": {
-        "type": "object",
-        "properties": {
-          "hls": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "hls"
-        ]
-      },
-      "PlaybackChannelDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "name": {
-            "type": "string"
-          },
-          "logoUrl": {
-            "type": "string",
-            "nullable": true
-          }
-        },
-        "required": [
-          "id",
-          "name"
-        ]
-      },
-      "LivePlaybackSessionDto": {
-        "type": "object",
-        "properties": {
-          "token": {
-            "type": "string",
-            "description": "Substitui o token nas URLs de streaming"
-          },
-          "expiresAt": {
-            "format": "date-time",
-            "type": "string"
-          },
-          "sessionId": {
-            "type": "string"
-          },
-          "heartbeatIntervalSeconds": {
-            "type": "number"
-          },
-          "manifests": {
-            "$ref": "#/components/schemas/LiveManifestsDto"
-          },
-          "channel": {
-            "$ref": "#/components/schemas/PlaybackChannelDto"
-          },
-          "license": {
-            "$ref": "#/components/schemas/PlaybackLicenseDto"
-          }
-        },
-        "required": [
-          "token",
-          "expiresAt",
-          "sessionId",
-          "heartbeatIntervalSeconds",
-          "manifests",
-          "channel",
-          "license"
-        ]
-      },
       "PlaybackQualityDto": {
         "type": "object",
         "properties": {
@@ -9992,19 +8255,11 @@
             "items": {
               "$ref": "#/components/schemas/HomeRowDto"
             }
-          },
-          "liveNow": {
-            "description": "Canais no ar agora (favoritos primeiro)",
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/LiveChannelDto"
-            }
           }
         },
         "required": [
           "continueWatching",
-          "rows",
-          "liveNow"
+          "rows"
         ]
       },
       "TitleStateDto": {

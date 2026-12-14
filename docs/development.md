@@ -43,13 +43,12 @@ com a API e o worker em execução:
 
 ```bash
 DEMO_PASSWORD='uma senha forte' pnpm demo:seed   # sem DEMO_PASSWORD, a senha é gerada e mostrada uma vez
-pnpm demo:live                                   # sinal de teste do Canal Demonstração (Ctrl+C para parar)
 pnpm demo:clean                                  # remove tudo o que a demonstração criou
 ```
 
 O `demo:seed` cria sete curtas em domínio público com licença aprovada em quatro olhos e vídeo importado do
 Internet Archive, três contas (`demo.espectador@exemplo.org` com perfil infantil, `demo.curadoria@` e
-`demo.revisao@exemplo.org` no painel) e o canal ao vivo com guia. Ele espera o worker converter os vídeos
+`demo.revisao@exemplo.org` no painel). Ele espera o worker converter os vídeos
 (`--no-wait` para sair antes); sem internet, ou com `--offline`, usa um clipe sintético. Não roda com
 `NODE_ENV=production`.
 
@@ -59,5 +58,5 @@ Internet Archive, três contas (`demo.espectador@exemplo.org` com perfil infanti
 - Integração: `*.int-spec.ts`; sobem PostgreSQL e Valkey com Testcontainers (Docker necessário).
 - E2E: `tests/e2e`; reaproveitam servidores locais em execução ou sobem os builds de produção (`CI=true`).
   O setup zera os contadores de limite de taxa no Valkey local. O teardown roda `pnpm test:cleanup`, que
-  apaga as contas `e2e-…` e `carga-…@exemplo.org`, os canais e denúncias delas e os títulos fictícios;
+  apaga as contas `e2e-…` e `carga-…@exemplo.org`, as denúncias delas e os títulos fictícios;
   rode-o à mão depois de uma execução interrompida.

@@ -23,7 +23,6 @@ export const MODERATION_STATUSES = [
 
 export const MODERATION_ACTIONS = [
   'title_hidden',
-  'channel_suspended',
   'license_suspended',
 ] as const satisfies readonly ModerationAction[];
 
@@ -43,10 +42,10 @@ export function dueAt(kind: ModerationKind, from = new Date()): Date {
 export const isOpen = (status: ModerationStatus) => status === 'open' || status === 'in_review';
 
 /**
- * Identifica o conteúdo pelo endereço que o titular copiou do app: `/titulo/<id>` ou
- * `/ao-vivo/<id>`. Só o caminho importa (o domínio pode ser o desta ou de outra instalação).
+ * Identifica o título pelo endereço que o titular copiou do app: `/titulo/<id>` ou
+ * `/assistir/<id>`. Só o caminho importa (o domínio pode ser o desta ou de outra instalação).
  */
-export function contentFromUrl(raw: string): { titleId: string } | { channelId: string } | null {
+export function contentFromUrl(raw: string): { titleId: string } | null {
   let path: string;
   try {
     const url = new URL(raw.trim());
@@ -56,10 +55,9 @@ export function contentFromUrl(raw: string): { titleId: string } | { channelId: 
     return null;
   }
   const match =
-    /^\/(titulo|ao-vivo|assistir)\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\/?$/i.exec(
+    /^\/(titulo|assistir)\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\/?$/i.exec(
       path,
     );
   if (!match) return null;
-  const id = match[2]!.toLowerCase();
-  return match[1] === 'ao-vivo' ? { channelId: id } : { titleId: id };
+  return { titleId: match[2]!.toLowerCase() };
 }

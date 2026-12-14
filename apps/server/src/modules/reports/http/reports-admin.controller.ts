@@ -19,12 +19,12 @@ export class ReportsAdminController {
   ) {}
 
   @Get('reports/plays.csv')
-  @ApiOperation({ summary: 'CSV: reproduções por título ou canal no mês' })
+  @ApiOperation({ summary: 'CSV: reproduções por título no mês' })
   @ApiProduces('text/csv')
   @ApiOkResponse(CSV)
   async plays(@Query() q: PlaysReportQueryDto): Promise<StreamableFile> {
-    const { header, rows } = await this.reports.plays(q.month, q.kind);
-    return csvFile(`reproducoes-${q.kind}-${q.month}.csv`, header, rows);
+    const { header, rows } = await this.reports.plays(q.month);
+    return csvFile(`reproducoes-${q.month}.csv`, header, rows);
   }
 
   @Get('reports/license-pending.csv')

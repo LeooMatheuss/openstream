@@ -8,8 +8,6 @@ import type {
 /** Campos de uma licença que decidem se ela autoriza reprodução. */
 export interface LicenseTerms {
   status: LicenseStatus;
-  /** Vídeo hospedado aqui (título) ou retransmissão (canal ao vivo). */
-  subject: 'title' | 'channel';
   allowsStreaming: boolean;
   allowsHosting: boolean;
   validFrom: string;
@@ -21,7 +19,6 @@ export interface LicenseTerms {
 export function termsOf(row: License): LicenseTerms {
   return {
     status: row.status,
-    subject: row.channel_id ? 'channel' : 'title',
     allowsStreaming: row.allows_streaming,
     allowsHosting: row.allows_hosting,
     validFrom: row.valid_from,
@@ -59,7 +56,7 @@ export function playabilityProblem(
   if (license.status === 'suspended') return 'suspended';
   if (license.status !== 'approved') return 'not_approved';
   if (!license.allowsStreaming) return 'streaming_not_allowed';
-  if (license.subject === 'title' && !license.allowsHosting) return 'hosting_not_allowed';
+  if (!license.allowsHosting) return 'hosting_not_allowed';
   if (license.validFrom > today) return 'not_started';
   if (license.validUntil !== null && license.validUntil < today) return 'expired';
   if (license.excludedTerritories.includes(region)) return 'territory';

@@ -1,10 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
-export class StreamsNowDto {
-  @ApiProperty() titles: number;
-  @ApiProperty() channels: number;
-}
-
 export class UsersSummaryDto {
   @ApiProperty({ description: 'Contas ativas (não excluídas)' }) total: number;
   @ApiProperty({ description: 'Cadastros no período' }) newInPeriod: number;
@@ -40,13 +35,6 @@ export class LicensePendingCountsDto {
   @ApiProperty() inReview: number;
 }
 
-export class ChannelAttentionDto {
-  @ApiProperty() id: string;
-  @ApiProperty() name: string;
-  @ApiProperty({ enum: ['offline', 'unstable'] }) health: string;
-  @ApiPropertyOptional({ nullable: true, type: Date }) since: Date | null;
-}
-
 export class ModerationCountsDto {
   @ApiProperty() pending: number;
   @ApiProperty() overdue: number;
@@ -57,12 +45,11 @@ export class DashboardDto {
   @ApiProperty() today: string;
   @ApiProperty() timeZone: string;
   @ApiProperty() days: number;
-  @ApiProperty({ type: StreamsNowDto }) streamsNow: StreamsNowDto;
+  @ApiProperty({ description: 'Reproduções em andamento' }) streamsNow: number;
   @ApiProperty({ type: UsersSummaryDto }) users: UsersSummaryDto;
   @ApiProperty({ type: [DayPointDto], description: 'Atualizado de hora em hora' })
   series: DayPointDto[];
   @ApiProperty({ type: [TopItemDto] }) topTitles: TopItemDto[];
-  @ApiProperty({ type: [TopItemDto] }) topChannels: TopItemDto[];
   @ApiProperty({ type: QualitySummaryDto }) quality: QualitySummaryDto;
   @ApiProperty({
     type: 'object',
@@ -71,19 +58,17 @@ export class DashboardDto {
   })
   licensesByState: Record<string, number>;
   @ApiProperty({ type: LicensePendingCountsDto }) licensePending: LicensePendingCountsDto;
-  @ApiProperty({ type: [ChannelAttentionDto] }) channelsAttention: ChannelAttentionDto[];
   @ApiProperty({ type: ModerationCountsDto }) moderation: ModerationCountsDto;
 }
 
-export class MonitorSubjectDto {
-  @ApiProperty({ enum: ['title', 'channel'] }) kind: string;
+export class MonitorTitleDto {
   @ApiProperty() id: string;
   @ApiProperty() name: string;
 }
 
 export class MonitorSessionDto {
   @ApiProperty() id: string;
-  @ApiProperty({ type: MonitorSubjectDto }) subject: MonitorSubjectDto;
+  @ApiProperty({ type: MonitorTitleDto }) title: MonitorTitleDto;
   @ApiPropertyOptional({ nullable: true, type: Number }) seasonNumber: number | null;
   @ApiPropertyOptional({ nullable: true, type: Number }) episodeNumber: number | null;
   @ApiProperty() startedAt: Date;

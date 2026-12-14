@@ -1,6 +1,7 @@
 # ADR 0030 — Testes de carga com k6
 
 - Estado: aceito (2026-12-13)
+- Atualização: na Fase 10, o pedido de canais ao vivo saiu do roteiro de navegação ([ADR 0034](0034-plataforma-somente-sob-demanda.md)).
 
 ## Contexto
 

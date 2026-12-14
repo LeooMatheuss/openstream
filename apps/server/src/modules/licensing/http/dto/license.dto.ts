@@ -166,15 +166,9 @@ export class LicenseInputDto {
 }
 
 export class CreateLicenseDto extends LicenseInputDto {
-  @ApiPropertyOptional({ description: 'Título licenciado (ou channelId)' })
-  @IsOptional()
+  @ApiProperty({ description: 'Título licenciado' })
   @IsUUID('7')
-  titleId?: string;
-
-  @ApiPropertyOptional({ description: 'Canal ao vivo licenciado (ou titleId)' })
-  @IsOptional()
-  @IsUUID('7')
-  channelId?: string;
+  titleId: string;
 }
 
 export class LicenseQueryDto extends PageQueryDto {
@@ -184,7 +178,6 @@ export class LicenseQueryDto extends PageQueryDto {
   status?: (typeof LICENSE_STATUSES)[number];
 
   @ApiPropertyOptional() @IsOptional() @IsUUID('7') titleId?: string;
-  @ApiPropertyOptional() @IsOptional() @IsUUID('7') channelId?: string;
   @ApiPropertyOptional() @IsOptional() @IsString() @MaxLength(100) q?: string;
 }
 
@@ -217,15 +210,14 @@ export class LicenseCalendarDto {
   @ApiProperty({ example: 'BR' }) region: string;
 }
 
-export class PendingSubjectDto {
-  @ApiProperty({ enum: ['title', 'channel'] }) kind: string;
+export class PendingTitleDto {
   @ApiProperty() id: string;
   @ApiProperty() name: string;
 }
 
 export class PendingLicenseDto {
   @ApiProperty() id: string;
-  @ApiProperty({ type: PendingSubjectDto }) subject: PendingSubjectDto;
+  @ApiProperty({ type: PendingTitleDto }) title: PendingTitleDto;
   @ApiProperty() licensor: string;
   @ApiProperty({ enum: LICENSE_STATUSES }) status: string;
   @ApiPropertyOptional({ nullable: true, type: String }) validUntil: string | null;
@@ -255,17 +247,9 @@ export class LicenseTitleRefDto {
   @ApiPropertyOptional({ nullable: true, type: Number }) year: number | null;
 }
 
-export class LicenseChannelRefDto {
-  @ApiProperty() id: string;
-  @ApiProperty() name: string;
-}
-
 export class LicenseSummaryDto {
   @ApiProperty() id: string;
-  @ApiPropertyOptional({ type: LicenseTitleRefDto, nullable: true })
-  title: LicenseTitleRefDto | null;
-  @ApiPropertyOptional({ type: LicenseChannelRefDto, nullable: true })
-  channel: LicenseChannelRefDto | null;
+  @ApiProperty({ type: LicenseTitleRefDto }) title: LicenseTitleRefDto;
   @ApiProperty({ enum: LICENSE_KINDS }) kind: string;
   @ApiPropertyOptional({ enum: CC_VARIANTS, nullable: true }) ccVariant: string | null;
   @ApiProperty() licensor: string;
@@ -323,9 +307,7 @@ export class LicenseTitleDto extends LicenseTitleRefDto {
 
 export class LicenseDetailDto {
   @ApiProperty() id: string;
-  @ApiPropertyOptional({ type: LicenseTitleDto, nullable: true }) title: LicenseTitleDto | null;
-  @ApiPropertyOptional({ type: LicenseChannelRefDto, nullable: true })
-  channel: LicenseChannelRefDto | null;
+  @ApiProperty({ type: LicenseTitleDto }) title: LicenseTitleDto;
   @ApiProperty({ enum: LICENSE_KINDS }) kind: string;
   @ApiPropertyOptional({ enum: CC_VARIANTS, nullable: true }) ccVariant: string | null;
   @ApiProperty() licensor: string;

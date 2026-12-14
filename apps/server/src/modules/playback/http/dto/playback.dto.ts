@@ -147,25 +147,3 @@ export class PlaybackSessionDto extends PlaybackTokenDto {
   @ApiProperty({ type: PlaybackTitleDto }) title: PlaybackTitleDto;
   @ApiProperty({ type: PlaybackLicenseDto }) license: PlaybackLicenseDto;
 }
-
-export class StartLivePlaybackDto {
-  @ApiProperty() @IsUUID('7') channelId: string;
-}
-
-export class LiveManifestsDto {
-  @ApiProperty() hls: string;
-}
-
-export class PlaybackChannelDto {
-  @ApiProperty() id: string;
-  @ApiProperty() name: string;
-  @ApiPropertyOptional({ nullable: true, type: String }) logoUrl: string | null;
-}
-
-export class LivePlaybackSessionDto extends PlaybackTokenDto {
-  @ApiProperty() sessionId: string;
-  @ApiProperty() heartbeatIntervalSeconds: number;
-  @ApiProperty({ type: LiveManifestsDto }) manifests: LiveManifestsDto;
-  @ApiProperty({ type: PlaybackChannelDto }) channel: PlaybackChannelDto;
-  @ApiProperty({ type: PlaybackLicenseDto }) license: PlaybackLicenseDto;
-}

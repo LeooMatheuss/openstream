@@ -101,32 +101,10 @@ export const configSchema = z.object({
     .int()
     .positive()
     .default(20 * 1024 ** 3),
-  /** MediaMTX (canais ao vivo): API de controle e HLS, só na rede interna. */
-  MEDIAMTX_API_URL: z.url().default('http://127.0.0.1:59997'),
-  MEDIAMTX_HLS_URL: z.url().default('http://127.0.0.1:58888'),
-  /** Segredo compartilhado com o MediaMTX: autentica o gancho de autorização e as leituras da API. */
-  MEDIAMTX_SECRET: z.string().min(24, 'MEDIAMTX_SECRET deve ter ao menos 24 caracteres'),
-  /** Endereços de entrada mostrados aos parceiros que enviam o sinal (sem a chave). */
-  LIVE_INGEST_SRT_URL: z.string().min(1).default('srt://localhost:58890'),
-  LIVE_INGEST_RTMP_URL: z.string().min(1).default('rtmp://localhost:51935'),
-  /**
-   * Permite buscar endereços de redes privadas (EPG e fontes ao vivo). Só para testes locais:
-   * recusado em produção, onde a proteção contra SSRF é obrigatória.
-   */
-  OUTBOUND_ALLOW_PRIVATE: booleanString.default(false),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
 });
 
 export type AppConfig = z.infer<typeof configSchema>;
-
-/** Regras que dependem de mais de uma variável. */
-function crossChecks(config: AppConfig): string[] {
-  const problems: string[] = [];
-  if (config.NODE_ENV === 'production' && config.OUTBOUND_ALLOW_PRIVATE) {
-    problems.push('OUTBOUND_ALLOW_PRIVATE não pode ser usado em produção.');
-  }
-  return problems;
-}
 
 export const APP_CONFIG = Symbol('APP_CONFIG');
 
@@ -140,7 +118,5 @@ export function parseConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
   if (!result.success) {
     throw new Error(`Configuração inválida:\n${z.prettifyError(result.error)}`);
   }
-  const problems = crossChecks(result.data);
-  if (problems.length) throw new Error(`Configuração inválida:\n${problems.join('\n')}`);
   return result.data;
 }

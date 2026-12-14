@@ -1,6 +1,7 @@
 # ADR 0027 — Implantação com imagens Docker e Compose num único servidor
 
 - Estado: aceito (2026-12-13)
+- Atualização: na Fase 10, o MediaMTX e as portas de entrada do ao vivo saíram; só o Caddy fica exposto ([ADR 0034](0034-plataforma-somente-sob-demanda.md)).
 
 ## Contexto
 

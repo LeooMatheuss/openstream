@@ -28,7 +28,6 @@ export default async function manifest(): Promise<MetadataRoute.Manifest> {
     ],
     shortcuts: [
       { name: nav('home'), url: '/navegar' },
-      { name: nav('live'), url: '/ao-vivo' },
       { name: nav('myList'), url: '/minha-lista' },
       { name: nav('search'), url: '/buscar' },
     ],

@@ -11,11 +11,10 @@ import type { TitleImporter } from '../modules/catalog/application/title-importe
 import type { PasswordHasher } from '../modules/identity/application/password-hasher.js';
 import type { ProfileService } from '../modules/identity/application/profile.service.js';
 import type { LicenseService } from '../modules/licensing/application/license.service.js';
-import type { ChannelService } from '../modules/live/application/channel.service.js';
 import type { MediaService } from '../modules/media/application/media.service.js';
 import { PART_SIZE } from '../modules/media/application/media-fetch.js';
-import { removeTitlesAndChannels, removeUsers } from '../maintenance/removal.js';
-import { DEMO_CHANNEL, DEMO_FILMS, type DemoFilm } from './demo-catalog.js';
+import { removeTitles, removeUsers } from '../maintenance/removal.js';
+import { DEMO_FILMS, type DemoFilm } from './demo-catalog.js';
 
 export interface DemoDeps {
   db: Db;
@@ -26,7 +25,6 @@ export interface DemoDeps {
   importer: TitleImporter;
   licenses: LicenseService;
   media: MediaService;
-  channels: ChannelService;
 }
 
 /** Vídeo dos títulos: o do Internet Archive (importado pelo worker) ou um arquivo local. */
@@ -49,8 +47,7 @@ const KIDS_RATING = 'BR-L';
 
 /**
  * Instância de demonstração (ADR 0033): contas, curtas de domínio público com licença aprovada em
- * quatro olhos e vídeo, e um canal ao vivo com guia. Usa os mesmos serviços do painel, com auditoria;
- * tudo o que cria fica marcado em `demo_records` para `clean` remover exatamente isso.
+ * quatro olhos e vídeo. Usa os mesmos serviços do painel, com auditoria; tudo o que cria fica marcado em `demo_records` para `clean` remover exatamente isso.
  */
 export class DemoService {
   constructor(private readonly deps: DemoDeps) {}
@@ -77,25 +74,18 @@ export class DemoService {
     const titles: { id: string; film: DemoFilm }[] = [];
     for (const film of DEMO_FILMS) {
       const id = await this.createTitle(film);
-      await this.approvedLicense(
-        accounts,
-        { titleId: id },
-        {
-          kind: 'public_domain',
-          licensor: 'Domínio público',
-          sourceUrl: `${this.deps.config.INTERNET_ARCHIVE_URL.replace(/\/$/, '')}/details/${film.identifier}`,
-          // Lei 9.610/98, art. 44: 70 anos a partir de 1º de janeiro do ano seguinte à publicação.
-          validFrom: `${film.year + 71}-01-01`,
-          notes: `Publicado em ${film.year}: domínio público no Brasil (Lei 9.610/98, art. 44) e nos EUA. Item do Internet Archive com a licença declarada ${film.licenseUrl}.`,
-        },
-      );
+      await this.approvedLicense(accounts, id, {
+        kind: 'public_domain',
+        licensor: 'Domínio público',
+        sourceUrl: `${this.deps.config.INTERNET_ARCHIVE_URL.replace(/\/$/, '')}/details/${film.identifier}`,
+        // Lei 9.610/98, art. 44: 70 anos a partir de 1º de janeiro do ano seguinte à publicação.
+        validFrom: `${film.year + 71}-01-01`,
+        notes: `Publicado em ${film.year}: domínio público no Brasil (Lei 9.610/98, art. 44) e nos EUA. Item do Internet Archive com a licença declarada ${film.licenseUrl}.`,
+      });
       await this.addVideo(accounts.curator, id, film, options.video);
       titles.push({ id, film });
       log(`Título: ${film.pt.title} (${film.year})`);
     }
-
-    const channelId = await this.createChannel(accounts);
-    log(`Canal ao vivo: ${DEMO_CHANNEL.name} (envie o sinal com demo:live)`);
 
     await this.deps.db
       .insertInto('audit_logs')
@@ -104,10 +94,10 @@ export class DemoService {
         action: 'demo.seeded',
         entity_type: 'system',
         entity_id: null,
-        metadata: JSON.stringify({ titles: titles.length, channelId, video: options.video.kind }),
+        metadata: JSON.stringify({ titles: titles.length, video: options.video.kind }),
       })
       .execute();
-    return { accounts, titleIds: titles.map((t) => t.id), channelId };
+    return { accounts, titleIds: titles.map((t) => t.id) };
   }
 
   /** Estado dos vídeos da demonstração, para acompanhar a conversão no worker. */
@@ -121,26 +111,11 @@ export class DemoService {
       .execute();
   }
 
-  /** Gera uma nova chave de envio para o canal e devolve o endereço SRT de publicação. */
-  async liveIngest(): Promise<{ channelId: string; srtUrl: string }> {
-    const channelId = (await this.records('channel'))[0];
-    const curator = await this.accountId(DEMO_ACCOUNTS.curator.email);
-    if (!channelId || !curator) {
-      throw new Error('A demonstração não está carregada: rode demo:seed antes.');
-    }
-    const { srtUrl } = await this.deps.channels.rotateStreamKey(curator, channelId, META);
-    return { channelId, srtUrl };
-  }
-
   /** Remove tudo o que a demonstração criou, pela marca em `demo_records`. */
   async clean() {
-    const [titleIds, channelIds, userIds] = await Promise.all([
-      this.records('title'),
-      this.records('channel'),
-      this.records('user'),
-    ]);
+    const [titleIds, userIds] = await Promise.all([this.records('title'), this.records('user')]);
     const { prefixes, users } = await this.deps.db.transaction().execute(async (trx) => {
-      const prefixes = await removeTitlesAndChannels(trx, { titleIds, channelIds });
+      const prefixes = await removeTitles(trx, titleIds);
       const users = await removeUsers(trx, userIds);
       await trx.deleteFrom('demo_records').execute();
       await trx
@@ -150,13 +125,13 @@ export class DemoService {
           action: 'demo.cleaned',
           entity_type: 'system',
           entity_id: null,
-          metadata: JSON.stringify({ titles: titleIds.length, channels: channelIds.length, users }),
+          metadata: JSON.stringify({ titles: titleIds.length, users }),
         })
         .execute();
       return { prefixes, users };
     });
     for (const prefix of prefixes) await this.deps.storage.deletePrefix(prefix);
-    return { titles: titleIds.length, channels: channelIds.length, users };
+    return { titles: titleIds.length, users };
   }
 
   // ---------- Etapas ----------
@@ -255,9 +230,9 @@ export class DemoService {
   /** Cadastro pela curadoria, envio para revisão e aprovação por outra pessoa (quatro olhos). */
   private async approvedLicense(
     accounts: { curator: string; reviewer: string },
-    subject: { titleId?: string; channelId?: string },
+    titleId: string,
     terms: {
-      kind: 'public_domain' | 'own_production';
+      kind: 'public_domain';
       licensor: string;
       sourceUrl: string;
       validFrom: string;
@@ -267,7 +242,7 @@ export class DemoService {
     const { licenses } = this.deps;
     const draft = await licenses.create(
       accounts.curator,
-      subject,
+      titleId,
       {
         ...terms,
         territories: ['BR', 'US'],
@@ -302,40 +277,6 @@ export class DemoService {
     await media.completeUpload(curator, asset.id, META);
   }
 
-  private async createChannel(accounts: { curator: string; reviewer: string }) {
-    const { channels } = this.deps;
-    const channel = await channels.create(
-      accounts.curator,
-      {
-        name: DEMO_CHANNEL.name,
-        description: DEMO_CHANNEL.description,
-        category: 'education',
-        country: this.deps.config.CATALOG_REGION,
-        language: 'pt',
-        maturityRatingId: KIDS_RATING,
-        sourceKind: 'push',
-        epgChannelId: DEMO_CHANNEL.epgChannelId,
-      },
-      META,
-    );
-    await this.mark(this.deps.db, 'channel', channel.id);
-    await this.approvedLicense(
-      accounts,
-      { channelId: channel.id },
-      {
-        kind: 'own_production',
-        licensor: 'Projeto Open Stream',
-        sourceUrl: 'https://github.com/LeooMatheuss/openstream',
-        validFrom: '2026-01-01',
-        notes: 'Sinal de teste gerado pelo próprio Open Stream (comando demo:live).',
-      },
-    );
-    await channels.rotateStreamKey(accounts.curator, channel.id, META);
-    await channels.publish(accounts.curator, channel.id, META);
-    await channels.importGuide(accounts.curator, channel.id, Buffer.from(guideXml()), META);
-    return channel.id;
-  }
-
   // ---------- Apoio ----------
 
   private async mark(db: Pick<Db, 'insertInto'>, type: DemoEntityType, id: string) {
@@ -351,34 +292,4 @@ export class DemoService {
       .execute();
     return rows.map((r) => r.entity_id);
   }
-
-  private async accountId(email: string): Promise<string | undefined> {
-    const row = await this.deps.db
-      .selectFrom('users')
-      .innerJoin('demo_records as d', (join) =>
-        join.onRef('d.entity_id', '=', 'users.id').on('d.entity_type', '=', 'user'),
-      )
-      .select('users.id')
-      .where('users.email', '=', email)
-      .executeTakeFirst();
-    return row?.id;
-  }
-}
-
-/** Guia XMLTV das próximas 24 horas, em blocos de 30 minutos a partir da última meia hora. */
-export function guideXml(now = new Date()): string {
-  const slot = 30 * 60_000;
-  const start = Math.floor(now.getTime() / slot) * slot;
-  const fmt = (ms: number) =>
-    `${new Date(ms).toISOString().replace(/[-:T]/g, '').slice(0, 14)} +0000`;
-  const programmes = Array.from({ length: 48 }, (_, i) => {
-    const title = DEMO_CHANNEL.programs[i % DEMO_CHANNEL.programs.length]!;
-    return `  <programme start="${fmt(start + i * slot)}" stop="${fmt(start + (i + 1) * slot)}" channel="${DEMO_CHANNEL.epgChannelId}"><title lang="pt">${title}</title><desc lang="pt">Programação de demonstração do Open Stream.</desc></programme>`;
-  });
-  return `<?xml version="1.0" encoding="UTF-8"?>
-<tv generator-info-name="openstream-demo">
-  <channel id="${DEMO_CHANNEL.epgChannelId}"><display-name>${DEMO_CHANNEL.name}</display-name></channel>
-${programmes.join('\n')}
-</tv>
-`;
 }

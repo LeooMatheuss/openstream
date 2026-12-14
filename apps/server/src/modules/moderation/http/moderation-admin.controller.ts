@@ -68,7 +68,7 @@ export class ModerationAdminController {
   @HttpCode(200)
   @RequirePermissions('admin.access', 'moderation.manage')
   @ApiOperation({
-    summary: 'Retirar do ar: ocultar título, suspender canal ou suspender a licença',
+    summary: 'Retirar do ar: ocultar o título ou suspender a licença',
     description:
       'Erros: MODERATION_ACTION_ACTIVE, ACTION_NOT_APPLICABLE, NO_PLAYABLE_LICENSE, MODERATION_CLOSED.',
   })

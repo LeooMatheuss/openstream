@@ -7,8 +7,8 @@ const REQUEST_ID = /^[A-Za-z0-9._-]{8,64}$/;
 const SENSITIVE_QUERY = /^(secret|token|password|key|signature)$/i;
 
 /**
- * Tira credenciais de uma URL antes de ir para o log: valores de parâmetros sensíveis (o segredo
- * do gancho do MediaMTX) e o token de reprodução que vai no caminho de /v1/stream/.
+ * Tira credenciais de uma URL antes de ir para o log: valores de parâmetros sensíveis (segredos,
+ * tokens, senhas) e o token de reprodução que vai no caminho de /v1/stream/.
  */
 export function redactUrl(url: string | undefined): string | undefined {
   if (!url) return url;

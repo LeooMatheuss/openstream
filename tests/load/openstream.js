@@ -46,7 +46,6 @@ export const options = {
     'http_req_duration{name:home}': ['p(95)<400'],
     'http_req_duration{name:title}': ['p(95)<300'],
     'http_req_duration{name:search}': ['p(95)<400'],
-    'http_req_duration{name:live}': ['p(95)<300'],
     'http_req_duration{name:heartbeat}': ['p(95)<200'],
     playback_start_ms: ['p(95)<600'],
   },
@@ -163,9 +162,6 @@ export function browse(data) {
       tags: { name: 'search' },
     });
     check(search, { 'busca 200': (r) => r.status === 200 });
-    sleep(1 + Math.random() * 2);
-    const live = http.get(`${API}/v1/live/channels`, { ...params, tags: { name: 'live' } });
-    check(live, { 'ao vivo 200': (r) => r.status === 200 });
     sleep(2 + Math.random() * 3);
   });
 }

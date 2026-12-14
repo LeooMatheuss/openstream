@@ -10,12 +10,12 @@ Painel: `http://localhost:3001` (em produção, publique em um endereço separad
 
 ## Funções
 
-| Função                  | Pode                                                                                                             |
-| ----------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| Espectador (`viewer`)   | Usar o app web; sem acesso ao painel                                                                             |
-| Suporte (`support`)     | Consultar usuários, auditoria, catálogo, licenças, canais, denúncias, estatísticas e relatórios                  |
-| Moderação (`moderator`) | Analisar denúncias e pedidos de retirada e retirar conteúdo do ar; consultar catálogo, licenças e canais         |
-| Administrador (`admin`) | Tudo: bloquear, encerrar sessões, alterar funções e configurações, gerenciar catálogo, licenças, vídeos e canais |
+| Função                  | Pode                                                                                                     |
+| ----------------------- | -------------------------------------------------------------------------------------------------------- |
+| Espectador (`viewer`)   | Usar o app web; sem acesso ao painel                                                                     |
+| Suporte (`support`)     | Consultar usuários, auditoria, catálogo, licenças, denúncias, estatísticas e relatórios                  |
+| Moderação (`moderator`) | Analisar denúncias e pedidos de retirada e retirar conteúdo do ar; consultar catálogo e licenças         |
+| Administrador (`admin`) | Tudo: bloquear, encerrar sessões, alterar funções e configurações, gerenciar catálogo, licenças e vídeos |
 
 A página **Funções** mostra a matriz de funções e permissões (fixas nesta versão).
 
@@ -91,7 +91,7 @@ região da instância** (`CATALOG_REGION`) e com um vídeo pronto ([ADR 0015](ad
 
 Campos da licença: permissões (streaming, hospedagem, redistribuição, exibição pública, uso comercial),
 territórios autorizados e **excluídos**, restrições de uso e **próxima revisão**. Vídeos só tocam com
-streaming e hospedagem autorizados; canais ao vivo, com streaming. A data inicial sugerida é hoje no fuso da
+streaming e hospedagem autorizados. A data inicial sugerida é hoje no fuso da
 instância. **Licenças → Pendências** mostra o que vence em 30 dias, revisões atrasadas, suspensas e em revisão.
 Documentos ficam 5 anos depois que a licença deixa de valer e então são expurgados automaticamente.
 
@@ -114,29 +114,6 @@ No título (Catálogo), **Vídeo** abre a mídia do título:
 Ações auditadas: `media.upload_started`, `media.uploaded`, `media.archive_import_started`, `media.deleted`,
 `media.subtitle_added`, `media.subtitle_removed`.
 
-## Ao vivo
-
-Só entram canais com **origem identificada e autorização de distribuição comprovada**. Não há importação de
-listas IPTV.
-
-1. **Ao vivo → Novo canal**: nome, categoria, país, idioma, classificação e a fonte:
-   - **O parceiro envia o sinal** (SRT ou RTMP, H.264 e AAC): depois de criar, use **Gerar chave de envio** e
-     passe ao parceiro o endereço com a chave. Ela aparece **uma única vez**; trocar a chave derruba o envio atual.
-   - **HLS oficial**: endereço `https` público publicado pelo detentor dos direitos. Endereços internos são recusados.
-2. **Nova licença** (no canal): o documento que comprova a autorização, territórios e vigência. Outra pessoa aprova.
-3. **Publicar**: só com fonte completa e licença aprovada e vigente. O canal aparece no app para perfis dentro da
-   classificação.
-4. **Guia**: endereço XMLTV (lido a cada 6 horas; **Atualizar agora** força a leitura) ou **Enviar arquivo XMLTV**.
-   Se o arquivo tiver vários canais, informe o identificador do canal no XMLTV.
-5. **Saúde**: o worker lê o sinal a cada 30 s — **No ar**, **Instável** (erros ou menos de 64 kbps) ou
-   **Sem sinal** —, com taxa e resolução. As leituras ficam 30 dias.
-6. **Suspender** (com motivo): tira o canal do app, derruba o sinal e encerra quem estiver assistindo.
-   Revogar a licença tem o mesmo efeito para quem assiste. Só rascunhos sem licenças podem ser excluídos.
-
-Ações auditadas: `live.channel_created`, `live.channel_updated`, `live.stream_key_rotated`,
-`live.channel_published`, `live.channel_suspended`, `live.channel_deleted`, `live.logo_updated`,
-`live.guide_imported`.
-
 ## Moderação
 
 Denúncias de quem assiste e pedidos de retirada de titulares chegam à **Moderação**, ordenados pelo prazo
@@ -144,7 +121,7 @@ Denúncias de quem assiste e pedidos de retirada de titulares chegam à **Modera
 titular confirma o e-mail. Processo completo na [política de conteúdo](policies/content-and-licensing.md).
 
 1. Abra o item e **Assuma a análise**.
-2. Se for preciso, **Retire do ar**: ocultar o título, suspender o canal ou suspender a licença valendo agora
+2. Se for preciso, **Retire do ar**: ocultar o título ou suspender a licença valendo agora
    (marque **Cautelar** enquanto a análise não termina). Quem está assistindo é interrompido. Nada sai do ar
    sem essa ação.
 3. Registre anotações internas no histórico.
@@ -158,10 +135,9 @@ Ações auditadas: `moderation.reported`, `moderation.takedown_requested`, `mode
 ## Painel, monitoramento e relatórios
 
 - **Painel**: assistindo agora, reproduções e contas ativas por dia (30 dias, consolidados de hora em hora),
-  mais vistos, qualidade (tempo até começar, travamentos, erros), licenças por estado, canais com problema e
-  denúncias pendentes.
+  mais vistos, qualidade (tempo até começar, travamentos, erros), licenças por estado e denúncias pendentes.
 - **Monitoramento**: reproduções em andamento com a qualidade informada pelo player e erros das últimas 24 h,
   sem mostrar quem está assistindo.
 - **Relatórios**: CSV de reproduções por mês, pendências de licenças e moderação por período.
-- **Integrações**: situação de TMDB, Wikidata, Internet Archive, Meilisearch, S3, SMTP e MediaMTX. Somente
+- **Integrações**: situação de TMDB, Wikidata, Internet Archive, Meilisearch, S3 e SMTP. Somente
   leitura: credenciais ficam nas variáveis de ambiente.

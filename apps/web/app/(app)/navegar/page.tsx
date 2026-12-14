@@ -5,7 +5,6 @@ import { Alert, Spinner } from '@openstream/ui';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useState } from 'react';
-import { LiveRow } from '@/components/live-channel';
 import { Poster, TitleRow } from '@/components/title-card';
 import { api } from '@/lib/api';
 import { useGenreName } from '@/lib/genres';
@@ -34,8 +33,8 @@ export default function HomePage() {
   if (home.status === 'loading') return <Spinner />;
   if (home.status === 'error') return <Alert tone="error">{home.message}</Alert>;
 
-  const { rows, continueWatching, liveNow } = home.data;
-  if (!rows.length && !continueWatching.length && !liveNow.length) {
+  const { rows, continueWatching } = home.data;
+  if (!rows.length && !continueWatching.length) {
     return (
       <div className="py-16 text-center">
         <h1 className="text-2xl font-bold">{t('emptyTitle')}</h1>
@@ -59,7 +58,6 @@ export default function HomePage() {
     <div className="space-y-10">
       <h1 className="sr-only">{t('title')}</h1>
       {continueWatching.length > 0 && <ContinueRow items={continueWatching} />}
-      <LiveRow channels={liveNow} />
       {rows.map((row) => (
         <TitleRow
           key={row.key}

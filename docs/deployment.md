@@ -14,8 +14,7 @@ fica em [`infra/production`](../infra/production): `docker-compose.yml`, `Caddyf
   toda a CPU disponível enquanto roda). Disco: o banco é pequeno; reserve espaço para a área de trabalho
   do FFmpeg (o vídeo original mais as versões convertidas do maior título).
 - Três nomes no DNS apontando para o servidor: `DOMÍNIO`, `api.DOMÍNIO` e `admin.DOMÍNIO`.
-- Portas abertas: 80 e 443/tcp, 443/udp (HTTP/3). Para canais ao vivo enviados pelos parceiros, também
-  8890/udp (SRT) e 1935/tcp (RTMP).
+- Portas abertas: 80 e 443/tcp, 443/udp (HTTP/3).
 - Um S3 para a mídia (recomendado: gerenciado, com versionamento) e outro bucket, **em outro provedor**,
   para o backup.
 - SMTP transacional com SPF, DKIM e DMARC configurados para o domínio do remetente.
@@ -63,13 +62,6 @@ docker compose --profile s3-local up -d --build --wait
 
 Nesse caso o backup fora do servidor (abaixo) deixa de ser recomendado e passa a ser obrigatório.
 
-### Canais ao vivo
-
-O MediaMTX recebe o sinal dos parceiros em `srt://DOMÍNIO:8890` e `rtmp://DOMÍNIO:1935` e pede
-autorização à API a cada envio. A API de controle e o HLS do MediaMTX ficam só na rede interna. Depois de
-mudar variáveis do MediaMTX, recrie o contêiner (`docker compose up -d mediamtx`): reiniciar não relê o
-ambiente.
-
 ## Atualização
 
 ```bash
@@ -83,6 +75,12 @@ docker compose up -d --build --wait
 As migrations são reversíveis (`node dist/cli.js migrate:down` desfaz a última). Para voltar de versão,
 desfaça as migrations novas **com a versão nova ainda em uso** e só então faça o checkout da anterior.
 Se algo der errado no meio, restaure a cópia feita antes da atualização (abaixo).
+
+A Fase 10 tira a TV ao vivo ([ADR 0034](adr/0034-plataforma-somente-sob-demanda.md)): a migration
+`0009_remove_live` apaga canais, guias e as licenças, sessões e denúncias deles, e desfazê-la não os traz
+de volta — o backup antes de atualizar é a única cópia. Depois de atualizar, `MEDIAMTX_SECRET` pode sair do
+`.env`, as portas 8890/udp e 1935 podem ser fechadas e o contêiner antigo do MediaMTX é removido com
+`docker compose up -d --remove-orphans`.
 
 ## Backup e restauração (ADR 0031)
 
@@ -134,7 +132,7 @@ ssh -L 53000:127.0.0.1:53000 usuario@servidor        # Grafana em http://localho
 
 O Grafana não é publicado na internet. Também é possível apontar o endpoint para qualquer coletor OTLP
 (Grafana Cloud, SigNoz, um OpenTelemetry Collector próprio). Sem endpoint, os logs continuam em JSON na
-saída padrão (`docker compose logs -f api worker`). Tokens de reprodução, o segredo do gancho do MediaMTX
+saída padrão (`docker compose logs -f api worker`). Tokens de reprodução, segredos em parâmetros
 e valores de consultas SQL nunca são exportados.
 
 ## Segurança (ADR 0028)

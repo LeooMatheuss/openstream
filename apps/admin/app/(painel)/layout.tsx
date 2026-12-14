@@ -16,7 +16,6 @@ const NAV = [
   { href: '/catalogo', label: 'Catálogo', permission: 'catalog.read' },
   { href: '/revisao', label: 'Revisão do acervo', permission: 'catalog.read' },
   { href: '/sincronizacao', label: 'Sincronização', permission: 'catalog.read' },
-  { href: '/ao-vivo', label: 'Ao vivo', permission: 'live.read' },
   { href: '/licencas', label: 'Licenças', permission: 'licenses.read' },
   { href: '/relatorios', label: 'Relatórios', permission: 'reports.read' },
   { href: '/integracoes', label: 'Integrações', permission: 'reports.read' },

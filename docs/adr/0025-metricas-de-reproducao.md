@@ -1,6 +1,7 @@
 # ADR 0025 — Métricas de reprodução (QoE) e estatísticas agregadas
 
 - Estado: aceito (2026-12-12)
+- Atualização: na Fase 10, métricas e relatórios passaram a ser só de títulos ([ADR 0034](0034-plataforma-somente-sob-demanda.md)).
 
 ## Contexto
 

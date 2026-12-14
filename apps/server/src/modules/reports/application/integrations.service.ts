@@ -4,7 +4,6 @@ import { APP_CONFIG, type AppConfig } from '../../../platform/config/config.js';
 import { KYSELY, type Db } from '../../../platform/database/database.js';
 import { SearchClient } from '../../../platform/search/search.client.js';
 import { ObjectStorage } from '../../../platform/storage/object-storage.js';
-import { MediaMtx } from '../../live/application/mediamtx.client.js';
 
 export type IntegrationState = 'ok' | 'degraded' | 'down' | 'not_configured';
 
@@ -46,18 +45,13 @@ export class IntegrationsService {
     @Inject(APP_CONFIG) private readonly config: AppConfig,
     private readonly search: SearchClient,
     private readonly storage: ObjectStorage,
-    private readonly mediaMtx: MediaMtx,
   ) {}
 
   async list(): Promise<Integration[]> {
-    const [runs, searchOk, storageOk, mtx, mail] = await Promise.all([
+    const [runs, searchOk, storageOk, mail] = await Promise.all([
       this.lastRuns(),
       this.search.healthy(),
       this.storage.healthy(),
-      this.mediaMtx
-        .listPaths()
-        .then((paths) => ({ ok: true, paths: paths.size }))
-        .catch(() => ({ ok: false, paths: 0 })),
       this.db
         .selectFrom('outbox_events')
         .select([
@@ -124,13 +118,6 @@ export class IntegrationsService {
         state: failed > 0 ? 'degraded' : 'ok',
         endpoint: withoutCredentials(this.config.SMTP_URL),
         detail: `${pending} na fila, ${failed} com falha em 7 dias${mail.last_sent ? `, último envio ${mail.last_sent.toISOString()}` : ''}`,
-        lastRun: null,
-      },
-      {
-        key: 'mediamtx',
-        state: mtx.ok ? 'ok' : 'down',
-        endpoint: withoutCredentials(this.config.MEDIAMTX_API_URL),
-        detail: mtx.ok ? `${mtx.paths} caminho(s) ativo(s)` : null,
         lastRun: null,
       },
     ];

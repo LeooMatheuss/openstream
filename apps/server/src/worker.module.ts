@@ -41,11 +41,9 @@ import { SearchModule } from './platform/search/search.client.js';
 import { ObjectStorage, StorageModule } from './platform/storage/object-storage.js';
 import { LicenseRetention } from './modules/licensing/application/license-retention.service.js';
 import { LicenseCheckModule } from './modules/licensing/licensing.module.js';
-import { LiveWorkerModule } from './modules/live/live.module.js';
 import { ModerationService } from './modules/moderation/application/moderation.service.js';
 import { StatsRollup } from './modules/stats/application/stats-rollup.service.js';
 import { StatsWorkerModule } from './modules/stats/stats.module.js';
-import { LiveSync, LIVE_TICK_MS } from './modules/live/application/live-sync.service.js';
 import { MediaWorkerModule } from './modules/media/media.module.js';
 import { MediaProcessor } from './modules/media/application/media-processor.js';
 import type { JobHandler } from './platform/jobs/job.runner.js';
@@ -62,7 +60,6 @@ export class MaintenanceService {
     private readonly audit: AuditService,
     private readonly jobs: JobsService,
     private readonly storage: ObjectStorage,
-    private readonly live: LiveSync,
     private readonly licenseRetention: LicenseRetention,
     private readonly media: MediaProcessor,
   ) {}
@@ -88,9 +85,6 @@ export class MaintenanceService {
       .where('last_heartbeat_at', '<', sql<Date>`now() - interval '5 minutes'`)
       .execute();
     await this.db.deleteFrom('playback_sessions').where('ended_at', '<', days(30)).execute();
-
-    // Ao vivo: programas encerrados há 7 dias e verificações de saúde há 30 dias.
-    await this.live.purge();
 
     // Moderação: pedidos não confirmados em 7 dias; resolvidos após 5 anos.
     await ModerationService.purge(this.db);
@@ -143,7 +137,6 @@ export class WorkerRunner implements OnApplicationBootstrap, OnApplicationShutdo
     private readonly maintenance: MaintenanceService,
     private readonly indexer: SearchIndexer,
     private readonly storage: ObjectStorage,
-    private readonly live: LiveSync,
   ) {}
 
   onApplicationBootstrap(): void {
@@ -159,7 +152,6 @@ export class WorkerRunner implements OnApplicationBootstrap, OnApplicationShutdo
   private async run(): Promise<void> {
     let nextMaintenance = 0;
     let nextSchedule = 0;
-    let nextLive = 0;
     let indexReady = false;
     let bucketReady = false;
     while (!this.stopping) {
@@ -180,11 +172,6 @@ export class WorkerRunner implements OnApplicationBootstrap, OnApplicationShutdo
         if (Date.now() >= nextSchedule) {
           await this.scheduler.tick();
           nextSchedule = Date.now() + SCHEDULER_INTERVAL_MS;
-        }
-        if (Date.now() >= nextLive) {
-          // Antes de agendar o próximo: uma falha aqui não segura o restante do worker.
-          nextLive = Date.now() + LIVE_TICK_MS;
-          await this.live.tick();
         }
         const events = await this.outbox.processBatch();
         const jobs = await this.jobs.startAvailable();
@@ -214,7 +201,6 @@ export class WorkerModule {
         AuditModule,
         CatalogCoreModule.register(),
         MediaWorkerModule.register(),
-        LiveWorkerModule.register(),
         LicenseCheckModule,
         StatsWorkerModule,
       ],
@@ -228,26 +214,23 @@ export class WorkerModule {
         },
         {
           provide: JOB_HANDLERS,
-          inject: [CatalogSyncService, MediaProcessor, LiveSync, StatsRollup, APP_CONFIG],
+          inject: [CatalogSyncService, MediaProcessor, StatsRollup, APP_CONFIG],
           useFactory: (
             sync: CatalogSyncService,
             media: MediaProcessor,
-            live: LiveSync,
             stats: StatsRollup,
             cfg: AppConfig,
           ): JobHandler[] => [
             ...sync.handlers(cfg.CATALOG_TMDB_LIST_PAGES, cfg.CATALOG_IA_MAX_ITEMS),
             ...media.handlers(),
-            ...live.handlers(),
             ...stats.handlers(),
           ],
         },
         {
           provide: RECURRING_JOBS,
-          inject: [CatalogSyncService, LiveSync, StatsRollup],
-          useFactory: (sync: CatalogSyncService, live: LiveSync, stats: StatsRollup) => [
+          inject: [CatalogSyncService, StatsRollup],
+          useFactory: (sync: CatalogSyncService, stats: StatsRollup) => [
             ...sync.recurring(),
-            ...live.recurring(),
             ...stats.recurring(),
           ],
         },

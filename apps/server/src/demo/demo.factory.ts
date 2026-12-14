@@ -6,7 +6,6 @@ import { TitleImporter } from '../modules/catalog/application/title-importer.ser
 import { PasswordHasher } from '../modules/identity/application/password-hasher.js';
 import { ProfileService } from '../modules/identity/application/profile.service.js';
 import { LicenseService } from '../modules/licensing/application/license.service.js';
-import { ChannelService } from '../modules/live/application/channel.service.js';
 import { MediaService } from '../modules/media/application/media.service.js';
 import { DemoService } from './demo.service.js';
 
@@ -22,6 +21,5 @@ export function demoServiceFrom(app: INestApplicationContext): DemoService {
     importer: get(TitleImporter),
     licenses: get(LicenseService),
     media: get(MediaService),
-    channels: get(ChannelService),
   });
 }

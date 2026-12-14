@@ -340,9 +340,7 @@ export type PlaybackEndReason = 'stopped' | 'expired' | 'license_revoked' | 'rep
 
 export interface LicensesTable {
   id: Generated<string>;
-  /** Título **ou** canal (exatamente um). */
-  title_id: string | null;
-  channel_id: string | null;
+  title_id: string;
   kind: LicenseKind;
   cc_variant: CcVariant | null;
   licensor: string;
@@ -450,11 +448,9 @@ export interface PlaybackSessionsTable {
   user_id: string;
   profile_id: string;
   auth_session_id: string | null;
-  /** Vídeo e título **ou** canal ao vivo. */
-  media_asset_id: string | null;
+  media_asset_id: string;
   license_id: string;
-  title_id: string | null;
-  channel_id: string | null;
+  title_id: string;
   season_number: number | null;
   episode_number: number | null;
   started_at: Generated<Date>;
@@ -506,70 +502,7 @@ export interface SearchHistoryTable {
   searched_at: Generated<Date>;
 }
 
-export type LiveChannelStatus = 'draft' | 'published' | 'suspended';
-export type LiveSourceKind = 'push' | 'pull';
-export type LiveHealth = 'unknown' | 'online' | 'unstable' | 'offline';
-
-export interface LiveChannelsTable {
-  id: Generated<string>;
-  name: string;
-  description: string | null;
-  logo_key: string | null;
-  category: string;
-  country: string;
-  language: string;
-  maturity_rating_id: string | null;
-  status: Generated<LiveChannelStatus>;
-  source_kind: LiveSourceKind;
-  source_url: string | null;
-  stream_key_hash: Buffer | null;
-  stream_key_rotated_at: Date | null;
-  epg_url: string | null;
-  epg_channel_id: string | null;
-  epg_synced_at: Date | null;
-  epg_error: string | null;
-  health: Generated<LiveHealth>;
-  health_checked_at: Date | null;
-  health_changed_at: Date | null;
-  video_codec: string | null;
-  width: number | null;
-  height: number | null;
-  bitrate_kbps: number | null;
-  created_by: string | null;
-  created_at: CreatedAt;
-  updated_at: Generated<Date>;
-}
-
-export interface LiveHealthChecksTable {
-  id: Generated<string>;
-  channel_id: string;
-  checked_at: Generated<Date>;
-  health: LiveHealth;
-  bitrate_kbps: number | null;
-  width: number | null;
-  height: number | null;
-  detail: string | null;
-}
-
-export interface ChannelProgramsTable {
-  id: Generated<string>;
-  channel_id: string;
-  starts_at: Date;
-  ends_at: Date;
-  title: string;
-  subtitle: string | null;
-  description: string | null;
-  category: string | null;
-  rating: string | null;
-}
-
-export interface ProfileFavoriteChannelsTable {
-  profile_id: string;
-  channel_id: string;
-  added_at: Generated<Date>;
-}
-
-export type DemoEntityType = 'user' | 'title' | 'channel';
+export type DemoEntityType = 'user' | 'title';
 
 /** Marca dos dados criados por `demo:seed` (ADR 0033). */
 export interface DemoRecordsTable {
@@ -615,10 +548,6 @@ export interface Database {
   playback_sessions: PlaybackSessionsTable;
   playback_progress: PlaybackProgressTable;
   profile_list_items: ProfileListItemsTable;
-  live_channels: LiveChannelsTable;
-  live_health_checks: LiveHealthChecksTable;
-  channel_programs: ChannelProgramsTable;
-  profile_favorite_channels: ProfileFavoriteChannelsTable;
   moderation_reports: ModerationReportsTable;
   moderation_events: ModerationEventsTable;
   playback_daily_stats: PlaybackDailyStatsTable;
@@ -643,7 +572,7 @@ export type PlaybackSession = Selectable<PlaybackSessionsTable>;
 export type ModerationKind = 'report' | 'takedown';
 export type ModerationReason = 'copyright' | 'inappropriate' | 'wrong_rating' | 'broken' | 'other';
 export type ModerationStatus = 'unconfirmed' | 'open' | 'in_review' | 'upheld' | 'dismissed';
-export type ModerationAction = 'title_hidden' | 'channel_suspended' | 'license_suspended';
+export type ModerationAction = 'title_hidden' | 'license_suspended';
 export type ModerationEventKind =
   'created' | 'confirmed' | 'note' | 'assigned' | 'status' | 'action' | 'action_lifted';
 
@@ -652,8 +581,7 @@ export interface ModerationReportsTable {
   kind: ModerationKind;
   reason: ModerationReason;
   status: ModerationStatus;
-  title_id: string | null;
-  channel_id: string | null;
+  title_id: string;
   details: string | null;
   reporter_user_id: string | null;
   claimant_name: string | null;
@@ -686,7 +614,7 @@ export interface ModerationEventsTable {
 
 export interface PlaybackDailyStatsTable {
   day: DateOnly;
-  subject_kind: 'title' | 'channel';
+  subject_kind: 'title';
   subject_id: string;
   plays: number;
   profiles: number;

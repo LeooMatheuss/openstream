@@ -6,8 +6,7 @@ describe('contentFromUrl', () => {
   it.each([
     [`https://openstream.exemplo.org/titulo/${id}`, { titleId: id }],
     [`http://localhost:3000/assistir/${id}?temporada=1`, { titleId: id }],
-    [`https://x.org/ao-vivo/${id}/`, { channelId: id }],
-    [`https://x.org/ao-vivo/${id.toUpperCase()}`, { channelId: id }],
+    [`https://x.org/assistir/${id.toUpperCase()}/`, { titleId: id }],
   ])('%s', (url, expected) => {
     expect(contentFromUrl(url)).toEqual(expected);
   });
@@ -15,6 +14,7 @@ describe('contentFromUrl', () => {
   it.each([
     'não é url',
     `https://x.org/pessoa/${id}`,
+    `https://x.org/ao-vivo/${id}`,
     'https://x.org/titulo/123',
     `javascript:/titulo/${id}`,
   ])('recusa %s', (url) => {

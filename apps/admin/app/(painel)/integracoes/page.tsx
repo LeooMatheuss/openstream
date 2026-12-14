@@ -14,7 +14,6 @@ const NAMES: Record<string, string> = {
   search: 'Meilisearch (busca)',
   storage: 'Armazenamento S3',
   smtp: 'E-mail (SMTP)',
-  mediamtx: 'MediaMTX (ao vivo)',
 };
 
 const STATE = {

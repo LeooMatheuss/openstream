@@ -1,5 +1,5 @@
 import 'reflect-metadata';
-import { spawn, execFileSync } from 'node:child_process';
+import { execFileSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -33,10 +33,9 @@ const USAGE = `Uso: node dist/cli.js <comando>
   search:reindex            recria o índice de busca a partir do banco
   catalog:seed-fixtures <dir>  (fora de produção) importa os títulos fictícios de teste
   catalog:remove-fixtures   remove os títulos fictícios de teste (ids 1999990001+)
-  test:cleanup              (fora de produção) remove contas, canais e títulos deixados pelos testes
+  test:cleanup              (fora de produção) remove contas e títulos deixados pelos testes
   demo:seed [--offline] [--no-wait]
                             (fora de produção) carrega a instância de demonstração
-  demo:live                 envia o sinal de teste do canal de demonstração (Ctrl+C para parar)
   demo:clean                remove tudo o que a demonstração criou`;
 
 function assertNotProduction(config: AppConfig, what: string) {
@@ -225,7 +224,7 @@ switch (command) {
     const removed = await withDb((db) => removeTestData(db));
     await deletePrefixes(removed.prefixes);
     console.log(
-      `Dados de teste removidos: ${removed.users} conta(s), ${removed.channels} canal(is), ${removed.titles} título(s) fictício(s), ${removed.reports} denúncia(s).`,
+      `Dados de teste removidos: ${removed.users} conta(s), ${removed.titles} título(s) fictício(s), ${removed.reports} denúncia(s).`,
     );
     break;
   }
@@ -285,33 +284,9 @@ switch (command) {
     }
     break;
   }
-  case 'demo:live': {
-    const config = parseConfig();
-    const { srtUrl } = await withApi(config, (app) => demoServiceFrom(app).liveIngest());
-    console.log('Enviando o sinal de teste do Canal Demonstração. Ctrl+C para parar.');
-    const encoder = spawn(
-      'ffmpeg',
-      [
-        ...['-hide_banner', '-loglevel', 'error', '-re'],
-        ...['-f', 'lavfi', '-i', 'testsrc2=size=1280x720:rate=25'],
-        ...['-f', 'lavfi', '-i', 'sine=frequency=440:sample_rate=48000'],
-        ...['-c:v', 'libx264', '-preset', 'veryfast', '-tune', 'zerolatency', '-g', '50'],
-        ...['-pix_fmt', 'yuv420p', '-c:a', 'aac', '-f', 'mpegts', srtUrl],
-      ],
-      { stdio: 'inherit' },
-    );
-    const stop = () => encoder.kill('SIGINT');
-    process.once('SIGINT', stop);
-    process.once('SIGTERM', stop);
-    const code = await new Promise<number | null>((resolve) => encoder.once('exit', resolve));
-    process.exitCode = code && code !== 255 ? code : 0;
-    break;
-  }
   case 'demo:clean': {
     const removed = await withApi(parseConfig(), (app) => demoServiceFrom(app).clean());
-    console.log(
-      `Demonstração removida: ${removed.users} conta(s), ${removed.titles} título(s), ${removed.channels} canal(is).`,
-    );
+    console.log(`Demonstração removida: ${removed.users} conta(s), ${removed.titles} título(s).`);
     break;
   }
   case 'search:reindex': {

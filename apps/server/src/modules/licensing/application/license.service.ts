@@ -49,7 +49,6 @@ export const EXPIRING_WITHIN_DAYS = 30;
 export interface LicenseQuery {
   status?: LicenseStatus;
   titleId?: string;
-  channelId?: string;
   q?: string;
   page: number;
   pageSize: number;
@@ -87,17 +86,14 @@ export class LicenseService {
   async list(query: LicenseQuery) {
     const base = this.db
       .selectFrom('licenses as li')
-      .leftJoin('titles as t', 't.id', 'li.title_id')
-      .leftJoin('live_channels as c', 'c.id', 'li.channel_id')
+      .innerJoin('titles as t', 't.id', 'li.title_id')
       .$if(Boolean(query.status), (qb) => qb.where('li.status', '=', query.status!))
       .$if(Boolean(query.titleId), (qb) => qb.where('li.title_id', '=', query.titleId!))
-      .$if(Boolean(query.channelId), (qb) => qb.where('li.channel_id', '=', query.channelId!))
       .$if(Boolean(query.q), (qb) =>
         qb.where(({ or, eb }) =>
           or([
             eb('t.original_title', 'ilike', `%${escapeLike(query.q!)}%`),
             eb('li.licensor', 'ilike', `%${escapeLike(query.q!)}%`),
-            eb('c.name', 'ilike', `%${escapeLike(query.q!)}%`),
             eb.exists(
               eb
                 .selectFrom('title_localizations as l')
@@ -114,8 +110,6 @@ export class LicenseService {
         .select([
           'li.id',
           'li.title_id',
-          'li.channel_id',
-          'c.name as channel_name',
           'li.kind',
           'li.cc_variant',
           'li.licensor',
@@ -141,8 +135,7 @@ export class LicenseService {
     return {
       items: rows.map((r) => ({
         id: r.id,
-        title: r.title_id ? { id: r.title_id, name: r.title_name!, year: r.release_year } : null,
-        channel: r.channel_id ? { id: r.channel_id, name: r.channel_name! } : null,
+        title: { id: r.title_id, name: r.title_name!, year: r.release_year },
         kind: r.kind,
         ccVariant: r.cc_variant,
         licensor: r.licensor,
@@ -159,7 +152,6 @@ export class LicenseService {
           playabilityProblem(
             {
               status: r.status,
-              subject: r.channel_id ? 'channel' : 'title',
               allowsStreaming: r.allows_streaming,
               allowsHosting: r.allows_hosting,
               validFrom: r.valid_from,
@@ -181,8 +173,7 @@ export class LicenseService {
   async get(id: string, db: DbExecutor = this.db) {
     const row = await db
       .selectFrom('licenses as li')
-      .leftJoin('titles as t', 't.id', 'li.title_id')
-      .leftJoin('live_channels as c', 'c.id', 'li.channel_id')
+      .innerJoin('titles as t', 't.id', 'li.title_id')
       .leftJoin('users as cu', 'cu.id', 'li.created_by')
       .leftJoin('users as su', 'su.id', 'li.submitted_by')
       .leftJoin('users as ru', 'ru.id', 'li.reviewed_by')
@@ -191,7 +182,6 @@ export class LicenseService {
       .selectAll('li')
       .select([
         't.kind as title_kind',
-        'c.name as channel_name',
         't.release_year',
         this.titleName().as('title_name'),
         'cu.display_name as created_by_name',
@@ -220,14 +210,12 @@ export class LicenseService {
         .where('d.license_id', '=', id)
         .orderBy('d.id')
         .execute(),
-      row.title_id
-        ? db
-            .selectFrom('title_external_ids')
-            .select(['source', 'external_id', 'metadata'])
-            .where('title_id', '=', row.title_id)
-            .where('source', 'in', ['internet_archive', 'wikidata'])
-            .execute()
-        : [],
+      db
+        .selectFrom('title_external_ids')
+        .select(['source', 'external_id', 'metadata'])
+        .where('title_id', '=', row.title_id)
+        .where('source', 'in', ['internet_archive', 'wikidata'])
+        .execute(),
     ]);
 
     const person = (userId: string | null, name: string | null) =>
@@ -237,10 +225,12 @@ export class LicenseService {
 
     return {
       id: row.id,
-      title: row.title_id
-        ? { id: row.title_id, name: row.title_name!, year: row.release_year, kind: row.title_kind! }
-        : null,
-      channel: row.channel_id ? { id: row.channel_id, name: row.channel_name! } : null,
+      title: {
+        id: row.title_id,
+        name: row.title_name!,
+        year: row.release_year,
+        kind: row.title_kind!,
+      },
       kind: row.kind,
       ccVariant: row.cc_variant,
       licensor: row.licensor,
@@ -307,42 +297,19 @@ export class LicenseService {
     };
   }
 
-  /** Uma licença autoriza um título **ou** um canal ao vivo. */
-  async create(
-    actorId: string,
-    subject: { titleId?: string; channelId?: string },
-    input: LicenseInput,
-    meta: RequestMeta,
-  ) {
-    const titleId = subject.titleId ?? null;
-    const channelId = subject.channelId ?? null;
-    if ((titleId === null) === (channelId === null)) {
-      throw Errors.badRequest(
-        'LICENSE_SUBJECT_REQUIRED',
-        'Informe o título ou o canal da licença (um dos dois).',
-      );
-    }
-    if (titleId) {
-      const title = await this.db
-        .selectFrom('titles')
-        .select('id')
-        .where('id', '=', titleId)
-        .executeTakeFirst();
-      if (!title) throw Errors.badRequest('TITLE_NOT_FOUND', 'Título não encontrado no catálogo.');
-    } else {
-      const channel = await this.db
-        .selectFrom('live_channels')
-        .select('id')
-        .where('id', '=', channelId!)
-        .executeTakeFirst();
-      if (!channel) throw Errors.badRequest('CHANNEL_NOT_FOUND', 'Canal não encontrado.');
-    }
+  /** Uma licença autoriza a reprodução de um título do catálogo. */
+  async create(actorId: string, titleId: string, input: LicenseInput, meta: RequestMeta) {
+    const title = await this.db
+      .selectFrom('titles')
+      .select('id')
+      .where('id', '=', titleId)
+      .executeTakeFirst();
+    if (!title) throw Errors.badRequest('TITLE_NOT_FOUND', 'Título não encontrado no catálogo.');
     return this.db.transaction().execute(async (trx) => {
       const { id } = await trx
         .insertInto('licenses')
         .values({
           title_id: titleId,
-          channel_id: channelId,
           ...this.columns(input),
           created_by: actorId,
         })
@@ -354,7 +321,7 @@ export class LicenseService {
           action: 'license.created',
           entityType: 'license',
           entityId: id,
-          metadata: { titleId, channelId, kind: input.kind },
+          metadata: { titleId, kind: input.kind },
           meta,
         },
         trx,
@@ -475,7 +442,6 @@ export class LicenseService {
           entityId: id,
           metadata: {
             titleId: current.title_id,
-            channelId: current.channel_id,
             note: note?.trim() || null,
             // Registra quando a regra de quatro olhos estava desligada e a mesma pessoa aprovou.
             selfReviewed: actorId === current.created_by || actorId === current.submitted_by,
@@ -520,7 +486,6 @@ export class LicenseService {
           entityId: id,
           metadata: {
             titleId: current.title_id,
-            channelId: current.channel_id,
             reason: reason.trim(),
             playbackSessionsEnded: Number(ended.numUpdatedRows),
           },
@@ -574,7 +539,6 @@ export class LicenseService {
           entityId: id,
           metadata: {
             titleId: current.title_id,
-            channelId: current.channel_id,
             reason: reason.trim(),
             playbackSessionsEnded: Number(ended.numUpdatedRows),
             ...extra,
@@ -613,7 +577,6 @@ export class LicenseService {
           entityId: id,
           metadata: {
             titleId: current.title_id,
-            channelId: current.channel_id,
             previousReason: current.suspend_reason,
             note: note?.trim() || null,
             ...extra,
@@ -641,13 +604,10 @@ export class LicenseService {
     const limit = addDays(today, EXPIRING_WITHIN_DAYS);
     const rows = await this.db
       .selectFrom('licenses as li')
-      .leftJoin('titles as t', 't.id', 'li.title_id')
-      .leftJoin('live_channels as c', 'c.id', 'li.channel_id')
+      .innerJoin('titles as t', 't.id', 'li.title_id')
       .select([
         'li.id',
         'li.title_id',
-        'li.channel_id',
-        'c.name as channel_name',
         this.titleName().as('title_name'),
         'li.licensor',
         'li.status',
@@ -675,9 +635,7 @@ export class LicenseService {
       .execute();
     const item = (r: (typeof rows)[number]) => ({
       id: r.id,
-      subject: r.title_id
-        ? { kind: 'title' as const, id: r.title_id, name: r.title_name! }
-        : { kind: 'channel' as const, id: r.channel_id!, name: r.channel_name! },
+      title: { id: r.title_id, name: r.title_name! },
       licensor: r.licensor,
       status: r.status,
       validUntil: r.valid_until,

@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { resolve } from 'node:path';
 
 /**
- * Remove o que os testes deixaram no banco de desenvolvimento: contas `e2e-…`, canais, denúncias e
+ * Remove o que os testes deixaram no banco de desenvolvimento: contas `e2e-…`, denúncias e
  * os títulos fictícios importados no setup (ADR 0033).
  */
 export default function globalTeardown() {

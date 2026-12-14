@@ -4,7 +4,7 @@
  * Desligado sem OTEL_EXPORTER_OTLP_ENDPOINT (desenvolvimento e testes não exportam nada).
  *
  * Nada sensível sai daqui: /health e /v1/stream/* (token de reprodução no caminho) não são
- * rastreados, o segredo do gancho do MediaMTX é mascarado e consultas SQL vão sem valores.
+ * rastreados, segredos e tokens em parâmetros são mascarados e consultas SQL vão sem valores.
  */
 import { register } from 'node:module';
 

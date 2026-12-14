@@ -22,7 +22,6 @@ import {
 } from '../../identity/domain/opaque-token.js';
 import { LicenseCheck } from '../../licensing/application/license-check.service.js';
 import { LicenseService } from '../../licensing/application/license.service.js';
-import { ChannelService } from '../../live/application/channel.service.js';
 import {
   contentFromUrl,
   dueAt,
@@ -32,8 +31,7 @@ import {
 } from '../domain/moderation-rules.js';
 
 export interface ReportInput {
-  titleId?: string;
-  channelId?: string;
+  titleId: string;
   reason: ModerationReason;
   details?: string | null;
 }
@@ -53,7 +51,6 @@ export interface ModerationQuery {
   status?: ModerationStatus | 'pending';
   kind?: ModerationKind;
   titleId?: string;
-  channelId?: string;
   page: number;
   pageSize: number;
 }
@@ -63,7 +60,7 @@ const conflict = (code: string, detail: string) => new AppError(HttpStatus.CONFL
 /**
  * Denúncias de quem assiste, pedidos de retirada de titulares (sem conta, com e-mail confirmado) e
  * a fila de análise (ADR 0023). As retiradas usam as ferramentas que já existem — ocultar título,
- * suspender canal, suspender licença — e ficam vinculadas à denúncia, para poderem ser desfeitas.
+ * suspender licença — e ficam vinculadas à denúncia, para poderem ser desfeitas.
  */
 @Injectable()
 export class ModerationService {
@@ -76,7 +73,6 @@ export class ModerationService {
     private readonly audit: AuditService,
     private readonly mail: MailService,
     private readonly catalog: CatalogAdminService,
-    private readonly channels: ChannelService,
     private readonly licenses: LicenseService,
     private readonly licenseCheck: LicenseCheck,
   ) {
@@ -94,7 +90,7 @@ export class ModerationService {
       .select('id')
       .where('kind', '=', 'report')
       .where('reporter_user_id', '=', viewer.userId)
-      .where(subject.column, '=', subject.id)
+      .where('title_id', '=', subject.id)
       .where('status', 'in', ['open', 'in_review'])
       .executeTakeFirst();
     if (existing) return { id: existing.id, duplicate: true };
@@ -105,7 +101,7 @@ export class ModerationService {
           kind: 'report',
           reason: input.reason,
           status: 'open',
-          [subject.column]: subject.id,
+          title_id: subject.id,
           details: input.details?.trim() || null,
           reporter_user_id: viewer.userId,
           due_at: dueAt('report'),
@@ -119,7 +115,7 @@ export class ModerationService {
           action: 'moderation.reported',
           entityType: 'moderation_report',
           entityId: id,
-          metadata: { [subject.column]: subject.id, reason: input.reason },
+          metadata: { titleId: subject.id, reason: input.reason },
           meta,
         },
         trx,
@@ -142,10 +138,10 @@ export class ModerationService {
     if (!ref) {
       throw Errors.badRequest(
         'CONTENT_URL_INVALID',
-        'Cole o endereço da página do título ou do canal no Open Stream.',
+        'Cole o endereço da página do título no Open Stream.',
       );
     }
-    const subject = await this.existingSubject(ref);
+    const subject = await this.existingTitle(ref.titleId);
     const email = normalizeEmail(input.claimantEmail);
     const { token, hash } = generateOpaqueToken();
     await this.db.transaction().execute(async (trx) => {
@@ -155,7 +151,7 @@ export class ModerationService {
           kind: 'takedown',
           reason: 'copyright',
           status: 'unconfirmed',
-          [subject.column]: subject.id,
+          title_id: subject.id,
           details: input.details?.trim() || null,
           claimant_name: input.claimantName.trim(),
           claimant_email: email,
@@ -173,7 +169,7 @@ export class ModerationService {
           action: 'moderation.takedown_requested',
           entityType: 'moderation_report',
           entityId: id,
-          metadata: { [subject.column]: subject.id },
+          metadata: { titleId: subject.id },
           meta,
         },
         trx,
@@ -190,14 +186,14 @@ export class ModerationService {
   async confirmTakedown(token: string, meta: RequestMeta) {
     const row = await this.db
       .selectFrom('moderation_reports')
-      .select(['id', 'status', 'claimant_name', 'claimant_email', 'title_id', 'channel_id'])
+      .select(['id', 'status', 'claimant_name', 'claimant_email', 'title_id'])
       .where('confirm_token_hash', '=', hashOpaqueToken(token))
       .where('kind', '=', 'takedown')
       .where('created_at', '>', sql<Date>`now() - make_interval(days => ${TAKEDOWN_CONFIRM_DAYS})`)
       .executeTakeFirst();
     if (!row) throw Errors.badRequest('INVALID_TOKEN', 'Link inválido ou expirado.');
     if (row.status !== 'unconfirmed') return; // Confirmar de novo não muda nada.
-    const name = await this.subjectName(row);
+    const name = await this.titleNameOf(row.title_id);
     await this.db.transaction().execute(async (trx) => {
       await trx
         .updateTable('moderation_reports')
@@ -233,7 +229,6 @@ export class ModerationService {
     const base = this.db
       .selectFrom('moderation_reports as r')
       .leftJoin('titles as t', 't.id', 'r.title_id')
-      .leftJoin('live_channels as c', 'c.id', 'r.channel_id')
       .leftJoin('users as a', 'a.id', 'r.assigned_to')
       .$if(query.status === 'pending', (qb) => qb.where('r.status', 'in', ['open', 'in_review']))
       .$if(Boolean(query.status) && query.status !== 'pending', (qb) =>
@@ -242,8 +237,7 @@ export class ModerationService {
       // Pedidos não confirmados não são da fila (e somem em 7 dias).
       .$if(!query.status, (qb) => qb.where('r.status', '<>', 'unconfirmed'))
       .$if(Boolean(query.kind), (qb) => qb.where('r.kind', '=', query.kind!))
-      .$if(Boolean(query.titleId), (qb) => qb.where('r.title_id', '=', query.titleId!))
-      .$if(Boolean(query.channelId), (qb) => qb.where('r.channel_id', '=', query.channelId!));
+      .$if(Boolean(query.titleId), (qb) => qb.where('r.title_id', '=', query.titleId!));
     const [{ total }, rows] = await Promise.all([
       base.select(({ fn }) => fn.countAll<string>().as('total')).executeTakeFirstOrThrow(),
       base
@@ -253,8 +247,6 @@ export class ModerationService {
           'r.reason',
           'r.status',
           'r.title_id',
-          'r.channel_id',
-          'c.name as channel_name',
           this.titleName().as('title_name'),
           'r.due_at',
           'r.action',
@@ -278,7 +270,7 @@ export class ModerationService {
         kind: r.kind,
         reason: r.reason,
         status: r.status,
-        subject: this.subjectRef(r),
+        title: { id: r.title_id, name: r.title_name ?? '(removido)' },
         dueAt: r.due_at,
         overdue: isOpen(r.status) && r.due_at !== null && r.due_at.getTime() < now,
         action: r.action,
@@ -298,14 +290,11 @@ export class ModerationService {
     const r = await db
       .selectFrom('moderation_reports as r')
       .leftJoin('titles as t', 't.id', 'r.title_id')
-      .leftJoin('live_channels as c', 'c.id', 'r.channel_id')
       .leftJoin('users as u', 'u.id', 'r.reporter_user_id')
       .leftJoin('users as a', 'a.id', 'r.assigned_to')
       .leftJoin('users as v', 'v.id', 'r.resolved_by')
       .selectAll('r')
       .select([
-        'c.name as channel_name',
-        'c.status as channel_status',
         't.status as title_status',
         this.titleName().as('title_name'),
         'u.display_name as reporter_name',
@@ -326,14 +315,12 @@ export class ModerationService {
       db
         .selectFrom('moderation_reports')
         .select(({ fn }) => fn.countAll<string>().as('n'))
-        .where(r.title_id ? 'title_id' : 'channel_id', '=', (r.title_id ?? r.channel_id)!)
+        .where('title_id', '=', r.title_id)
         .where('id', '<>', id)
         .where('status', 'in', ['open', 'in_review'])
         .executeTakeFirstOrThrow(),
     ]);
-    const license = r.title_id
-      ? (await this.licenseCheck.playableLicenses([r.title_id], db)).get(r.title_id)
-      : (await this.licenseCheck.playableChannelLicenses([r.channel_id!], db)).get(r.channel_id!);
+    const license = (await this.licenseCheck.playableLicenses([r.title_id], db)).get(r.title_id);
     const person = (userId: string | null, name: string | null) =>
       userId ? { id: userId, name: name ?? 'Conta excluída' } : null;
     return {
@@ -341,9 +328,10 @@ export class ModerationService {
       kind: r.kind,
       reason: r.reason,
       status: r.status,
-      subject: {
-        ...this.subjectRef(r),
-        status: (r.title_id ? r.title_status : r.channel_status) ?? 'removed',
+      title: {
+        id: r.title_id,
+        name: r.title_name ?? '(removido)',
+        status: r.title_status ?? 'removed',
         playableLicenseId: license?.id ?? null,
       },
       details: r.details,
@@ -440,8 +428,6 @@ export class ModerationService {
 
     try {
       if (action === 'title_hidden') {
-        if (!current.title_id)
-          throw Errors.badRequest('ACTION_NOT_APPLICABLE', 'A denúncia não é sobre um título.');
         await this.catalog.setStatus(actorId, current.title_id, 'hidden', why, meta);
         // Ocultar também encerra quem está assistindo.
         await this.db
@@ -450,16 +436,10 @@ export class ModerationService {
           .where('title_id', '=', current.title_id)
           .where('ended_at', 'is', null)
           .execute();
-      } else if (action === 'channel_suspended') {
-        if (!current.channel_id)
-          throw Errors.badRequest('ACTION_NOT_APPLICABLE', 'A denúncia não é sobre um canal.');
-        await this.channels.suspend(actorId, current.channel_id, why, meta);
       } else {
-        const license = current.title_id
-          ? (await this.licenseCheck.playableLicenses([current.title_id])).get(current.title_id)
-          : (await this.licenseCheck.playableChannelLicenses([current.channel_id!])).get(
-              current.channel_id!,
-            );
+        const license = (await this.licenseCheck.playableLicenses([current.title_id])).get(
+          current.title_id,
+        );
         if (!license) {
           throw conflict('NO_PLAYABLE_LICENSE', 'Não há licença valendo agora para suspender.');
         }
@@ -512,9 +492,7 @@ export class ModerationService {
     if (!current.action) throw conflict('NO_ACTION', 'Não há retirada aplicada por esta denúncia.');
     const link = { moderationReportId: id };
     if (current.action === 'title_hidden') {
-      await this.catalog.setStatus(actorId, current.title_id!, 'published', undefined, meta);
-    } else if (current.action === 'channel_suspended') {
-      await this.channels.publish(actorId, current.channel_id!, meta);
+      await this.catalog.setStatus(actorId, current.title_id, 'published', undefined, meta);
     } else if (current.action_license_id) {
       await this.licenses.reinstate(
         actorId,
@@ -580,7 +558,7 @@ export class ModerationService {
       await this.event(trx, id, actorId, 'status', `${decision}: ${note.trim()}`);
       await this.record(trx, actorId, 'moderation.resolved', id, { decision }, meta);
 
-      const content = await this.subjectName(current, trx);
+      const content = await this.titleNameOf(current.title_id, trx);
       const recipient =
         current.kind === 'takedown'
           ? { email: current.claimant_email!, name: current.claimant_name! }
@@ -642,79 +620,30 @@ export class ModerationService {
     ), t.original_title)`;
   }
 
-  private subjectRef(r: {
-    title_id: string | null;
-    channel_id: string | null;
-    title_name: string | null;
-    channel_name: string | null;
-  }) {
-    return r.title_id
-      ? { kind: 'title' as const, id: r.title_id, name: r.title_name ?? '(removido)' }
-      : { kind: 'channel' as const, id: r.channel_id!, name: r.channel_name ?? '(removido)' };
-  }
-
-  private async subjectName(
-    r: { title_id: string | null; channel_id: string | null },
-    db: DbExecutor = this.db,
-  ): Promise<string> {
-    if (r.title_id) {
-      const row = await db
-        .selectFrom('titles as t')
-        .select(this.titleName().as('name'))
-        .where('t.id', '=', r.title_id)
-        .executeTakeFirst();
-      return row?.name ?? 'conteúdo removido';
-    }
+  private async titleNameOf(titleId: string, db: DbExecutor = this.db): Promise<string> {
     const row = await db
-      .selectFrom('live_channels')
-      .select('name')
-      .where('id', '=', r.channel_id!)
+      .selectFrom('titles as t')
+      .select(this.titleName().as('name'))
+      .where('t.id', '=', titleId)
       .executeTakeFirst();
-    return row?.name ?? 'canal removido';
+    return row?.name ?? 'conteúdo removido';
   }
 
-  /** Conteúdo que o perfil pode ver no app: título publicado ou canal publicado. */
-  private async visibleSubject(input: { titleId?: string; channelId?: string }) {
-    if (Boolean(input.titleId) === Boolean(input.channelId)) {
-      throw Errors.badRequest(
-        'REPORT_SUBJECT_REQUIRED',
-        'Informe o título ou o canal (um dos dois).',
-      );
-    }
-    const subject = await this.existingSubject(
-      input.titleId ? { titleId: input.titleId } : { channelId: input.channelId! },
-    );
+  /** Título que o perfil pode ver no app (publicado). */
+  private async visibleSubject(input: { titleId: string }) {
+    const subject = await this.existingTitle(input.titleId);
     if (!subject.visible) throw Errors.notFound('Conteúdo não encontrado.');
     return subject;
   }
 
-  private async existingSubject(ref: { titleId: string } | { channelId: string }) {
-    if ('titleId' in ref) {
-      const row = await this.db
-        .selectFrom('titles as t')
-        .select(['t.id', 't.status', this.titleName().as('name')])
-        .where('t.id', '=', ref.titleId)
-        .executeTakeFirst();
-      if (!row) throw Errors.badRequest('CONTENT_NOT_FOUND', 'Não encontramos esse título.');
-      return {
-        column: 'title_id' as const,
-        id: row.id,
-        name: row.name,
-        visible: row.status === 'published',
-      };
-    }
+  private async existingTitle(titleId: string) {
     const row = await this.db
-      .selectFrom('live_channels')
-      .select(['id', 'name', 'status'])
-      .where('id', '=', ref.channelId)
+      .selectFrom('titles as t')
+      .select(['t.id', 't.status', this.titleName().as('name')])
+      .where('t.id', '=', titleId)
       .executeTakeFirst();
-    if (!row) throw Errors.badRequest('CONTENT_NOT_FOUND', 'Não encontramos esse canal.');
-    return {
-      column: 'channel_id' as const,
-      id: row.id,
-      name: row.name,
-      visible: row.status === 'published',
-    };
+    if (!row) throw Errors.badRequest('CONTENT_NOT_FOUND', 'Não encontramos esse título.');
+    return { id: row.id, name: row.name, visible: row.status === 'published' };
   }
 
   private async lock(db: DbExecutor, id: string) {
