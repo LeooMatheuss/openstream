@@ -17,6 +17,8 @@ import {
   type FranchiseOrder,
   type Relation,
 } from '../../domain/relations.js';
+import type { TitleFormat } from '../../../../platform/database/schema.js';
+import { SEARCH_SORTS, type SearchSort } from '../../application/catalog-search.service.js';
 
 export const TITLE_KINDS = ['movie', 'series'] as const;
 export const TITLE_FORMATS = ['tv', 'tv_short', 'ova', 'ona', 'special', 'movie', 'short'] as const;
@@ -44,7 +46,23 @@ export class HomeRowDto {
     description: 'Título de referência (fileira "Porque você assistiu …")',
   })
   sourceTitle: string | null;
+  @ApiPropertyOptional({
+    nullable: true,
+    type: () => HomeRowFilterDto,
+    description: 'Filtros da navegação que mostram a fileira inteira.',
+  })
+  filter?: HomeRowFilterDto | null;
   @ApiProperty({ type: [TitleCardDto] }) items: TitleCardDto[];
+}
+
+export class HomeRowFilterDto {
+  @ApiPropertyOptional() providerId?: string;
+  @ApiPropertyOptional() originCountry?: string;
+  @ApiPropertyOptional() year?: number;
+  @ApiPropertyOptional() animeSeason?: string;
+  @ApiPropertyOptional() isAnime?: boolean;
+  @ApiPropertyOptional({ enum: ['newest', 'popularity'] }) sort?: 'newest' | 'popularity';
+  @ApiPropertyOptional() free?: boolean;
 }
 
 export class GenreDto {
@@ -85,6 +103,20 @@ export class WatchProviderOfferDto {
   @ApiProperty() name: string;
   @ApiPropertyOptional({ nullable: true, type: String }) logoUrl: string | null;
   @ApiProperty({ enum: OFFER_TYPES, isArray: true }) types: string[];
+  @ApiProperty({
+    enum: ['available', 'unconfirmed'],
+    description: 'unconfirmed: sem verificação na fonte há mais de 14 dias.',
+  })
+  state: 'available' | 'unconfirmed';
+  @ApiProperty({ description: 'Última verificação na fonte.' }) checkedAt: string;
+}
+
+export class RemovedOfferDto {
+  @ApiProperty() id: string;
+  @ApiProperty() name: string;
+  @ApiPropertyOptional({ nullable: true, type: String }) logoUrl: string | null;
+  @ApiProperty({ description: 'Quando a fonte deixou de listar o título no serviço.' })
+  removedAt: string;
 }
 
 export class ArchiveOfferDto {
@@ -102,7 +134,15 @@ export class WatchOptionsDto {
     description: 'Página "onde assistir" do TMDB (dados da JustWatch).',
   })
   link: string | null;
+  @ApiPropertyOptional({
+    nullable: true,
+    type: String,
+    description: 'Última verificação das ofertas do título na fonte.',
+  })
+  checkedAt: string | null;
   @ApiProperty({ type: [WatchProviderOfferDto] }) providers: WatchProviderOfferDto[];
+  @ApiProperty({ type: [RemovedOfferDto], description: 'Saíram do serviço nos últimos 30 dias.' })
+  recentlyRemoved: RemovedOfferDto[];
   @ApiProperty({ type: [ArchiveOfferDto] }) archive: ArchiveOfferDto[];
 }
 
@@ -347,12 +387,59 @@ export class SearchQueryDto {
   @IsIn(TITLE_KINDS)
   kind?: 'movie' | 'series';
 
+  @ApiPropertyOptional({ description: 'true: só animes; false: sem animes.' })
+  @IsOptional()
+  @Transform(({ value }) =>
+    value === true || value === 'true'
+      ? true
+      : value === false || value === 'false'
+        ? false
+        : value,
+  )
+  @IsBoolean()
+  isAnime?: boolean;
+
+  @ApiPropertyOptional({ enum: TITLE_FORMATS })
+  @IsOptional()
+  @IsIn(TITLE_FORMATS)
+  format?: TitleFormat;
+
   @ApiPropertyOptional()
   @IsOptional()
   @Type(() => Number)
   @IsInt()
   @Min(1)
   genreId?: number;
+
+  @ApiPropertyOptional({ description: 'País de origem (ISO 3166-1, ex.: JP).' })
+  @IsOptional()
+  @Matches(/^[A-Z]{2}$/)
+  originCountry?: string;
+
+  @ApiPropertyOptional({ description: 'Idioma original (ISO 639-1, ex.: ja).' })
+  @IsOptional()
+  @Matches(/^[a-z]{2,3}$/)
+  originalLanguage?: string;
+
+  @ApiPropertyOptional({ description: 'Temporada de anime, ex.: 2024-spring.' })
+  @IsOptional()
+  @Matches(/^\d{4}-(winter|spring|summer|fall)$/)
+  animeSeason?: string;
+
+  @ApiPropertyOptional({
+    enum: SEARCH_SORTS,
+    description:
+      'relevance (padrão; sem texto, igual a popularity), popularity, newest (só lançados) ou oldest.',
+  })
+  @IsOptional()
+  @IsIn(SEARCH_SORTS)
+  sort?: SearchSort;
+
+  @ApiPropertyOptional({ description: 'Inclui a contagem por país de origem e idioma original.' })
+  @IsOptional()
+  @Transform(({ value }) => value === true || value === 'true')
+  @IsBoolean()
+  facets?: boolean;
 
   @ApiPropertyOptional({ description: 'Id do serviço (ex.: tmdb-8, internet-archive).' })
   @IsOptional()
@@ -398,8 +485,21 @@ export class SearchQueryDto {
   pageSize: number = 24;
 }
 
+export class FacetCountDto {
+  @ApiProperty() value: string;
+  @ApiProperty() count: number;
+}
+
+export class SearchFacetsDto {
+  @ApiProperty({ type: [FacetCountDto] }) originCountries: FacetCountDto[];
+  @ApiProperty({ type: [FacetCountDto] }) originalLanguages: FacetCountDto[];
+  @ApiProperty({ type: [FacetCountDto], description: 'Temporadas de anime, da mais nova.' })
+  animeSeasons: FacetCountDto[];
+}
+
 export class SearchResultDto {
   @ApiProperty({ type: [TitleCardDto] }) items: TitleCardDto[];
+  @ApiPropertyOptional({ type: SearchFacetsDto }) facets?: SearchFacetsDto;
   @ApiProperty() page: number;
   @ApiProperty() pageSize: number;
   @ApiProperty() total: number;

@@ -14,6 +14,7 @@ export interface SearchResponse<T> {
   page?: number;
   hitsPerPage?: number;
   estimatedTotalHits?: number;
+  facetDistribution?: Record<string, Record<string, number>>;
 }
 
 /**

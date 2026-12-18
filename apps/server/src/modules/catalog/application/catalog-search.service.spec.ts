@@ -44,6 +44,52 @@ describe('filtros de busca', () => {
       }),
     ).toEqual([]);
   });
+
+  it('filtros de navegação (Fase 13), só com valores no formato esperado', () => {
+    const base = { page: 1, pageSize: 10 };
+    expect(
+      CatalogSearchService.filters(viewer(null), {
+        ...base,
+        isAnime: false,
+        format: 'ova',
+        originCountry: 'JP',
+        originalLanguage: 'ja',
+        animeSeason: '2024-spring',
+      }),
+    ).toEqual([
+      'isAnime = false',
+      'format = ova',
+      'originCountries = JP',
+      'originalLanguage = ja',
+      'animeSeason = "2024-spring"',
+    ]);
+    expect(
+      CatalogSearchService.filters(viewer(null), {
+        ...base,
+        originCountry: 'JP OR 1',
+        originalLanguage: 'ja" OR',
+        animeSeason: '2024-monsoon',
+      }),
+    ).toEqual([]);
+    // "Mais recentes" só mostra o que já foi lançado.
+    expect(CatalogSearchService.filters(viewer(null), { ...base, sort: 'newest' })[0]).toMatch(
+      /^releaseDate <= \d{8}$/,
+    );
+  });
+
+  it('ordem: relevância com texto, popularidade sem texto', () => {
+    const base = { page: 1, pageSize: 10 };
+    expect(CatalogSearchService.sort(base, 'bambu')).toBeUndefined();
+    expect(CatalogSearchService.sort(base, '')).toEqual(['popularity:desc']);
+    expect(CatalogSearchService.sort({ ...base, sort: 'newest' }, 'x')).toEqual([
+      'releaseDate:desc',
+      'popularity:desc',
+    ]);
+    expect(CatalogSearchService.sort({ ...base, sort: 'oldest' }, '')).toEqual([
+      'releaseDate:asc',
+      'popularity:desc',
+    ]);
+  });
 });
 
 describe('escolha de tradução', () => {

@@ -1329,11 +1329,88 @@
             }
           },
           {
+            "name": "isAnime",
+            "required": false,
+            "in": "query",
+            "description": "true: só animes; false: sem animes.",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "format",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "tv",
+                "tv_short",
+                "ova",
+                "ona",
+                "special",
+                "movie",
+                "short"
+              ]
+            }
+          },
+          {
             "name": "genreId",
             "required": false,
             "in": "query",
             "schema": {
               "type": "number"
+            }
+          },
+          {
+            "name": "originCountry",
+            "required": false,
+            "in": "query",
+            "description": "País de origem (ISO 3166-1, ex.: JP).",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "originalLanguage",
+            "required": false,
+            "in": "query",
+            "description": "Idioma original (ISO 639-1, ex.: ja).",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "animeSeason",
+            "required": false,
+            "in": "query",
+            "description": "Temporada de anime, ex.: 2024-spring.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sort",
+            "required": false,
+            "in": "query",
+            "description": "relevance (padrão; sem texto, igual a popularity), popularity, newest (só lançados) ou oldest.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "relevance",
+                "popularity",
+                "newest",
+                "oldest"
+              ]
+            }
+          },
+          {
+            "name": "facets",
+            "required": false,
+            "in": "query",
+            "description": "Inclui a contagem por país de origem e idioma original.",
+            "schema": {
+              "type": "boolean"
             }
           },
           {
@@ -2684,6 +2761,131 @@
           }
         },
         "summary": "Ligar ou atualizar agora pelo AniList",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/catalog/providers": {
+      "get": {
+        "operationId": "AvailabilityAdmin_providers",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminProvidersDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Serviços de streaming, com exibição, ordem e títulos disponíveis",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/catalog/providers/{id}": {
+      "patch": {
+        "operationId": "AvailabilityAdmin_updateProvider",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateProviderDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminProviderDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Ligar/desligar a exibição de um serviço ou fixar a ordem",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/catalog/titles/{id}/availability": {
+      "get": {
+        "operationId": "AvailabilityAdmin_title",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TitleAvailabilityDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Ofertas do título com estado, verificação e histórico",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/catalog/titles/{id}/availability/check": {
+      "post": {
+        "operationId": "AvailabilityAdmin_check",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OfferCheckResultDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Verificar agora no TMDB onde o título está disponível",
         "tags": [
           "admin"
         ]
@@ -5623,12 +5825,50 @@
                 "buy"
               ]
             }
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "available",
+              "unconfirmed"
+            ],
+            "description": "unconfirmed: sem verificação na fonte há mais de 14 dias."
+          },
+          "checkedAt": {
+            "type": "string",
+            "description": "Última verificação na fonte."
           }
         },
         "required": [
           "id",
           "name",
-          "types"
+          "types",
+          "state",
+          "checkedAt"
+        ]
+      },
+      "RemovedOfferDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "logoUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "removedAt": {
+            "type": "string",
+            "description": "Quando a fonte deixou de listar o título no serviço."
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "removedAt"
         ]
       },
       "ArchiveOfferDto": {
@@ -5665,10 +5905,22 @@
             "nullable": true,
             "description": "Página \"onde assistir\" do TMDB (dados da JustWatch)."
           },
+          "checkedAt": {
+            "type": "string",
+            "nullable": true,
+            "description": "Última verificação das ofertas do título na fonte."
+          },
           "providers": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/WatchProviderOfferDto"
+            }
+          },
+          "recentlyRemoved": {
+            "description": "Saíram do serviço nos últimos 30 dias.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RemovedOfferDto"
             }
           },
           "archive": {
@@ -5681,6 +5933,7 @@
         "required": [
           "region",
           "providers",
+          "recentlyRemoved",
           "archive"
         ]
       },
@@ -6657,6 +6910,50 @@
           "voiceCredits"
         ]
       },
+      "FacetCountDto": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "string"
+          },
+          "count": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "value",
+          "count"
+        ]
+      },
+      "SearchFacetsDto": {
+        "type": "object",
+        "properties": {
+          "originCountries": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FacetCountDto"
+            }
+          },
+          "originalLanguages": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FacetCountDto"
+            }
+          },
+          "animeSeasons": {
+            "description": "Temporadas de anime, da mais nova.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FacetCountDto"
+            }
+          }
+        },
+        "required": [
+          "originCountries",
+          "originalLanguages",
+          "animeSeasons"
+        ]
+      },
       "SearchResultDto": {
         "type": "object",
         "properties": {
@@ -6665,6 +6962,9 @@
             "items": {
               "$ref": "#/components/schemas/TitleCardDto"
             }
+          },
+          "facets": {
+            "$ref": "#/components/schemas/SearchFacetsDto"
           },
           "page": {
             "type": "number"
@@ -7179,6 +7479,7 @@
               "internet-archive",
               "wikidata",
               "anilist",
+              "offers",
               "search-reindex"
             ]
           }
@@ -8344,6 +8645,236 @@
         "required": [
           "outcome",
           "detail"
+        ]
+      },
+      "AdminProviderDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "logoUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "displayPriority": {
+            "type": "number",
+            "description": "Menor aparece primeiro."
+          },
+          "enabled": {
+            "type": "boolean",
+            "description": "Exibido no site (onde assistir, filtros e home)."
+          },
+          "priorityCurated": {
+            "type": "boolean",
+            "description": "Ordem decidida no painel (a sincronização não muda)."
+          },
+          "titles": {
+            "type": "number",
+            "description": "Títulos disponíveis no serviço, na região da instância."
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "displayPriority",
+          "enabled",
+          "priorityCurated",
+          "titles"
+        ]
+      },
+      "AdminProvidersDto": {
+        "type": "object",
+        "properties": {
+          "region": {
+            "type": "string"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminProviderDto"
+            }
+          }
+        },
+        "required": [
+          "region",
+          "items"
+        ]
+      },
+      "UpdateProviderDto": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "displayPriority": {
+            "type": "number",
+            "nullable": true,
+            "description": "Ordem de exibição (0–10000). null volta a seguir o TMDB."
+          }
+        }
+      },
+      "TitleOfferStateDto": {
+        "type": "object",
+        "properties": {
+          "providerId": {
+            "type": "string"
+          },
+          "provider": {
+            "type": "string"
+          },
+          "providerEnabled": {
+            "type": "boolean"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "flatrate",
+              "free",
+              "ads",
+              "rent",
+              "buy"
+            ]
+          },
+          "region": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "tmdb",
+              "internet_archive"
+            ]
+          },
+          "link": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "available",
+              "unconfirmed",
+              "unavailable"
+            ]
+          },
+          "checkedAt": {
+            "type": "string"
+          },
+          "since": {
+            "type": "string",
+            "description": "Desde quando está no estado atual."
+          }
+        },
+        "required": [
+          "providerId",
+          "provider",
+          "providerEnabled",
+          "type",
+          "region",
+          "source",
+          "link",
+          "state",
+          "checkedAt",
+          "since"
+        ]
+      },
+      "OfferHistoryEntryDto": {
+        "type": "object",
+        "properties": {
+          "providerId": {
+            "type": "string"
+          },
+          "provider": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "flatrate",
+              "free",
+              "ads",
+              "rent",
+              "buy"
+            ]
+          },
+          "region": {
+            "type": "string"
+          },
+          "change": {
+            "type": "string",
+            "enum": [
+              "added",
+              "removed"
+            ]
+          },
+          "at": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "providerId",
+          "provider",
+          "type",
+          "region",
+          "change",
+          "at"
+        ]
+      },
+      "TitleAvailabilityDto": {
+        "type": "object",
+        "properties": {
+          "titleId": {
+            "type": "string"
+          },
+          "region": {
+            "type": "string"
+          },
+          "checkedAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "canCheck": {
+            "type": "boolean",
+            "description": "Título do TMDB, com o TMDB configurado."
+          },
+          "offers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TitleOfferStateDto"
+            }
+          },
+          "history": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OfferHistoryEntryDto"
+            }
+          }
+        },
+        "required": [
+          "titleId",
+          "region",
+          "canCheck",
+          "offers",
+          "history"
+        ]
+      },
+      "OfferCheckResultDto": {
+        "type": "object",
+        "properties": {
+          "changed": {
+            "type": "boolean",
+            "description": "Alguma oferta entrou ou saiu."
+          },
+          "availability": {
+            "$ref": "#/components/schemas/TitleAvailabilityDto"
+          }
+        },
+        "required": [
+          "changed",
+          "availability"
         ]
       },
       "LicenseTitleRefDto": {
@@ -10684,6 +11215,36 @@
           "positionSeconds"
         ]
       },
+      "HomeRowFilterDto": {
+        "type": "object",
+        "properties": {
+          "providerId": {
+            "type": "string"
+          },
+          "originCountry": {
+            "type": "string"
+          },
+          "year": {
+            "type": "number"
+          },
+          "animeSeason": {
+            "type": "string"
+          },
+          "isAnime": {
+            "type": "boolean"
+          },
+          "sort": {
+            "type": "string",
+            "enum": [
+              "newest",
+              "popularity"
+            ]
+          },
+          "free": {
+            "type": "boolean"
+          }
+        }
+      },
       "HomeRowDto": {
         "type": "object",
         "properties": {
@@ -10701,6 +11262,16 @@
             "type": "string",
             "nullable": true,
             "description": "Título de referência (fileira \"Porque você assistiu …\")"
+          },
+          "filter": {
+            "nullable": true,
+            "description": "Filtros da navegação que mostram a fileira inteira.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/HomeRowFilterDto"
+              }
+            ]
           },
           "items": {
             "type": "array",

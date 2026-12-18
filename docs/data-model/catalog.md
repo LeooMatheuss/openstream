@@ -80,3 +80,21 @@ titles ── anime_season · anime_season_year · alternative_titles[] · anili
 | `title_voice_credits`       | Personagem, papel (main/supporting/background) e idioma (`ja`, `pt`); único por título, pessoa, idioma e personagem                                  |
 | `title_relation_dismissals` | Par em ordem (`title_a < title_b`); recolocar a relação pelo painel apaga o registro                                                                 |
 | `match_candidates`          | Aceita a fonte `anilist`; `external_id` = `<id do AniList>@<título>`                                                                                 |
+
+## Fase 13: disponibilidade e navegação
+
+Migration: `0012_availability.ts` (reversível: a volta apaga o histórico e as ofertas indisponíveis).
+Decisões em [ADR 0038](../adr/0038-disponibilidade-e-navegacao.md).
+
+```
+watch_providers ── enabled · priority_curated
+titles ── offers_checked_at
+title_offers ── status (available | unavailable) · checked_at · status_changed_at
+title_offer_history (title_id, provider_id, region, type, change added|removed, at)
+```
+
+- "Não confirmada" é derivada: `available` com `checked_at` há mais de 14 dias.
+- O histórico e as ofertas indisponíveis com mais de 2 anos são apagados pelo job
+  `catalog.offers.check`.
+- O índice `titles` do Meilisearch ganha `releaseDate` (`AAAAMMDD`), `originCountries` e
+  `originalLanguage`; depois de atualizar, rode a reindexação.

@@ -1,6 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { sql } from 'kysely';
 import { KYSELY, type Db, type DbExecutor } from '../../../platform/database/database.js';
+import type { OfferType } from '../../../platform/database/schema.js';
 import { OutboxService } from '../../../platform/outbox/outbox.service.js';
 import type { ImportedCollection, ImportedTitle } from '../domain/imported-title.js';
 import { normalizeTitle, yearOf } from '../domain/normalize.js';
@@ -85,7 +86,7 @@ export class TitleImporter {
       await this.replaceLocalizations(trx, titleId, input.localizations);
       await this.replaceGenres(trx, titleId, input.genres);
       await this.replaceCredits(trx, titleId, input.credits);
-      await this.replaceTmdbOffers(trx, titleId, input.offers);
+      await this.syncTmdbOffers(trx, titleId, input.offers);
       if (input.kind === 'series') await this.replaceSeasons(trx, titleId, input.seasons);
       await this.replaceCompanies(trx, titleId, input.companies);
       await this.replaceCountriesAndLanguages(trx, titleId, input);
@@ -126,9 +127,11 @@ export class TitleImporter {
         external_ref: item.identifier,
       })
       .onConflict((oc) =>
-        oc
-          .columns(['title_id', 'provider_id', 'region', 'type', 'external_ref'])
-          .doUpdateSet({ updated_at: new Date(), link: (eb) => eb.ref('excluded.link') }),
+        oc.columns(['title_id', 'provider_id', 'region', 'type', 'external_ref']).doUpdateSet({
+          updated_at: new Date(),
+          checked_at: new Date(),
+          link: (eb) => eb.ref('excluded.link'),
+        }),
       )
       .execute();
     await this.outbox.publish(db, SEARCH_INDEX_EVENT, { titleId });
@@ -388,49 +391,119 @@ export class TitleImporter {
       .execute();
   }
 
-  private async replaceTmdbOffers(
+  /**
+   * Compara as ofertas do TMDB com as gravadas (ADR 0038): oferta nova ou que voltou fica
+   * disponível, oferta que sumiu fica indisponível (não é apagada) e cada entrada ou saída vai para
+   * o histórico. Marca o título como verificado agora. Devolve se algo mudou.
+   */
+  async syncTmdbOffers(
     trx: DbExecutor,
     titleId: string,
     offers: ImportedTitle['offers'],
-  ) {
-    await trx
-      .deleteFrom('title_offers')
+  ): Promise<boolean> {
+    const region = this.sources.region;
+    const now = new Date();
+    const providers = new Map(offers.map((o) => [o.provider.id, o.provider]));
+    if (providers.size) {
+      await trx
+        .insertInto('watch_providers')
+        .values(
+          [...providers.values()].map((p) => ({
+            id: p.id,
+            name: p.name,
+            logo_ref: p.logoRef,
+            display_priority: p.displayPriority,
+          })),
+        )
+        .onConflict((oc) =>
+          oc.column('id').doUpdateSet((eb) => ({
+            name: eb.ref('excluded.name'),
+            logo_ref: eb.ref('excluded.logo_ref'),
+          })),
+        )
+        .execute();
+    }
+    const incoming = new Map(offers.map((o) => [`${o.provider.id}:${o.type}`, o]));
+    const current = await trx
+      .selectFrom('title_offers')
+      .select(['provider_id', 'type', 'status'])
       .where('title_id', '=', titleId)
+      .where('region', '=', region)
       .where('source', '=', 'tmdb')
       .execute();
-    if (!offers.length) return;
-    const providers = new Map(offers.map((o) => [o.provider.id, o.provider]));
-    await trx
-      .insertInto('watch_providers')
-      .values(
-        [...providers.values()].map((p) => ({
-          id: p.id,
-          name: p.name,
-          logo_ref: p.logoRef,
-          display_priority: p.displayPriority,
-        })),
-      )
-      .onConflict((oc) =>
-        oc.column('id').doUpdateSet((eb) => ({
-          name: eb.ref('excluded.name'),
-          logo_ref: eb.ref('excluded.logo_ref'),
-        })),
-      )
-      .execute();
-    const unique = new Map(offers.map((o) => [`${o.provider.id}:${o.type}`, o]));
-    await trx
-      .insertInto('title_offers')
-      .values(
-        [...unique.values()].map((o) => ({
+    const currentByKey = new Map(current.map((o) => [`${o.provider_id}:${o.type}`, o]));
+    const history: { provider_id: string; type: OfferType; change: 'added' | 'removed' }[] = [];
+
+    for (const [key, offer] of incoming) {
+      const existing = currentByKey.get(key);
+      const came = !existing || existing.status === 'unavailable';
+      if (came) history.push({ provider_id: offer.provider.id, type: offer.type, change: 'added' });
+      await trx
+        .insertInto('title_offers')
+        .values({
           title_id: titleId,
-          provider_id: o.provider.id,
-          region: this.sources.region,
-          type: o.type,
-          link: o.link,
-          source: 'tmdb' as const,
-        })),
-      )
+          provider_id: offer.provider.id,
+          region,
+          type: offer.type,
+          link: offer.link,
+          source: 'tmdb',
+          status: 'available',
+          checked_at: now,
+          status_changed_at: now,
+          updated_at: now,
+        })
+        .onConflict((oc) =>
+          oc.columns(['title_id', 'provider_id', 'region', 'type', 'external_ref']).doUpdateSet({
+            link: offer.link,
+            status: 'available',
+            checked_at: now,
+            updated_at: now,
+            ...(came ? { status_changed_at: now } : {}),
+          }),
+        )
+        .execute();
+    }
+    const gone = current.filter((o) => !incoming.has(`${o.provider_id}:${o.type}`));
+    for (const o of gone.filter((o) => o.status === 'available')) {
+      history.push({ provider_id: o.provider_id, type: o.type, change: 'removed' });
+    }
+    if (gone.length) {
+      await trx
+        .updateTable('title_offers')
+        .set((eb) => ({
+          checked_at: now,
+          status_changed_at: eb
+            .case()
+            .when('status', '=', 'available')
+            .then(now)
+            .else(eb.ref('status_changed_at'))
+            .end(),
+          status: 'unavailable',
+        }))
+        .where('title_id', '=', titleId)
+        .where('region', '=', region)
+        .where('source', '=', 'tmdb')
+        .where((eb) =>
+          eb.or(
+            gone.map((o) =>
+              eb.and([eb('provider_id', '=', o.provider_id), eb('type', '=', o.type)]),
+            ),
+          ),
+        )
+        .execute();
+    }
+    if (history.length) {
+      await trx
+        .insertInto('title_offer_history')
+        .values(history.map((h) => ({ ...h, title_id: titleId, region, at: now })))
+        .execute();
+    }
+    await trx
+      .updateTable('titles')
+      .set({ offers_checked_at: now })
+      .where('id', '=', titleId)
       .execute();
+    return history.length > 0;
   }
 
   private async replaceSeasons(

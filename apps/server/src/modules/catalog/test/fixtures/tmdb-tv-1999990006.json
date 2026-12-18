@@ -59,7 +59,19 @@
     "imdb_id": null
   },
   "watch/providers": {
-    "results": {}
+    "results": {
+      "BR": {
+        "link": "https://www.themoviedb.org/tv/1999990006/watch?locale=BR",
+        "flatrate": [
+          {
+            "provider_id": 283,
+            "provider_name": "Crunchyroll",
+            "logo_path": "/logo283.jpg",
+            "display_priority": 5
+          }
+        ]
+      }
+    }
   },
   "seasons": [
     {

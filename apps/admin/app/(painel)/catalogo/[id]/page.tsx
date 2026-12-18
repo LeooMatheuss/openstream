@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { useAdmin } from '@/components/admin-context';
+import { TitleAvailability } from '@/components/title-availability';
 import { TitleCuration } from '@/components/title-curation';
 import { api, errorMessage, formatDate } from '@/lib/api';
 
@@ -16,13 +17,6 @@ const SOURCES: Record<string, string> = {
   imdb: 'IMDb',
   wikidata: 'Wikidata',
   internet_archive: 'Internet Archive',
-};
-const OFFERS: Record<string, string> = {
-  flatrate: 'Assinatura',
-  free: 'Grátis',
-  ads: 'Com anúncios',
-  rent: 'Aluguel',
-  buy: 'Compra',
 };
 
 export default function TitleAdminPage() {
@@ -236,23 +230,7 @@ export default function TitleAdminPage() {
         )}
       </Card>
 
-      <Card>
-        <h2 className="font-semibold">Onde assistir</h2>
-        {title.offers.length === 0 ? (
-          <p className="mt-3 text-sm text-muted">Nenhuma oferta conhecida.</p>
-        ) : (
-          <ul className="mt-3 space-y-1 text-sm">
-            {title.offers.map((o) => (
-              <li key={o.provider + o.type + o.link}>
-                {o.provider} — {OFFERS[o.type] ?? o.type} ({o.region}){' '}
-                <a href={o.link} target="_blank" rel="noreferrer" className="text-muted underline">
-                  link
-                </a>
-              </li>
-            ))}
-          </ul>
-        )}
-      </Card>
+      <TitleAvailability titleId={title.id} manage={manage} />
     </div>
   );
 }

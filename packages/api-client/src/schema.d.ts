@@ -1119,6 +1119,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/admin/catalog/providers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Serviços de streaming, com exibição, ordem e títulos disponíveis */
+        get: operations["AvailabilityAdmin_providers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/catalog/providers/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Ligar/desligar a exibição de um serviço ou fixar a ordem */
+        patch: operations["AvailabilityAdmin_updateProvider"];
+        trace?: never;
+    };
+    "/v1/admin/catalog/titles/{id}/availability": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Ofertas do título com estado, verificação e histórico */
+        get: operations["AvailabilityAdmin_title"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/catalog/titles/{id}/availability/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Verificar agora no TMDB onde o título está disponível */
+        post: operations["AvailabilityAdmin_check"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/admin/licenses": {
         parameters: {
             query?: never;
@@ -2256,6 +2324,20 @@ export interface components {
             name: string;
             logoUrl?: string | null;
             types: ("flatrate" | "free" | "ads" | "rent" | "buy")[];
+            /**
+             * @description unconfirmed: sem verificação na fonte há mais de 14 dias.
+             * @enum {string}
+             */
+            state: "available" | "unconfirmed";
+            /** @description Última verificação na fonte. */
+            checkedAt: string;
+        };
+        RemovedOfferDto: {
+            id: string;
+            name: string;
+            logoUrl?: string | null;
+            /** @description Quando a fonte deixou de listar o título no serviço. */
+            removedAt: string;
         };
         ArchiveOfferDto: {
             identifier: string;
@@ -2267,7 +2349,11 @@ export interface components {
             region: string;
             /** @description Página "onde assistir" do TMDB (dados da JustWatch). */
             link?: string | null;
+            /** @description Última verificação das ofertas do título na fonte. */
+            checkedAt?: string | null;
             providers: components["schemas"]["WatchProviderOfferDto"][];
+            /** @description Saíram do serviço nos últimos 30 dias. */
+            recentlyRemoved: components["schemas"]["RemovedOfferDto"][];
             archive: components["schemas"]["ArchiveOfferDto"][];
         };
         ExternalLinkDto: {
@@ -2514,8 +2600,19 @@ export interface components {
             /** @description Personagens a que deu voz (animes) */
             voiceCredits: components["schemas"]["PersonVoiceCreditDto"][];
         };
+        FacetCountDto: {
+            value: string;
+            count: number;
+        };
+        SearchFacetsDto: {
+            originCountries: components["schemas"]["FacetCountDto"][];
+            originalLanguages: components["schemas"]["FacetCountDto"][];
+            /** @description Temporadas de anime, da mais nova. */
+            animeSeasons: components["schemas"]["FacetCountDto"][];
+        };
         SearchResultDto: {
             items: components["schemas"]["TitleCardDto"][];
+            facets?: components["schemas"]["SearchFacetsDto"];
             page: number;
             pageSize: number;
             total: number;
@@ -2655,7 +2752,7 @@ export interface components {
         };
         TriggerSyncDto: {
             /** @enum {string} */
-            kind: "tmdb-lists" | "tmdb-changes" | "tmdb-reference" | "internet-archive" | "wikidata" | "anilist" | "search-reindex";
+            kind: "tmdb-lists" | "tmdb-changes" | "tmdb-reference" | "internet-archive" | "wikidata" | "anilist" | "offers" | "search-reindex";
         };
         TriggerSyncResultDto: {
             /** @description Falso se uma execução igual já foi enfileirada há menos de 1 minuto. */
@@ -2956,6 +3053,68 @@ export interface components {
             /** @enum {string} */
             outcome: "linked" | "updated" | "review" | "unmatched" | "conflict" | "skipped";
             detail: components["schemas"]["AnimeDetailDto"];
+        };
+        AdminProviderDto: {
+            id: string;
+            name: string;
+            logoUrl?: string | null;
+            /** @description Menor aparece primeiro. */
+            displayPriority: number;
+            /** @description Exibido no site (onde assistir, filtros e home). */
+            enabled: boolean;
+            /** @description Ordem decidida no painel (a sincronização não muda). */
+            priorityCurated: boolean;
+            /** @description Títulos disponíveis no serviço, na região da instância. */
+            titles: number;
+        };
+        AdminProvidersDto: {
+            region: string;
+            items: components["schemas"]["AdminProviderDto"][];
+        };
+        UpdateProviderDto: {
+            enabled?: boolean;
+            /** @description Ordem de exibição (0–10000). null volta a seguir o TMDB. */
+            displayPriority?: number | null;
+        };
+        TitleOfferStateDto: {
+            providerId: string;
+            provider: string;
+            providerEnabled: boolean;
+            /** @enum {string} */
+            type: "flatrate" | "free" | "ads" | "rent" | "buy";
+            region: string;
+            /** @enum {string} */
+            source: "tmdb" | "internet_archive";
+            link: string;
+            /** @enum {string} */
+            state: "available" | "unconfirmed" | "unavailable";
+            checkedAt: string;
+            /** @description Desde quando está no estado atual. */
+            since: string;
+        };
+        OfferHistoryEntryDto: {
+            providerId: string;
+            provider: string;
+            /** @enum {string} */
+            type: "flatrate" | "free" | "ads" | "rent" | "buy";
+            region: string;
+            /** @enum {string} */
+            change: "added" | "removed";
+            at: string;
+        };
+        TitleAvailabilityDto: {
+            titleId: string;
+            region: string;
+            checkedAt?: string | null;
+            /** @description Título do TMDB, com o TMDB configurado. */
+            canCheck: boolean;
+            offers: components["schemas"]["TitleOfferStateDto"][];
+            history: components["schemas"]["OfferHistoryEntryDto"][];
+        };
+        OfferCheckResultDto: {
+            /** @description Alguma oferta entrou ou saiu. */
+            changed: boolean;
+            availability: components["schemas"]["TitleAvailabilityDto"];
         };
         LicenseTitleRefDto: {
             id: string;
@@ -3628,12 +3787,24 @@ export interface components {
             positionSeconds: number;
             durationSeconds?: number | null;
         };
+        HomeRowFilterDto: {
+            providerId?: string;
+            originCountry?: string;
+            year?: number;
+            animeSeason?: string;
+            isAnime?: boolean;
+            /** @enum {string} */
+            sort?: "newest" | "popularity";
+            free?: boolean;
+        };
         HomeRowDto: {
             key: string;
             title: string;
             genreId?: number | null;
             /** @description Título de referência (fileira "Porque você assistiu …") */
             sourceTitle?: string | null;
+            /** @description Filtros da navegação que mostram a fileira inteira. */
+            filter?: components["schemas"]["HomeRowFilterDto"] | null;
             items: components["schemas"]["TitleCardDto"][];
         };
         HomeDto: {
@@ -4537,7 +4708,20 @@ export interface operations {
                 /** @description Texto (título, elenco, sinopse). Vazio = navegar por filtros. */
                 q?: string;
                 kind?: "movie" | "series";
+                /** @description true: só animes; false: sem animes. */
+                isAnime?: boolean;
+                format?: "tv" | "tv_short" | "ova" | "ona" | "special" | "movie" | "short";
                 genreId?: number;
+                /** @description País de origem (ISO 3166-1, ex.: JP). */
+                originCountry?: string;
+                /** @description Idioma original (ISO 639-1, ex.: ja). */
+                originalLanguage?: string;
+                /** @description Temporada de anime, ex.: 2024-spring. */
+                animeSeason?: string;
+                /** @description relevance (padrão; sem texto, igual a popularity), popularity, newest (só lançados) ou oldest. */
+                sort?: "relevance" | "popularity" | "newest" | "oldest";
+                /** @description Inclui a contagem por país de origem e idioma original. */
+                facets?: boolean;
                 /** @description Id do serviço (ex.: tmdb-8, internet-archive). */
                 providerId?: string;
                 /** @description Somente títulos gratuitos. */
@@ -5343,6 +5527,92 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AnimeRefreshDto"];
+                };
+            };
+        };
+    };
+    AvailabilityAdmin_providers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminProvidersDto"];
+                };
+            };
+        };
+    };
+    AvailabilityAdmin_updateProvider: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateProviderDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminProviderDto"];
+                };
+            };
+        };
+    };
+    AvailabilityAdmin_title: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TitleAvailabilityDto"];
+                };
+            };
+        };
+    };
+    AvailabilityAdmin_check: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OfferCheckResultDto"];
                 };
             };
         };

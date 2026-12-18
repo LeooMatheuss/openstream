@@ -31,7 +31,12 @@
     "profiles": "Perfis",
     "account": "Conta",
     "signOut": "Sair",
-    "history": "Histórico"
+    "history": "Histórico",
+    "movies": "Filmes",
+    "series": "Séries",
+    "animes": "Animes",
+    "documentaries": "Documentários",
+    "genres": "Gêneros"
   },
   "rating": {
     "free": "Livre para todos os públicos",
@@ -201,7 +206,12 @@
       "free": "Grátis para assistir",
       "new": "Lançamentos",
       "series": "Séries populares",
-      "top": "Mais bem avaliados"
+      "top": "Mais bem avaliados",
+      "most_watched": "Mais assistidos no Open Stream",
+      "animeSeason": "Animes de {season} de {year}",
+      "onProvider": "Em {provider}",
+      "fromCountry": "Produções de {country}",
+      "releasedIn": "Lançados em {year}"
     }
   },
   "genres": {},
@@ -224,7 +234,8 @@
     "freeOnly": "Só grátis",
     "none": "Nenhum título encontrado.",
     "count": "{count, plural, one {# título} other {# títulos}}",
-    "loadMore": "Carregar mais"
+    "loadMore": "Carregar mais",
+    "relevance": "Mais relevantes"
   },
   "watch": {
     "back": "Voltar ao título",
@@ -329,7 +340,11 @@
       "pt": "Português"
     },
     "alsoKnownAs": "Também conhecido como",
-    "animeAttribution": "Temporada, estúdio, vozes e nomes alternativos: <link>AniList</link>."
+    "animeAttribution": "Temporada, estúdio, vozes e nomes alternativos: <link>AniList</link>.",
+    "unconfirmed": "Não confirmada desde {date}",
+    "checkedAt": "Verificado em {date}.",
+    "recentlyRemoved": "Saiu recentemente",
+    "leftProvider": "Saiu de {provider} em {date}."
   },
   "myList": {
     "title": "Minha lista",
@@ -623,5 +638,46 @@
       "recommended": "A ordem sugerida pela curadoria do Open Stream para quem está começando."
     },
     "position": "{n}º"
+  },
+  "browse": {
+    "format": "Formato",
+    "allFormats": "Todos os formatos",
+    "animeSeason": "Temporada",
+    "allSeasons": "Todas as temporadas",
+    "country": "País de origem",
+    "allCountries": "Todos os países",
+    "language": "Idioma original",
+    "allLanguages": "Todos os idiomas",
+    "yearFrom": "De",
+    "yearTo": "Até",
+    "sort": "Ordem",
+    "sorts": {
+      "popularity": "Mais populares",
+      "newest": "Mais recentes",
+      "oldest": "Mais antigos"
+    },
+    "pages": {
+      "movies": {
+        "title": "Filmes",
+        "intro": "Filmes do catálogo, sem os animes (que têm página própria)."
+      },
+      "series": {
+        "title": "Séries",
+        "intro": "Séries do catálogo, sem os animes (que têm página própria)."
+      },
+      "animes": {
+        "title": "Animes",
+        "intro": "Séries, filmes, OVAs e especiais, com a temporada de lançamento."
+      },
+      "documentaries": {
+        "title": "Documentários",
+        "intro": "Filmes e séries documentais."
+      },
+      "genres": {
+        "title": "Gêneros",
+        "empty": "Nenhum gênero com títulos para este perfil.",
+        "all": "Todos os gêneros"
+      }
+    }
   }
 }

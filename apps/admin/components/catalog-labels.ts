@@ -85,3 +85,19 @@ export function animeSeasonLabel(
 ) {
   return season && year ? `${ANIME_SEASON_LABELS[season] ?? season} de ${year}` : null;
 }
+
+/** Tipos de oferta de "onde assistir". */
+export const OFFER_TYPE_LABELS: Record<string, string> = {
+  flatrate: 'Assinatura',
+  free: 'Grátis',
+  ads: 'Com anúncios',
+  rent: 'Aluguel',
+  buy: 'Compra',
+};
+
+/** Estado de uma oferta (ADR 0038). */
+export const OFFER_STATE_LABELS = {
+  available: { tone: 'success', label: 'Disponível' },
+  unconfirmed: { tone: 'warning', label: 'Não confirmada' },
+  unavailable: { tone: 'error', label: 'Indisponível' },
+} as const;

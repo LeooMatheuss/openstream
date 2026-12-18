@@ -136,6 +136,7 @@ export class CatalogAdminService {
         .innerJoin('watch_providers as p', 'p.id', 'o.provider_id')
         .select(['p.name', 'o.type', 'o.region', 'o.source', 'o.link'])
         .where('o.title_id', '=', id)
+        .where('o.status', '=', 'available')
         .execute(),
     ]);
     const wikidata = externalIds.find((e) => e.source === 'wikidata');

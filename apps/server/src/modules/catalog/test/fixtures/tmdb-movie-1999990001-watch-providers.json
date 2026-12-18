@@ -1,0 +1,24 @@
+{
+  "id": 1999990001,
+  "results": {
+    "BR": {
+      "link": "https://www.themoviedb.org/movie/1999990001/watch?locale=BR",
+      "flatrate": [
+        {
+          "provider_id": 1899,
+          "provider_name": "Max",
+          "logo_path": "/logo1899.jpg",
+          "display_priority": 4
+        }
+      ],
+      "rent": [
+        {
+          "provider_id": 2,
+          "provider_name": "Apple TV",
+          "logo_path": "/logo2.jpg",
+          "display_priority": 3
+        }
+      ]
+    }
+  }
+}

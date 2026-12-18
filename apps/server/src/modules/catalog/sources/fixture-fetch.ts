@@ -68,6 +68,18 @@ export function createFixtureFetch(dir: string): typeof fetch {
       if (query.includes('P4983')) return file('wikidata-series.json');
       return json({ results: { bindings: [] } });
     }
+    if ((m = path.match(/^\/(movie|tv)\/(\d+)\/watch\/providers$/))) {
+      // Arquivo próprio (`-watch-providers`, para simular mudança) ou o da ficha do título.
+      const own = `tmdb-${m[1]}-${m[2]}-watch-providers.json`;
+      if (existsSync(join(dir, own))) return file(own);
+      const main = join(dir, `tmdb-${m[1]}-${m[2]}.json`);
+      if (!existsSync(main)) return json({ status_message: 'not found' }, 404);
+      return json(
+        (JSON.parse(readFileSync(main, 'utf8')) as { 'watch/providers'?: unknown })[
+          'watch/providers'
+        ] ?? { results: {} },
+      );
+    }
     if ((m = path.match(/^\/(movie|tv)\/(\d+)\/season\/(\d+)$/))) {
       return file(`tmdb-tv-${m[2]}-season-${m[3]}.json`);
     }
