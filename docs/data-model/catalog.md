@@ -32,3 +32,28 @@ sessions.active_profile_id → profiles
 | `jobs`                | Fila: tipo, payload, `status`, tentativas, `run_at`, `locked_until`, `dedupe_key` único                                                        |
 
 Datas sem hora (`release_date`, `air_date`) são lidas como texto `AAAA-MM-DD`, sem conversão de fuso.
+
+## Fase 11: catálogo ampliado
+
+Migration: `0010_catalog_enrichment.ts` (reversível). Decisões em
+[ADR 0035](../adr/0035-anime-franquias-e-relacoes.md) e [ADR 0036](../adr/0036-trailers-incorporados.md).
+
+```
+titles ── is_anime · format · keywords[] · N─1 collections 1─N collection_localizations
+   │   N─N companies (title_companies: production / animation_studio)
+   │   1─N title_countries (production / origin) · 1─N title_languages
+   │   N─N tags (title_tags: admin / anilist) · tags 1─N tag_localizations
+   │   1─N title_videos (trailer / teaser, YouTube / Vimeo)
+   │   N─N titles (title_relations: "B é r de A")
+   └── N─N franchises (franchise_titles: ordem de lançamento, cronológica e recomendada)
+```
+
+| Tabela             | Destaques                                                                                                                      |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------ |
+| `titles`           | `is_anime`; `format` conferido com o `kind` (séries: tv, tv_short, ova, ona, special; filmes: movie, short, ova, ona, special) |
+| `collections`      | `tmdb_id` único; nome e sinopse por idioma em `collection_localizations`                                                       |
+| `companies`        | `tmdb_id` único; país de origem; papel na obra em `title_companies`                                                            |
+| `tags`             | `slug` único; tipo `theme`, `demographic` ou `editorial`; origem (`admin`/`anilist`) em `title_tags`                           |
+| `title_videos`     | Só oficiais, chave validada; ordem de exibição                                                                                 |
+| `title_relations`  | Só direções canônicas (`sequel`, `spin_off`, `side_story`, `summary`, `alternative_version`); um par tem uma relação só        |
+| `franchise_titles` | Cada ordem única por franquia e ≥ 1; a recomendada pode ficar vazia                                                            |

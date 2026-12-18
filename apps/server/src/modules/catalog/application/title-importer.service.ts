@@ -2,7 +2,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { sql } from 'kysely';
 import { KYSELY, type Db, type DbExecutor } from '../../../platform/database/database.js';
 import { OutboxService } from '../../../platform/outbox/outbox.service.js';
-import type { ImportedTitle } from '../domain/imported-title.js';
+import type { ImportedCollection, ImportedTitle } from '../domain/imported-title.js';
 import { normalizeTitle, yearOf } from '../domain/normalize.js';
 import type { ArchiveItem } from '../sources/internet-archive.client.js';
 import { CatalogSources } from './catalog-sources.js';
@@ -45,19 +45,30 @@ export class TitleImporter {
         vote_count: input.voteCount,
         poster_ref: input.posterRef,
         backdrop_ref: input.backdropRef,
+        keywords: input.keywords,
+        collection_id: input.collection ? await this.upsertCollection(trx, input.collection) : null,
         last_synced_at: new Date(),
       };
+      // Anime e formato vêm da fonte só na criação; depois, quem decide é o painel (ADR 0035).
       const titleId = existing
         ? (
             await trx
               .updateTable('titles')
-              .set(values)
+              .set((eb) => ({
+                ...values,
+                format: eb.fn.coalesce('format', eb.val(input.format)),
+              }))
               .where('id', '=', existing)
               .returning('id')
               .executeTakeFirstOrThrow()
           ).id
-        : (await trx.insertInto('titles').values(values).returning('id').executeTakeFirstOrThrow())
-            .id;
+        : (
+            await trx
+              .insertInto('titles')
+              .values({ ...values, is_anime: input.isAnime, format: input.format })
+              .returning('id')
+              .executeTakeFirstOrThrow()
+          ).id;
 
       await trx
         .insertInto('title_external_ids')
@@ -76,6 +87,9 @@ export class TitleImporter {
       await this.replaceCredits(trx, titleId, input.credits);
       await this.replaceTmdbOffers(trx, titleId, input.offers);
       if (input.kind === 'series') await this.replaceSeasons(trx, titleId, input.seasons);
+      await this.replaceCompanies(trx, titleId, input.companies);
+      await this.replaceCountriesAndLanguages(trx, titleId, input);
+      await this.replaceVideos(trx, titleId, input.videos);
 
       await this.outbox.publish(trx, SEARCH_INDEX_EVENT, { titleId });
       return { titleId, created: !existing };
@@ -165,6 +179,131 @@ export class TitleImporter {
       if (row) return row.title_id;
     }
     return null;
+  }
+
+  /** Cria ou atualiza a coleção do TMDB e devolve o id local. */
+  private async upsertCollection(trx: DbExecutor, collection: ImportedCollection): Promise<string> {
+    const { id } = await trx
+      .insertInto('collections')
+      .values({
+        tmdb_id: collection.tmdbId,
+        poster_ref: collection.posterRef,
+        backdrop_ref: collection.backdropRef,
+      })
+      .onConflict((oc) =>
+        oc.column('tmdb_id').doUpdateSet((eb) => ({
+          poster_ref: eb.fn.coalesce('excluded.poster_ref', 'collections.poster_ref'),
+          backdrop_ref: eb.fn.coalesce('excluded.backdrop_ref', 'collections.backdrop_ref'),
+        })),
+      )
+      .returning('id')
+      .executeTakeFirstOrThrow();
+    for (const l of collection.localizations) {
+      await trx
+        .insertInto('collection_localizations')
+        .values({ collection_id: id, locale: l.locale, name: l.name, overview: l.overview })
+        .onConflict((oc) =>
+          oc.columns(['collection_id', 'locale']).doUpdateSet((eb) => ({
+            name: eb.ref('excluded.name'),
+            // Sem sinopse nesta resposta (coleção vinda só do resumo do filme): mantém a anterior.
+            overview: eb.fn.coalesce('excluded.overview', 'collection_localizations.overview'),
+          })),
+        )
+        .execute();
+    }
+    return id;
+  }
+
+  /** Produtoras do TMDB. Estúdios de animação (do AniList, ADR 0035) não são tocados. */
+  private async replaceCompanies(
+    trx: DbExecutor,
+    titleId: string,
+    companies: ImportedTitle['companies'],
+  ) {
+    await trx
+      .deleteFrom('title_companies')
+      .where('title_id', '=', titleId)
+      .where('role', '=', 'production')
+      .execute();
+    const unique = [...new Map(companies.map((c) => [c.tmdbId, c])).values()];
+    if (!unique.length) return;
+    const rows = await trx
+      .insertInto('companies')
+      .values(
+        unique.map((c) => ({
+          tmdb_id: c.tmdbId,
+          name: c.name,
+          logo_ref: c.logoRef,
+          origin_country: c.originCountry,
+        })),
+      )
+      .onConflict((oc) =>
+        oc.column('tmdb_id').doUpdateSet((eb) => ({
+          name: eb.ref('excluded.name'),
+          logo_ref: eb.ref('excluded.logo_ref'),
+          origin_country: eb.ref('excluded.origin_country'),
+        })),
+      )
+      .returning(['id', 'tmdb_id'])
+      .execute();
+    const companyId = new Map(rows.map((r) => [r.tmdb_id, r.id]));
+    await trx
+      .insertInto('title_companies')
+      .values(
+        unique.map((c, index) => ({
+          title_id: titleId,
+          company_id: companyId.get(c.tmdbId)!,
+          role: 'production' as const,
+          sort_order: index,
+        })),
+      )
+      .execute();
+  }
+
+  private async replaceCountriesAndLanguages(
+    trx: DbExecutor,
+    titleId: string,
+    input: Pick<ImportedTitle, 'countries' | 'languages'>,
+  ) {
+    await trx.deleteFrom('title_countries').where('title_id', '=', titleId).execute();
+    await trx.deleteFrom('title_languages').where('title_id', '=', titleId).execute();
+    const countries = [
+      ...new Map(input.countries.map((c) => [`${c.country}:${c.role}`, c])).values(),
+    ];
+    if (countries.length) {
+      await trx
+        .insertInto('title_countries')
+        .values(countries.map((c) => ({ title_id: titleId, country: c.country, role: c.role })))
+        .execute();
+    }
+    const languages = [...new Set(input.languages)];
+    if (languages.length) {
+      await trx
+        .insertInto('title_languages')
+        .values(languages.map((language) => ({ title_id: titleId, language })))
+        .execute();
+    }
+  }
+
+  private async replaceVideos(trx: DbExecutor, titleId: string, videos: ImportedTitle['videos']) {
+    await trx.deleteFrom('title_videos').where('title_id', '=', titleId).execute();
+    const unique = [...new Map(videos.map((v) => [`${v.site}:${v.key}`, v])).values()];
+    if (!unique.length) return;
+    await trx
+      .insertInto('title_videos')
+      .values(
+        unique.map((v, index) => ({
+          title_id: titleId,
+          site: v.site,
+          video_key: v.key,
+          type: v.type,
+          name: v.name,
+          language: v.language,
+          published_at: v.publishedAt ? new Date(v.publishedAt) : null,
+          sort_order: index,
+        })),
+      )
+      .execute();
   }
 
   private async replaceLocalizations(

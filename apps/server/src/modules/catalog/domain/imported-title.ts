@@ -1,4 +1,22 @@
-import type { CreditKind, OfferType, TitleKind } from '../../../platform/database/schema.js';
+import type {
+  CountryRole,
+  CreditKind,
+  OfferType,
+  TitleFormat,
+  TitleKind,
+  VideoSite,
+  VideoType,
+} from '../../../platform/database/schema.js';
+
+/** Coleção do TMDB (saga de filmes), com nome e sinopse por idioma. */
+export interface ImportedCollection {
+  tmdbId: number;
+  posterRef: string | null;
+  backdropRef: string | null;
+  localizations: { locale: string; name: string; overview: string | null }[];
+  /** Filmes da coleção no TMDB (ids numéricos), para importar os que faltam. */
+  partIds: number[];
+}
 
 /** Representação de um título vindo de uma fonte externa, já normalizada para o importador. */
 export interface ImportedTitle {
@@ -20,6 +38,32 @@ export interface ImportedTitle {
   voteCount: number | null;
   posterRef: string | null;
   backdropRef: string | null;
+  /**
+   * Sugestão da fonte para anime e formato. Só vale na criação do título: depois, quem decide é o
+   * painel (ADR 0035).
+   */
+  isAnime: boolean;
+  format: TitleFormat;
+  collection: ImportedCollection | null;
+  companies: {
+    tmdbId: number;
+    name: string;
+    logoRef: string | null;
+    originCountry: string | null;
+  }[];
+  countries: { country: string; role: CountryRole }[];
+  /** Idiomas falados (ISO 639-1). */
+  languages: string[];
+  /** Palavras-chave do TMDB: só entram na busca. */
+  keywords: string[];
+  videos: {
+    site: VideoSite;
+    key: string;
+    type: VideoType;
+    name: string | null;
+    language: string | null;
+    publishedAt: string | null;
+  }[];
   localizations: {
     locale: string;
     title: string;

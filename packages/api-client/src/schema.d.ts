@@ -551,6 +551,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/collections/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Coleção (saga de filmes do TMDB) com os títulos visíveis ao perfil */
+        get: operations["Catalog_collection"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/franchises/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Franquia em ordem de lançamento, cronológica ou recomendada */
+        get: operations["Catalog_franchise"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/titles/{id}/seasons/{number}": {
         parameters: {
             query?: never;
@@ -767,6 +801,215 @@ export interface paths {
         put?: never;
         /** Resolver uma correspondência (ligar, criar título ou descartar) */
         post: operations["CatalogAdmin_resolve"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/catalog/titles/{id}/curation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Anime, formato, coleção, tags, relações e franquias de um título */
+        get: operations["CatalogCuration_titleCuration"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/catalog/titles/{id}/attributes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Marcar como anime e definir o formato */
+        patch: operations["CatalogCuration_setAttributes"];
+        trace?: never;
+    };
+    "/v1/admin/catalog/titles/{id}/tags": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Trocar as tags editoriais do título */
+        put: operations["CatalogCuration_setTags"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/catalog/titles/{id}/relations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Relacionar o título a outro (sequência, prequela, derivado…) */
+        post: operations["CatalogCuration_addRelation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/catalog/titles/{id}/relations/{otherId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remover a relação entre dois títulos */
+        delete: operations["CatalogCuration_removeRelation"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/catalog/tags": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Listar tags */
+        get: operations["CatalogCuration_tags"];
+        put?: never;
+        /** Criar uma tag */
+        post: operations["CatalogCuration_createTag"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/catalog/tags/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Excluir uma tag (sai de todos os títulos) */
+        delete: operations["CatalogCuration_deleteTag"];
+        options?: never;
+        head?: never;
+        /** Editar o tipo e os nomes de uma tag */
+        patch: operations["CatalogCuration_updateTag"];
+        trace?: never;
+    };
+    "/v1/admin/catalog/franchises": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Listar franquias */
+        get: operations["CatalogCuration_franchises"];
+        put?: never;
+        /** Criar uma franquia */
+        post: operations["CatalogCuration_createFranchise"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/catalog/franchises/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Franquia com os títulos e as três ordens */
+        get: operations["CatalogCuration_franchise"];
+        put?: never;
+        post?: never;
+        /** Excluir uma franquia (os títulos continuam no catálogo) */
+        delete: operations["CatalogCuration_deleteFranchise"];
+        options?: never;
+        head?: never;
+        /** Editar nome e descrição da franquia */
+        patch: operations["CatalogCuration_updateFranchise"];
+        trace?: never;
+    };
+    "/v1/admin/catalog/franchises/{id}/titles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Regravar os títulos da franquia com as ordens de lançamento, cronológica e recomendada */
+        put: operations["CatalogCuration_setFranchiseTitles"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/catalog/collections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Coleções do TMDB no catálogo */
+        get: operations["CatalogCuration_collections"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/catalog/collections/{id}/import-missing": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Importar do TMDB os filmes da coleção que faltam no catálogo */
+        post: operations["CatalogCuration_importMissing"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1945,10 +2188,68 @@ export interface components {
             sourceUrl?: string | null;
             resume?: components["schemas"]["PlaybackResumeDto"] | null;
         };
+        TitleCollectionRefDto: {
+            id: string;
+            name: string;
+        };
+        TitleFranchiseRefDto: {
+            id: string;
+            name: string;
+            releaseOrder: number;
+            chronologicalOrder: number;
+            /** @description Quantidade de títulos na franquia */
+            total: number;
+        };
+        TitleCardDto: {
+            id: string;
+            /** @enum {string} */
+            kind: "movie" | "series";
+            title: string;
+            year?: number | null;
+            posterUrl?: string | null;
+            maturityRatingId?: string | null;
+            /** @description Disponível gratuitamente (acervo aberto ou serviço com anúncios). */
+            free: boolean;
+        };
+        RelatedTitleDto: {
+            /**
+             * @description O que o outro título é deste
+             * @enum {string}
+             */
+            relation: "sequel" | "prequel" | "spin_off" | "parent_story" | "side_story" | "summary" | "full_story" | "alternative_version";
+            title: components["schemas"]["TitleCardDto"];
+        };
+        TitleCompanyDto: {
+            id: string;
+            name: string;
+            /** @enum {string} */
+            role: "production" | "animation_studio";
+            originCountry?: string | null;
+            logoUrl?: string | null;
+        };
+        TitleTagDto: {
+            slug: string;
+            /** @enum {string} */
+            kind: "theme" | "demographic" | "editorial";
+            name: string;
+        };
+        TitleVideoDto: {
+            /** @enum {string} */
+            site: "youtube" | "vimeo";
+            /** @description Identificador do vídeo no site */
+            key: string;
+            /** @enum {string} */
+            type: "trailer" | "teaser";
+            name?: string | null;
+            language?: string | null;
+        };
         TitleDetailDto: {
             id: string;
             /** @enum {string} */
             kind: "movie" | "series";
+            isAnime: boolean;
+            /** @enum {string|null} */
+            format?: "tv" | "tv_short" | "ova" | "ona" | "special" | "movie" | "short" | null;
             title: string;
             originalTitle: string;
             overview?: string | null;
@@ -1972,6 +2273,54 @@ export interface components {
             watch: components["schemas"]["WatchOptionsDto"];
             externalLinks: components["schemas"]["ExternalLinkDto"][];
             playback: components["schemas"]["TitlePlaybackDto"];
+            collection?: components["schemas"]["TitleCollectionRefDto"] | null;
+            franchises: components["schemas"]["TitleFranchiseRefDto"][];
+            related: components["schemas"]["RelatedTitleDto"][];
+            companies: components["schemas"]["TitleCompanyDto"][];
+            /** @description Países de produção (ISO 3166-1) */
+            productionCountries: string[];
+            /** @description Países de origem (ISO 3166-1) */
+            originCountries: string[];
+            /** @description Idiomas falados (ISO 639-1) */
+            spokenLanguages: string[];
+            tags: components["schemas"]["TitleTagDto"][];
+            videos: components["schemas"]["TitleVideoDto"][];
+        };
+        CollectionDto: {
+            id: string;
+            name: string;
+            overview?: string | null;
+            posterUrl?: string | null;
+            backdropUrl?: string | null;
+            /** @description Em ordem de lançamento */
+            items: components["schemas"]["TitleCardDto"][];
+        };
+        FranchiseItemDto: {
+            id: string;
+            /** @enum {string} */
+            kind: "movie" | "series";
+            title: string;
+            year?: number | null;
+            posterUrl?: string | null;
+            maturityRatingId?: string | null;
+            /** @description Disponível gratuitamente (acervo aberto ou serviço com anúncios). */
+            free: boolean;
+            /** @description Posição na ordem pedida, entre os títulos visíveis */
+            position: number;
+            releaseOrder: number;
+            chronologicalOrder: number;
+            recommendedOrder?: number | null;
+            note?: string | null;
+        };
+        FranchiseDto: {
+            id: string;
+            name: string;
+            overview?: string | null;
+            /** @enum {string} */
+            order: "release" | "chronological" | "recommended";
+            hasRecommendedOrder: boolean;
+            backdropUrl?: string | null;
+            items: components["schemas"]["FranchiseItemDto"][];
         };
         EpisodeDto: {
             number: number;
@@ -2012,17 +2361,6 @@ export interface components {
             knownForDepartment?: string | null;
             profileUrl?: string | null;
             credits: components["schemas"]["PersonCreditDto"][];
-        };
-        TitleCardDto: {
-            id: string;
-            /** @enum {string} */
-            kind: "movie" | "series";
-            title: string;
-            year?: number | null;
-            posterUrl?: string | null;
-            maturityRatingId?: string | null;
-            /** @description Disponível gratuitamente (acervo aberto ou serviço com anúncios). */
-            free: boolean;
         };
         SearchResultDto: {
             items: components["schemas"]["TitleCardDto"][];
@@ -2218,6 +2556,145 @@ export interface components {
         };
         ResolveMatchResultDto: {
             titleId?: string | null;
+        };
+        AdminCollectionRefDto: {
+            id: string;
+            tmdbId?: number | null;
+            name: string;
+        };
+        AdminTitleTagDto: {
+            id: string;
+            slug: string;
+            /** @enum {string} */
+            kind: "theme" | "demographic" | "editorial";
+            name: string;
+            /** @enum {string} */
+            source: "admin" | "anilist";
+        };
+        AdminTitleRefDto: {
+            id: string;
+            /** @enum {string} */
+            kind: "movie" | "series";
+            /** @enum {string} */
+            status: "published" | "hidden";
+            title: string;
+            year?: number | null;
+        };
+        AdminRelationDto: {
+            /**
+             * @description O que o outro título é deste
+             * @enum {string}
+             */
+            relation: "sequel" | "prequel" | "spin_off" | "parent_story" | "side_story" | "summary" | "full_story" | "alternative_version";
+            /** @enum {string} */
+            source: "admin" | "anilist";
+            title: components["schemas"]["AdminTitleRefDto"];
+        };
+        AdminFranchiseRefDto: {
+            id: string;
+            name: string;
+        };
+        TitleCurationDto: {
+            id: string;
+            /** @enum {string} */
+            kind: "movie" | "series";
+            isAnime: boolean;
+            /** @enum {string|null} */
+            format?: "tv" | "tv_short" | "ova" | "ona" | "special" | "movie" | "short" | null;
+            collection?: components["schemas"]["AdminCollectionRefDto"] | null;
+            tags: components["schemas"]["AdminTitleTagDto"][];
+            relations: components["schemas"]["AdminRelationDto"][];
+            franchises: components["schemas"]["AdminFranchiseRefDto"][];
+        };
+        SetTitleAttributesDto: {
+            isAnime: boolean;
+            /** @enum {string|null} */
+            format?: "tv" | "tv_short" | "ova" | "ona" | "special" | "movie" | "short" | null;
+        };
+        SetTitleTagsDto: {
+            tagIds: string[];
+        };
+        AddRelationDto: {
+            otherTitleId: string;
+            /**
+             * @description O que o outro título é deste
+             * @enum {string}
+             */
+            relation: "sequel" | "prequel" | "spin_off" | "parent_story" | "side_story" | "summary" | "full_story" | "alternative_version";
+        };
+        TagDto: {
+            id: string;
+            slug: string;
+            /** @enum {string} */
+            kind: "theme" | "demographic" | "editorial";
+            namePt: string;
+            nameEn?: string | null;
+            titleCount: number;
+        };
+        TagInputDto: {
+            /** @description Gerado a partir do nome quando vazio */
+            slug?: string;
+            /** @enum {string} */
+            kind: "theme" | "demographic" | "editorial";
+            namePt: string;
+            nameEn?: string;
+        };
+        FranchiseSummaryDto: {
+            id: string;
+            slug: string;
+            name: string;
+            titleCount: number;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        FranchiseEntryDto: {
+            title: components["schemas"]["AdminTitleRefDto"];
+            releaseOrder: number;
+            chronologicalOrder: number;
+            recommendedOrder?: number | null;
+            note?: string | null;
+        };
+        AdminFranchiseDto: {
+            id: string;
+            slug: string;
+            name: string;
+            overview?: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+            entries: components["schemas"]["FranchiseEntryDto"][];
+        };
+        FranchiseInputDto: {
+            name: string;
+            /** @description Gerado a partir do nome quando vazio */
+            slug?: string;
+            overview?: string | null;
+        };
+        FranchiseEntryInputDto: {
+            titleId: string;
+            releaseOrder: number;
+            chronologicalOrder: number;
+            recommendedOrder?: number | null;
+            note?: string | null;
+        };
+        SetFranchiseTitlesDto: {
+            entries: components["schemas"]["FranchiseEntryInputDto"][];
+        };
+        CollectionSummaryDto: {
+            id: string;
+            tmdbId?: number | null;
+            name: string;
+            posterUrl?: string | null;
+            titleCount: number;
+        };
+        ImportCollectionResultDto: {
+            /** @description Filmes importados agora */
+            imported: number;
+            /** @description Filmes da coleção que já estavam no catálogo */
+            alreadyPresent: number;
+            /** @description Filmes que o TMDB não devolveu */
+            failed: number;
         };
         LicenseTitleRefDto: {
             id: string;
@@ -3706,6 +4183,50 @@ export interface operations {
             };
         };
     };
+    Catalog_collection: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CollectionDto"];
+                };
+            };
+        };
+    };
+    Catalog_franchise: {
+        parameters: {
+            query?: {
+                order?: "release" | "chronological" | "recommended";
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FranchiseDto"];
+                };
+            };
+        };
+    };
     Catalog_season: {
         parameters: {
             query?: never;
@@ -4021,6 +4542,382 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ResolveMatchResultDto"];
+                };
+            };
+        };
+    };
+    CatalogCuration_titleCuration: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TitleCurationDto"];
+                };
+            };
+        };
+    };
+    CatalogCuration_setAttributes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetTitleAttributesDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TitleCurationDto"];
+                };
+            };
+        };
+    };
+    CatalogCuration_setTags: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetTitleTagsDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TitleCurationDto"];
+                };
+            };
+        };
+    };
+    CatalogCuration_addRelation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddRelationDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TitleCurationDto"];
+                };
+            };
+        };
+    };
+    CatalogCuration_removeRelation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                otherId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TitleCurationDto"];
+                };
+            };
+        };
+    };
+    CatalogCuration_tags: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TagDto"][];
+                };
+            };
+        };
+    };
+    CatalogCuration_createTag: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TagInputDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TagDto"];
+                };
+            };
+        };
+    };
+    CatalogCuration_deleteTag: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    CatalogCuration_updateTag: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TagInputDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TagDto"];
+                };
+            };
+        };
+    };
+    CatalogCuration_franchises: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FranchiseSummaryDto"][];
+                };
+            };
+        };
+    };
+    CatalogCuration_createFranchise: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FranchiseInputDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminFranchiseDto"];
+                };
+            };
+        };
+    };
+    CatalogCuration_franchise: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminFranchiseDto"];
+                };
+            };
+        };
+    };
+    CatalogCuration_deleteFranchise: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    CatalogCuration_updateFranchise: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FranchiseInputDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminFranchiseDto"];
+                };
+            };
+        };
+    };
+    CatalogCuration_setFranchiseTitles: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetFranchiseTitlesDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminFranchiseDto"];
+                };
+            };
+        };
+    };
+    CatalogCuration_collections: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CollectionSummaryDto"][];
+                };
+            };
+        };
+    };
+    CatalogCuration_importMissing: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportCollectionResultDto"];
                 };
             };
         };

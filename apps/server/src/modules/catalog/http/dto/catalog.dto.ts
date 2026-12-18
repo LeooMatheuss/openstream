@@ -11,8 +11,16 @@ import {
   MaxLength,
   Min,
 } from 'class-validator';
+import {
+  FRANCHISE_ORDERS,
+  RELATIONS,
+  type FranchiseOrder,
+  type Relation,
+} from '../../domain/relations.js';
 
 export const TITLE_KINDS = ['movie', 'series'] as const;
+export const TITLE_FORMATS = ['tv', 'tv_short', 'ova', 'ona', 'special', 'movie', 'short'] as const;
+export const TAG_KINDS = ['theme', 'demographic', 'editorial'] as const;
 export const OFFER_TYPES = ['flatrate', 'free', 'ads', 'rent', 'buy'] as const;
 
 export class TitleCardDto {
@@ -122,9 +130,53 @@ export class TitlePlaybackDto {
   resume: PlaybackResumeDto | null;
 }
 
+export class TitleCollectionRefDto {
+  @ApiProperty() id: string;
+  @ApiProperty() name: string;
+}
+
+export class TitleFranchiseRefDto {
+  @ApiProperty() id: string;
+  @ApiProperty() name: string;
+  @ApiProperty() releaseOrder: number;
+  @ApiProperty() chronologicalOrder: number;
+  @ApiProperty({ description: 'Quantidade de títulos na franquia' }) total: number;
+}
+
+export class RelatedTitleDto {
+  @ApiProperty({ enum: RELATIONS, description: 'O que o outro título é deste' })
+  relation: Relation;
+  @ApiProperty({ type: TitleCardDto }) title: TitleCardDto;
+}
+
+export class TitleCompanyDto {
+  @ApiProperty() id: string;
+  @ApiProperty() name: string;
+  @ApiProperty({ enum: ['production', 'animation_studio'] }) role: string;
+  @ApiPropertyOptional({ nullable: true, type: String }) originCountry: string | null;
+  @ApiPropertyOptional({ nullable: true, type: String }) logoUrl: string | null;
+}
+
+export class TitleTagDto {
+  @ApiProperty() slug: string;
+  @ApiProperty({ enum: TAG_KINDS }) kind: 'theme' | 'demographic' | 'editorial';
+  @ApiProperty() name: string;
+}
+
+export class TitleVideoDto {
+  @ApiProperty({ enum: ['youtube', 'vimeo'] }) site: string;
+  @ApiProperty({ description: 'Identificador do vídeo no site' }) key: string;
+  @ApiProperty({ enum: ['trailer', 'teaser'] }) type: string;
+  @ApiPropertyOptional({ nullable: true, type: String }) name: string | null;
+  @ApiPropertyOptional({ nullable: true, type: String }) language: string | null;
+}
+
 export class TitleDetailDto {
   @ApiProperty() id: string;
   @ApiProperty({ enum: TITLE_KINDS }) kind: 'movie' | 'series';
+  @ApiProperty() isAnime: boolean;
+  @ApiPropertyOptional({ enum: TITLE_FORMATS, nullable: true, type: String })
+  format: string | null;
   @ApiProperty() title: string;
   @ApiProperty() originalTitle: string;
   @ApiPropertyOptional({ nullable: true, type: String }) overview: string | null;
@@ -148,6 +200,55 @@ export class TitleDetailDto {
   @ApiProperty({ type: WatchOptionsDto }) watch: WatchOptionsDto;
   @ApiProperty({ type: [ExternalLinkDto] }) externalLinks: ExternalLinkDto[];
   @ApiProperty({ type: TitlePlaybackDto }) playback: TitlePlaybackDto;
+  @ApiPropertyOptional({ nullable: true, type: TitleCollectionRefDto })
+  collection: TitleCollectionRefDto | null;
+  @ApiProperty({ type: [TitleFranchiseRefDto] }) franchises: TitleFranchiseRefDto[];
+  @ApiProperty({ type: [RelatedTitleDto] }) related: RelatedTitleDto[];
+  @ApiProperty({ type: [TitleCompanyDto] }) companies: TitleCompanyDto[];
+  @ApiProperty({ type: [String], description: 'Países de produção (ISO 3166-1)' })
+  productionCountries: string[];
+  @ApiProperty({ type: [String], description: 'Países de origem (ISO 3166-1)' })
+  originCountries: string[];
+  @ApiProperty({ type: [String], description: 'Idiomas falados (ISO 639-1)' })
+  spokenLanguages: string[];
+  @ApiProperty({ type: [TitleTagDto] }) tags: TitleTagDto[];
+  @ApiProperty({ type: [TitleVideoDto] }) videos: TitleVideoDto[];
+}
+
+export class CollectionDto {
+  @ApiProperty() id: string;
+  @ApiProperty() name: string;
+  @ApiPropertyOptional({ nullable: true, type: String }) overview: string | null;
+  @ApiPropertyOptional({ nullable: true, type: String }) posterUrl: string | null;
+  @ApiPropertyOptional({ nullable: true, type: String }) backdropUrl: string | null;
+  @ApiProperty({ type: [TitleCardDto], description: 'Em ordem de lançamento' })
+  items: TitleCardDto[];
+}
+
+export class FranchiseItemDto extends TitleCardDto {
+  @ApiProperty({ description: 'Posição na ordem pedida, entre os títulos visíveis' })
+  position: number;
+  @ApiProperty() releaseOrder: number;
+  @ApiProperty() chronologicalOrder: number;
+  @ApiPropertyOptional({ nullable: true, type: Number }) recommendedOrder: number | null;
+  @ApiPropertyOptional({ nullable: true, type: String }) note: string | null;
+}
+
+export class FranchiseDto {
+  @ApiProperty() id: string;
+  @ApiProperty() name: string;
+  @ApiPropertyOptional({ nullable: true, type: String }) overview: string | null;
+  @ApiProperty({ enum: FRANCHISE_ORDERS }) order: FranchiseOrder;
+  @ApiProperty() hasRecommendedOrder: boolean;
+  @ApiPropertyOptional({ nullable: true, type: String }) backdropUrl: string | null;
+  @ApiProperty({ type: [FranchiseItemDto] }) items: FranchiseItemDto[];
+}
+
+export class FranchiseQueryDto {
+  @ApiPropertyOptional({ enum: FRANCHISE_ORDERS, default: 'release' })
+  @IsOptional()
+  @IsIn(FRANCHISE_ORDERS)
+  order: FranchiseOrder = 'release';
 }
 
 export class EpisodeDto {

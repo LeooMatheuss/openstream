@@ -1,6 +1,6 @@
 import type { TitleKind } from '../../../platform/database/schema.js';
 import { tmdbRef } from '../domain/images.js';
-import type { ImportedTitle } from '../domain/imported-title.js';
+import type { ImportedCollection, ImportedTitle } from '../domain/imported-title.js';
 import { strictestRating } from '../domain/maturity.js';
 import { HttpJsonClient } from './http-client.js';
 
@@ -49,6 +49,40 @@ interface TmdbCommon {
   external_ids?: { imdb_id?: string | null };
   'watch/providers'?: { results?: Record<string, TmdbRegionProviders> };
   translations?: { translations?: TmdbTranslation[] };
+  production_companies?: {
+    id: number;
+    name: string;
+    logo_path?: string | null;
+    origin_country?: string | null;
+  }[];
+  production_countries?: { iso_3166_1: string }[];
+  origin_country?: string[];
+  spoken_languages?: { iso_639_1: string }[];
+  videos?: { results?: TmdbVideo[] };
+  /** Filmes: `keywords.keywords`; séries: `keywords.results`. */
+  keywords?: {
+    keywords?: { id: number; name: string }[];
+    results?: { id: number; name: string }[];
+  };
+}
+
+export interface TmdbVideo {
+  iso_639_1?: string | null;
+  key: string;
+  name?: string | null;
+  site: string;
+  type: string;
+  official?: boolean;
+  published_at?: string | null;
+}
+
+export interface TmdbCollection {
+  id: number;
+  name: string;
+  overview?: string | null;
+  poster_path?: string | null;
+  backdrop_path?: string | null;
+  parts?: { id: number; release_date?: string | null; adult?: boolean }[];
 }
 
 export interface TmdbMovie extends TmdbCommon {
@@ -59,6 +93,12 @@ export interface TmdbMovie extends TmdbCommon {
   release_dates?: {
     results?: { iso_3166_1: string; release_dates: { certification?: string }[] }[];
   };
+  belongs_to_collection?: {
+    id: number;
+    name: string;
+    poster_path?: string | null;
+    backdrop_path?: string | null;
+  } | null;
 }
 
 export interface TmdbSeries extends TmdbCommon {
@@ -127,6 +167,69 @@ export type TmdbList = 'popular' | 'top_rated';
 const CREW_JOBS = new Set(['Director', 'Screenplay', 'Writer', 'Novel', 'Original Music Composer']);
 const MAX_CAST = 20;
 const MAX_SEASONS = 40;
+const MAX_VIDEOS = 5;
+const MAX_KEYWORDS = 50;
+const ANIMATION_GENRE = 16;
+const VIDEO_SITES = { YouTube: 'youtube', Vimeo: 'vimeo' } as const;
+const VIDEO_TYPES = { Trailer: 'trailer', Teaser: 'teaser' } as const;
+/** Curta-metragem: até 40 minutos (critério da Academia). */
+const SHORT_FILM_MAX_MINUTES = 40;
+
+const isCountry = (value: unknown): value is string =>
+  typeof value === 'string' && /^[A-Z]{2}$/.test(value);
+const isLanguage = (value: unknown): value is string =>
+  typeof value === 'string' && /^[a-z]{2,3}$/.test(value);
+
+/**
+ * Anime pela fonte: animação com idioma original japonês ou produzida no Japão. É só a sugestão
+ * inicial; o painel pode corrigir (ADR 0035).
+ */
+export function looksLikeAnime(item: {
+  genres?: { id: number }[];
+  original_language?: string | null;
+  origin_country?: string[];
+  production_countries?: { iso_3166_1: string }[];
+}): boolean {
+  const animation = (item.genres ?? []).some((g) => g.id === ANIMATION_GENRE);
+  if (!animation) return false;
+  return (
+    item.original_language === 'ja' ||
+    (item.origin_country ?? []).includes('JP') ||
+    (item.production_countries ?? []).some((c) => c.iso_3166_1 === 'JP')
+  );
+}
+
+/**
+ * Trailers e teasers oficiais do YouTube e do Vimeo, do idioma principal primeiro, depois inglês;
+ * trailer antes de teaser; o mais recente antes (ADR 0036).
+ */
+export function pickVideos(videos: TmdbVideo[], language: string): ImportedTitle['videos'] {
+  const main = language.split('-')[0];
+  const rank = (v: TmdbVideo) => (v.iso_639_1 === main ? 0 : v.iso_639_1 === 'en' ? 1 : 2);
+  return videos
+    .filter(
+      (v) =>
+        v.official !== false &&
+        v.site in VIDEO_SITES &&
+        v.type in VIDEO_TYPES &&
+        /^[A-Za-z0-9_-]{1,64}$/.test(v.key),
+    )
+    .sort(
+      (a, b) =>
+        rank(a) - rank(b) ||
+        (a.type === b.type ? 0 : a.type === 'Trailer' ? -1 : 1) ||
+        (b.published_at ?? '').localeCompare(a.published_at ?? ''),
+    )
+    .slice(0, MAX_VIDEOS)
+    .map((v) => ({
+      site: VIDEO_SITES[v.site as keyof typeof VIDEO_SITES],
+      key: v.key,
+      type: VIDEO_TYPES[v.type as keyof typeof VIDEO_TYPES],
+      name: v.name?.slice(0, 300) || null,
+      language: isLanguage(v.iso_639_1) ? v.iso_639_1 : null,
+      publishedAt: v.published_at || null,
+    }));
+}
 
 export const tmdbPath = (kind: TitleKind) => (kind === 'movie' ? 'movie' : 'tv');
 /** Os ids do TMDB se repetem entre filmes e séries: o id externo inclui o tipo. */
@@ -184,15 +287,23 @@ export class TmdbClient {
       const movie = await this.http.get<TmdbMovie>(
         this.url(`/movie/${id}`, {
           language,
-          append_to_response: 'credits,release_dates,external_ids,watch/providers,translations',
+          append_to_response:
+            'credits,release_dates,external_ids,watch/providers,translations,videos,keywords',
+          include_video_language: this.videoLanguages(),
         }),
       );
-      return movie.adult ? null : this.mapMovie(movie);
+      if (movie.adult) return null;
+      const collection = movie.belongs_to_collection
+        ? await this.fetchCollection(movie.belongs_to_collection.id).catch(() => null)
+        : null;
+      return this.mapMovie(movie, collection);
     }
     const series = await this.http.get<TmdbSeries>(
       this.url(`/tv/${id}`, {
         language,
-        append_to_response: 'credits,content_ratings,external_ids,watch/providers,translations',
+        append_to_response:
+          'credits,content_ratings,external_ids,watch/providers,translations,videos,keywords',
+        include_video_language: this.videoLanguages(),
       }),
     );
     if (series.adult) return null;
@@ -205,6 +316,50 @@ export class TmdbClient {
       );
     }
     return this.mapSeries(series, seasons);
+  }
+
+  /** Idioma principal, inglês e vídeos sem idioma. */
+  private videoLanguages(): string {
+    const main = this.options.language.split('-')[0];
+    return [...new Set([main, 'en'])].join(',') + ',null';
+  }
+
+  /** Coleção (saga) no idioma principal e em inglês. */
+  async fetchCollection(id: number): Promise<ImportedCollection> {
+    const main = await this.http.get<TmdbCollection>(
+      this.url(`/collection/${id}`, { language: this.options.language }),
+    );
+    const english =
+      this.options.language === 'en-US'
+        ? null
+        : await this.http
+            .get<TmdbCollection>(this.url(`/collection/${id}`, { language: 'en-US' }))
+            .catch(() => null);
+    return this.mapCollection(main, english);
+  }
+
+  mapCollection(main: TmdbCollection, english: TmdbCollection | null): ImportedCollection {
+    const localizations: ImportedCollection['localizations'] = [
+      {
+        locale: this.options.language,
+        name: main.name.slice(0, 300),
+        overview: main.overview?.slice(0, 5000) || null,
+      },
+    ];
+    if (english?.name) {
+      localizations.push({
+        locale: 'en-US',
+        name: english.name.slice(0, 300),
+        overview: english.overview?.slice(0, 5000) || null,
+      });
+    }
+    return {
+      tmdbId: main.id,
+      posterRef: tmdbRef(main.poster_path),
+      backdropRef: tmdbRef(main.backdrop_path),
+      localizations,
+      partIds: (main.parts ?? []).filter((p) => !p.adult).map((p) => p.id),
+    };
   }
 
   list(kind: TitleKind, list: TmdbList, page: number) {
@@ -256,12 +411,31 @@ export class TmdbClient {
 
   // ---------- Mapeamento para o formato interno ----------
 
-  mapMovie(movie: TmdbMovie): ImportedTitle {
+  mapMovie(movie: TmdbMovie, collection: ImportedCollection | null = null): ImportedTitle {
     const certifications = (movie.release_dates?.results ?? [])
       .filter((r) => r.iso_3166_1 === this.options.region)
       .flatMap((r) => r.release_dates.map((d) => d.certification));
     return {
       ...this.mapCommon(movie, 'movie', movie.title, movie.original_title),
+      format:
+        movie.runtime && movie.runtime <= SHORT_FILM_MAX_MINUTES ? ('short' as const) : 'movie',
+      collection:
+        collection ??
+        (movie.belongs_to_collection
+          ? {
+              tmdbId: movie.belongs_to_collection.id,
+              posterRef: tmdbRef(movie.belongs_to_collection.poster_path),
+              backdropRef: tmdbRef(movie.belongs_to_collection.backdrop_path),
+              localizations: [
+                {
+                  locale: this.options.language,
+                  name: movie.belongs_to_collection.name.slice(0, 300),
+                  overview: null,
+                },
+              ],
+              partIds: [],
+            }
+          : null),
       releaseDate: movie.release_date || null,
       endDate: null,
       runtimeMinutes: movie.runtime || null,
@@ -295,6 +469,8 @@ export class TmdbClient {
     return {
       ...common,
       credits: [...creators, ...common.credits],
+      format: 'tv',
+      collection: null,
       releaseDate: series.first_air_date || null,
       endDate: ended ? series.last_air_date || null : null,
       runtimeMinutes: series.episode_run_time?.[0] || null,
@@ -342,6 +518,12 @@ export class TmdbClient {
     | 'genres'
     | 'credits'
     | 'offers'
+    | 'isAnime'
+    | 'companies'
+    | 'countries'
+    | 'languages'
+    | 'keywords'
+    | 'videos'
   > {
     const [language, country] = this.options.language.split('-');
     const localizations: ImportedTitle['localizations'] = [
@@ -432,6 +614,34 @@ export class TmdbClient {
       genres: item.genres ?? [],
       credits: [...cast, ...crew],
       offers,
+      isAnime: looksLikeAnime(item),
+      companies: (item.production_companies ?? []).slice(0, 20).map((c) => ({
+        tmdbId: c.id,
+        name: c.name.slice(0, 300),
+        logoRef: tmdbRef(c.logo_path),
+        originCountry: isCountry(c.origin_country) ? c.origin_country : null,
+      })),
+      countries: [
+        ...new Set((item.production_countries ?? []).map((c) => c.iso_3166_1).filter(isCountry)),
+      ]
+        .map((country): ImportedTitle['countries'][number] => ({ country, role: 'production' }))
+        .concat(
+          [...new Set((item.origin_country ?? []).filter(isCountry))].map((country) => ({
+            country,
+            role: 'origin' as const,
+          })),
+        ),
+      languages: [
+        ...new Set((item.spoken_languages ?? []).map((l) => l.iso_639_1).filter(isLanguage)),
+      ],
+      keywords: [
+        ...new Set(
+          (item.keywords?.keywords ?? item.keywords?.results ?? [])
+            .map((k) => k.name.trim().slice(0, 100))
+            .filter(Boolean),
+        ),
+      ].slice(0, MAX_KEYWORDS),
+      videos: pickVideos(item.videos?.results ?? [], this.options.language),
     };
   }
 }

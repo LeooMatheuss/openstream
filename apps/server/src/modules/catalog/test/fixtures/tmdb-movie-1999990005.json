@@ -1,0 +1,117 @@
+{
+  "id": 1999990005,
+  "adult": false,
+  "title": "Aventura no Jardim 2: O Lago",
+  "original_title": "Aventura no Jardim 2: O Lago",
+  "original_language": "pt",
+  "overview": "Título fictício de teste: as formigas voltam, agora para atravessar um lago.",
+  "tagline": "",
+  "release_date": "2026-02-15",
+  "runtime": 85,
+  "popularity": 20.0,
+  "vote_average": 6.9,
+  "vote_count": 40,
+  "poster_path": null,
+  "backdrop_path": null,
+  "genres": [
+    {
+      "id": 16,
+      "name": "Animação"
+    },
+    {
+      "id": 10751,
+      "name": "Família"
+    }
+  ],
+  "belongs_to_collection": {
+    "id": 1999990101,
+    "name": "Aventura no Jardim: a coleção",
+    "poster_path": null,
+    "backdrop_path": null
+  },
+  "production_companies": [
+    {
+      "id": 1999990201,
+      "name": "Estúdio Formiga (fictício)",
+      "logo_path": null,
+      "origin_country": "BR"
+    }
+  ],
+  "production_countries": [
+    {
+      "iso_3166_1": "BR",
+      "name": "Brazil"
+    }
+  ],
+  "origin_country": ["BR"],
+  "spoken_languages": [
+    {
+      "iso_639_1": "pt",
+      "english_name": "Portuguese",
+      "name": "Português"
+    }
+  ],
+  "keywords": {
+    "keywords": [
+      {
+        "id": -31,
+        "name": "formiga"
+      },
+      {
+        "id": -34,
+        "name": "lago"
+      }
+    ]
+  },
+  "videos": {
+    "results": []
+  },
+  "credits": {
+    "cast": [
+      {
+        "id": -21,
+        "name": "Atriz Fictícia",
+        "known_for_department": "Acting",
+        "profile_path": "/p9021.jpg",
+        "character": "Formiga Lia",
+        "order": 0
+      }
+    ],
+    "crew": [
+      {
+        "id": -22,
+        "name": "Diretora Fictícia",
+        "known_for_department": "Directing",
+        "profile_path": "/p9022.jpg",
+        "job": "Director",
+        "department": "Directing"
+      },
+      {
+        "id": -23,
+        "name": "Roteirista Fictício",
+        "known_for_department": "Writing",
+        "profile_path": null,
+        "job": "Screenplay",
+        "department": "Writing"
+      }
+    ]
+  },
+  "release_dates": {
+    "results": [
+      {
+        "iso_3166_1": "BR",
+        "release_dates": [
+          {
+            "certification": "L"
+          }
+        ]
+      }
+    ]
+  },
+  "external_ids": {
+    "imdb_id": null
+  },
+  "watch/providers": {
+    "results": {}
+  }
+}

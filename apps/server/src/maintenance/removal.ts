@@ -55,8 +55,42 @@ export async function removeUsers(trx: DbExecutor, userIds: string[]): Promise<n
   return Number(result.numDeletedRows);
 }
 
-/** Pessoas fictícias das fixtures usam ids negativos; remove as que ficaram sem créditos. */
-export async function removeOrphanFixturePeople(db: Db): Promise<void> {
+/** Faixa de ids do TMDB reservada às fixtures (coleções e produtoras fictícias). */
+const FIXTURE_TMDB_ID_MIN = 1_999_990_000;
+
+/**
+ * Remove o que as fixtures e os testes deixam no catálogo além dos títulos: pessoas fictícias (ids
+ * negativos) sem créditos, coleções e produtoras fictícias sem títulos, e franquias e tags criadas
+ * pelos testes (slug `e2e-…`).
+ */
+export async function removeOrphanFixtureCatalog(db: Db): Promise<void> {
+  await db
+    .deleteFrom('collections')
+    .where('tmdb_id', '>=', FIXTURE_TMDB_ID_MIN)
+    .where((eb) =>
+      eb.not(
+        eb.exists(
+          eb.selectFrom('titles').select('id').whereRef('collection_id', '=', 'collections.id'),
+        ),
+      ),
+    )
+    .execute();
+  await db
+    .deleteFrom('companies')
+    .where('tmdb_id', '>=', FIXTURE_TMDB_ID_MIN)
+    .where((eb) =>
+      eb.not(
+        eb.exists(
+          eb
+            .selectFrom('title_companies')
+            .select('company_id')
+            .whereRef('company_id', '=', 'companies.id'),
+        ),
+      ),
+    )
+    .execute();
+  await db.deleteFrom('franchises').where('slug', 'like', 'e2e-%').execute();
+  await db.deleteFrom('tags').where('slug', 'like', 'e2e-%').execute();
   await db
     .deleteFrom('people')
     .where('tmdb_id', '<', 0)

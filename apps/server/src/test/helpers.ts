@@ -93,7 +93,7 @@ export async function createTestContext(): Promise<TestContext> {
 export async function resetState(ctx: TestContext): Promise<void> {
   // DELETE (e não TRUNCATE ... CASCADE): respeita ON DELETE SET NULL de system_settings.updated_by.
   await ctx.db.deleteFrom('users').execute();
-  await sql`TRUNCATE outbox_events, audit_logs, jobs, sync_runs, match_candidates, titles, people, genres, demo_records CASCADE`.execute(
+  await sql`TRUNCATE outbox_events, audit_logs, jobs, sync_runs, match_candidates, titles, people, genres, demo_records, collections, companies, tags, franchises CASCADE`.execute(
     ctx.db,
   );
   await ctx.db.deleteFrom('watch_providers').where('id', '<>', 'internet-archive').execute();

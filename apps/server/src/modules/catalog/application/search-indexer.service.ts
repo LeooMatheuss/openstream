@@ -12,6 +12,8 @@ export const TITLES_INDEX = 'titles';
 export interface TitleDocument {
   id: string;
   kind: 'movie' | 'series';
+  isAnime: boolean;
+  format: string | null;
   title: string;
   originalTitle: string;
   otherTitles: string[];
@@ -25,13 +27,33 @@ export interface TitleDocument {
   providerIds: string[];
   free: boolean;
   people: string[];
+  /** Tags (nomes em todos os idiomas) e palavras-chave do TMDB: só para encontrar o título. */
+  tags: string[];
+  keywords: string[];
   popularity: number;
   posterRef: string | null;
 }
 
 export const TITLES_INDEX_SETTINGS = {
-  searchableAttributes: ['title', 'originalTitle', 'otherTitles', 'people', 'overview'],
-  filterableAttributes: ['kind', 'genreIds', 'year', 'maturityAge', 'providerIds', 'free'],
+  searchableAttributes: [
+    'title',
+    'originalTitle',
+    'otherTitles',
+    'people',
+    'tags',
+    'keywords',
+    'overview',
+  ],
+  filterableAttributes: [
+    'kind',
+    'isAnime',
+    'format',
+    'genreIds',
+    'year',
+    'maturityAge',
+    'providerIds',
+    'free',
+  ],
   sortableAttributes: ['popularity', 'year'],
   rankingRules: ['words', 'typo', 'proximity', 'attribute', 'sort', 'exactness', 'popularity:desc'],
   typoTolerance: { minWordSizeForTypos: { oneTypo: 4, twoTypos: 8 } },
@@ -103,6 +125,9 @@ export class SearchIndexer {
         't.maturity_rating_id',
         't.popularity',
         't.poster_ref',
+        't.is_anime',
+        't.format',
+        't.keywords',
         'm.min_age',
       ])
       .where('t.id', 'in', ids)
@@ -111,7 +136,7 @@ export class SearchIndexer {
     if (!titles.length) return [];
     const found = titles.map((t) => t.id);
 
-    const [localizations, genres, offers, people] = await Promise.all([
+    const [localizations, genres, offers, people, tags] = await Promise.all([
       this.db
         .selectFrom('title_localizations')
         .select(['title_id', 'locale', 'title', 'overview'])
@@ -138,6 +163,12 @@ export class SearchIndexer {
           eb.or([eb('c.sort_order', '<', 8), eb('c.job', 'in', ['Director', 'Creator'])]),
         )
         .execute(),
+      this.db
+        .selectFrom('title_tags as tt')
+        .innerJoin('tag_localizations as l', 'l.tag_id', 'tt.tag_id')
+        .select(['tt.title_id', 'l.name'])
+        .where('tt.title_id', 'in', found)
+        .execute(),
     ]);
     const group = <T extends { title_id: string }>(rows: T[]) => {
       const map = new Map<string, T[]>();
@@ -148,6 +179,7 @@ export class SearchIndexer {
     const genresByTitle = group(genres);
     const offersByTitle = group(offers);
     const peopleByTitle = group(people);
+    const tagsByTitle = group(tags);
 
     return titles.map((t) => {
       const locs = locByTitle.get(t.id) ?? [];
@@ -157,6 +189,8 @@ export class SearchIndexer {
       return {
         id: t.id,
         kind: t.kind,
+        isAnime: t.is_anime,
+        format: t.format,
         title: main?.title ?? t.original_title,
         originalTitle: t.original_title,
         otherTitles: [...new Set(locs.map((l) => l.title))].filter((n) => n !== main?.title),
@@ -169,6 +203,8 @@ export class SearchIndexer {
         providerIds: [...new Set(titleOffers.map((o) => o.provider_id))],
         free: titleOffers.some((o) => o.type === 'free' || o.type === 'ads'),
         people: [...new Set((peopleByTitle.get(t.id) ?? []).map((p) => p.name))],
+        tags: [...new Set((tagsByTitle.get(t.id) ?? []).map((g) => g.name))],
+        keywords: t.keywords,
         popularity: t.popularity,
         posterRef: t.poster_ref,
       };

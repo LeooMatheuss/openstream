@@ -23,6 +23,105 @@
       "name": "Família"
     }
   ],
+  "belongs_to_collection": {
+    "id": 1999990101,
+    "name": "Aventura no Jardim: a coleção",
+    "poster_path": null,
+    "backdrop_path": null
+  },
+  "production_companies": [
+    {
+      "id": 1999990201,
+      "name": "Estúdio Formiga (fictício)",
+      "logo_path": null,
+      "origin_country": "BR"
+    },
+    {
+      "id": 1999990202,
+      "name": "Jardim Filmes (fictício)",
+      "logo_path": null,
+      "origin_country": "PT"
+    }
+  ],
+  "production_countries": [
+    {
+      "iso_3166_1": "BR",
+      "name": "Brazil"
+    },
+    {
+      "iso_3166_1": "PT",
+      "name": "Portugal"
+    }
+  ],
+  "origin_country": ["BR"],
+  "spoken_languages": [
+    {
+      "iso_639_1": "pt",
+      "english_name": "Portuguese",
+      "name": "Português"
+    },
+    {
+      "iso_639_1": "en",
+      "english_name": "English",
+      "name": "English"
+    }
+  ],
+  "keywords": {
+    "keywords": [
+      {
+        "id": -31,
+        "name": "formiga"
+      },
+      {
+        "id": -32,
+        "name": "jardim"
+      },
+      {
+        "id": -33,
+        "name": "amizade"
+      }
+    ]
+  },
+  "videos": {
+    "results": [
+      {
+        "iso_639_1": "en",
+        "key": "fictEN00001",
+        "name": "Teaser (fictício)",
+        "site": "YouTube",
+        "type": "Teaser",
+        "official": true,
+        "published_at": "2024-01-10T12:00:00.000Z"
+      },
+      {
+        "iso_639_1": "pt",
+        "key": "fictPT00001",
+        "name": "Trailer oficial (fictício)",
+        "site": "YouTube",
+        "type": "Trailer",
+        "official": true,
+        "published_at": "2024-02-01T12:00:00.000Z"
+      },
+      {
+        "iso_639_1": "pt",
+        "key": "naoOficial1",
+        "name": "Trailer de fã",
+        "site": "YouTube",
+        "type": "Trailer",
+        "official": false,
+        "published_at": "2024-02-02T12:00:00.000Z"
+      },
+      {
+        "iso_639_1": "pt",
+        "key": "bastidores1",
+        "name": "Bastidores",
+        "site": "YouTube",
+        "type": "Behind the Scenes",
+        "official": true,
+        "published_at": "2024-02-03T12:00:00.000Z"
+      }
+    ]
+  },
   "credits": {
     "cast": [
       {

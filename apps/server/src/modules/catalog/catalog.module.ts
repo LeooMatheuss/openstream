@@ -3,6 +3,7 @@ import { AuditModule } from '../audit/audit.module.js';
 import { PlaybackModule } from '../playback/playback.module.js';
 import { IdentityModule } from '../identity/identity.module.js';
 import { CatalogAdminService } from './application/catalog-admin.service.js';
+import { CatalogCurationService } from './application/catalog-curation.service.js';
 import { CatalogQueryService } from './application/catalog-query.service.js';
 import { CatalogSearchService } from './application/catalog-search.service.js';
 import { CATALOG_FETCH, CatalogSources } from './application/catalog-sources.js';
@@ -10,6 +11,7 @@ import { CatalogSyncService } from './application/catalog-sync.service.js';
 import { SearchIndexer, SearchIndexOutboxHandler } from './application/search-indexer.service.js';
 import { TitleImporter } from './application/title-importer.service.js';
 import { CatalogAdminController } from './http/catalog-admin.controller.js';
+import { CatalogCurationController } from './http/catalog-curation.controller.js';
 import { CatalogController } from './http/catalog.controller.js';
 
 const services = [
@@ -37,8 +39,13 @@ export class CatalogCoreModule {
 /** Catálogo na API: leitura para quem assiste e gestão no painel. */
 @Module({
   imports: [CatalogCoreModule.register(), IdentityModule, AuditModule, PlaybackModule],
-  controllers: [CatalogController, CatalogAdminController],
-  providers: [CatalogQueryService, CatalogSearchService, CatalogAdminService],
+  controllers: [CatalogController, CatalogAdminController, CatalogCurationController],
+  providers: [
+    CatalogQueryService,
+    CatalogSearchService,
+    CatalogAdminService,
+    CatalogCurationService,
+  ],
   exports: [CatalogQueryService, CatalogAdminService],
 })
 export class CatalogModule {}

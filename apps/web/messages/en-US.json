@@ -335,7 +335,39 @@
     "season": "Season",
     "seasonN": "Season {n}",
     "episodeN": "Episode {n}",
-    "originalTitle": "Original title: {title}"
+    "originalTitle": "Original title: {title}",
+    "anime": "Anime",
+    "formats": {
+      "tv": "TV series",
+      "tv_short": "Short series",
+      "ova": "OVA",
+      "ona": "ONA (web release)",
+      "special": "Special",
+      "movie": "Film",
+      "short": "Short film"
+    },
+    "writtenBy": "Written by",
+    "basedOn": "Based on the work of",
+    "universe": "Collection, franchise and related",
+    "partOfCollection": "Part of the collection",
+    "franchisePosition": "Franchise · #{position} of {total} by release",
+    "related": "Related",
+    "relations": {
+      "sequel": "Sequel",
+      "prequel": "Prequel",
+      "spin_off": "Spin-off",
+      "parent_story": "Main story",
+      "side_story": "Side story",
+      "summary": "Summary",
+      "full_story": "Full story",
+      "alternative_version": "Alternative version"
+    },
+    "details": "Details",
+    "companies": "Production",
+    "studios": "Animation studio",
+    "countries": "Countries",
+    "languages": "Languages",
+    "tags": "Tags"
   },
   "myList": {
     "title": "My list",
@@ -519,7 +551,7 @@
             "title": "4. Who we share it with",
             "body": [
               "We do not sell data and we do not use advertising or third-party tracking. Data stays with companies that provide services to the operator — hosting, file storage and e-mail delivery — for that purpose only.",
-              "Catalog posters and photos come from TMDB and the Internet Archive: your browser fetches them directly from those services, which receive your IP address. Data may also be handed to authorities when required by law."
+              "Catalog posters and photos come from TMDB and the Internet Archive: your browser fetches them directly from those services, which receive your IP address. Trailers only load when you click to play: from then on, YouTube (on its no-cookie domain, youtube-nocookie.com) or Vimeo (with the do-not-track request) receive your IP address. Data may also be handed to authorities when required by law."
             ]
           },
           {
@@ -567,7 +599,7 @@
       },
       "cookies": {
         "title": "Cookie policy",
-        "intro": "Open Stream only uses cookies and storage that are essential for it to work. There are no advertising, analytics or third-party cookies, so we do not ask for consent.",
+        "intro": "Open Stream only uses cookies and storage that are essential for it to work. There are no advertising, analytics or third-party cookies, so we do not ask for consent. A trailer only loads from YouTube or Vimeo when you click to play it.",
         "sections": [
           {
             "title": "Cookies",
@@ -599,5 +631,35 @@
         ]
       }
     }
+  },
+  "trailer": {
+    "heading": "Trailers",
+    "trailer": "Trailer",
+    "teaser": "Teaser",
+    "play": "Play: {name}",
+    "privacy": "When you click, the video loads from {site}, which receives your IP address. Nothing is loaded before that.",
+    "choose": "Choose video"
+  },
+  "collection": {
+    "label": "Collection",
+    "notFound": "Collection not found or not available for this profile.",
+    "count": "{count, plural, one {# film in the catalog} other {# films in the catalog}}",
+    "releaseOrder": "In release order"
+  },
+  "franchise": {
+    "label": "Franchise",
+    "notFound": "Franchise not found or not available for this profile.",
+    "watchOrder": "Watch order",
+    "orders": {
+      "release": "Release",
+      "chronological": "Chronological",
+      "recommended": "Recommended"
+    },
+    "hints": {
+      "release": "In the order the works were released.",
+      "chronological": "In the order the story happens.",
+      "recommended": "The order Open Stream's curators suggest for newcomers."
+    },
+    "position": "#{n}"
   }
 }
