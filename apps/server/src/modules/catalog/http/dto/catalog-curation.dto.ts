@@ -61,6 +61,10 @@ export class TitleCurationDto {
   @ApiProperty() isAnime: boolean;
   @ApiPropertyOptional({ enum: TITLE_FORMATS, nullable: true, type: String })
   format: string | null;
+  @ApiProperty({ description: 'Anime e formato decididos no painel (o AniList não muda mais)' })
+  attributesCurated: boolean;
+  @ApiProperty({ description: 'Tags decididas no painel (o AniList não muda mais)' })
+  tagsCurated: boolean;
   @ApiPropertyOptional({ nullable: true, type: AdminCollectionRefDto })
   collection: AdminCollectionRefDto | null;
   @ApiProperty({ type: [AdminTitleTagDto] }) tags: AdminTitleTagDto[];

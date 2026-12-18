@@ -57,3 +57,26 @@ titles ── is_anime · format · keywords[] · N─1 collections 1─N collec
 | `title_videos`     | Só oficiais, chave validada; ordem de exibição                                                                                 |
 | `title_relations`  | Só direções canônicas (`sequel`, `spin_off`, `side_story`, `summary`, `alternative_version`); um par tem uma relação só        |
 | `franchise_titles` | Cada ordem única por franquia e ≥ 1; a recomendada pode ficar vazia                                                            |
+
+## Fase 12: animes com o AniList
+
+Migration: `0011_anime_sources.ts` (reversível: a volta apaga as sugestões e os ids externos do AniList,
+MyAnimeList e Kitsu). Decisões em [ADR 0037](../adr/0037-anilist-fonte-de-animes.md).
+
+```
+titles ── anime_season · anime_season_year · alternative_titles[] · anilist_checked_at
+   │      attributes_curated · tags_curated
+   │   1─N anime_media (obras do AniList; uma principal; temporada do TMDB) 1─N anime_media_relations
+   │   1─N title_voice_credits N─1 people (anilist_id)
+   │   N─N titles (title_relation_dismissals: relação removida no painel)
+   └── title_external_ids ganha anilist · mal · kitsu; companies ganha anilist_id
+```
+
+| Tabela                      | Destaques                                                                                                                                            |
+| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `titles`                    | Temporada e ano juntos ou nenhum; até 50 nomes alternativos; `*_curated` dizem que o painel decidiu e o AniList não muda mais                        |
+| `anime_media`               | Chave = id do AniList (uma obra em um título só); uma principal por título; formato, datas, nomes; `link_method` admin/wikidata/search/sequel e nota |
+| `anime_media_relations`     | Relações do AniList entre obras (só anime, só os tipos usados no catálogo); base das relações entre títulos e das obras que faltam                   |
+| `title_voice_credits`       | Personagem, papel (main/supporting/background) e idioma (`ja`, `pt`); único por título, pessoa, idioma e personagem                                  |
+| `title_relation_dismissals` | Par em ordem (`title_a < title_b`); recolocar a relação pelo painel apaga o registro                                                                 |
+| `match_candidates`          | Aceita a fonte `anilist`; `external_id` = `<id do AniList>@<título>`                                                                                 |

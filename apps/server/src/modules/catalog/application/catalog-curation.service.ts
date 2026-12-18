@@ -64,7 +64,15 @@ export class CatalogCurationService {
   async titleCuration(id: string) {
     const title = await this.db
       .selectFrom('titles')
-      .select(['id', 'kind', 'is_anime', 'format', 'collection_id'])
+      .select([
+        'id',
+        'kind',
+        'is_anime',
+        'format',
+        'collection_id',
+        'attributes_curated',
+        'tags_curated',
+      ])
       .where('id', '=', id)
       .executeTakeFirst();
     if (!title) throw Errors.notFound('Título não encontrado.');
@@ -98,6 +106,8 @@ export class CatalogCurationService {
       kind: title.kind,
       isAnime: title.is_anime,
       format: title.format,
+      attributesCurated: title.attributes_curated,
+      tagsCurated: title.tags_curated,
       collection,
       tags: tags.map((t) => ({
         id: t.id,
@@ -142,7 +152,8 @@ export class CatalogCurationService {
       }
       await trx
         .updateTable('titles')
-        .set({ is_anime: input.isAnime, format: input.format })
+        // Decidido no painel: o AniList não muda mais (ADR 0037).
+        .set({ is_anime: input.isAnime, format: input.format, attributes_curated: true })
         .where('id', '=', id)
         .execute();
       await this.audit.record(
@@ -164,7 +175,10 @@ export class CatalogCurationService {
     return this.titleCuration(id);
   }
 
-  /** Troca as tags editoriais do título; as vindas do AniList são mantidas. */
+  /**
+   * Define a lista completa de tags do título. As que continuam mantêm a origem; as novas são do
+   * painel. Depois disso o AniList não acrescenta nem tira tags deste título (ADR 0037).
+   */
   async setTitleTags(actorId: string, id: string, tagIds: string[], meta: RequestMeta) {
     const unique = [...new Set(tagIds)];
     await this.db.transaction().execute(async (trx) => {
@@ -174,11 +188,8 @@ export class CatalogCurationService {
         if (found.length !== unique.length)
           throw Errors.badRequest('TAG_NOT_FOUND', 'Tag não encontrada.');
       }
-      await trx
-        .deleteFrom('title_tags')
-        .where('title_id', '=', id)
-        .where('source', '=', 'admin')
-        .execute();
+      const removed = trx.deleteFrom('title_tags').where('title_id', '=', id);
+      await (unique.length ? removed.where('tag_id', 'not in', unique) : removed).execute();
       if (unique.length) {
         await trx
           .insertInto('title_tags')
@@ -188,6 +199,7 @@ export class CatalogCurationService {
           .onConflict((oc) => oc.columns(['title_id', 'tag_id']).doNothing())
           .execute();
       }
+      await trx.updateTable('titles').set({ tags_curated: true }).where('id', '=', id).execute();
       await this.audit.record(
         {
           actorUserId: actorId,
@@ -220,6 +232,12 @@ export class CatalogCurationService {
       await this.db.transaction().execute(async (trx) => {
         await this.assertTitle(trx, id);
         await this.assertTitle(trx, otherTitleId);
+        const [a, b] = id < otherTitleId ? [id, otherTitleId] : [otherTitleId, id];
+        await trx
+          .deleteFrom('title_relation_dismissals')
+          .where('title_a', '=', a)
+          .where('title_b', '=', b)
+          .execute();
         await trx
           .insertInto('title_relations')
           .values({
@@ -264,16 +282,23 @@ export class CatalogCurationService {
             eb.and([eb('from_title_id', '=', otherTitleId), eb('to_title_id', '=', id)]),
           ]),
         )
-        .returning('relation')
+        .returning(['relation', 'source'])
         .executeTakeFirst();
       if (!removed) throw Errors.notFound('Relação não encontrada.');
+      // A atualização do AniList não traz de volta uma relação removida aqui (ADR 0037).
+      const [a, b] = id < otherTitleId ? [id, otherTitleId] : [otherTitleId, id];
+      await trx
+        .insertInto('title_relation_dismissals')
+        .values({ title_a: a, title_b: b, dismissed_by: actorId })
+        .onConflict((oc) => oc.doNothing())
+        .execute();
       await this.audit.record(
         {
           actorUserId: actorId,
           action: 'catalog.relation_removed',
           entityType: 'title',
           entityId: id,
-          metadata: { otherTitleId },
+          metadata: { otherTitleId, relation: removed.relation, source: removed.source },
           meta,
         },
         trx,
@@ -709,7 +734,8 @@ export class CatalogCurationService {
   }
 
   /** Nome em português do título, para as telas do painel (que são só em pt-BR). */
-  private async titleNames(ids: string[]) {
+  /** Referências curtas (nome em português, ano, tipo) dos títulos informados. */
+  async titleNames(ids: string[]) {
     const unique = [...new Set(ids)];
     if (!unique.length) return new Map<string, AdminTitleRef>();
     const [titles, localizations] = await Promise.all([

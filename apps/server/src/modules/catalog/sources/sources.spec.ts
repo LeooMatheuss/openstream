@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
+import { AnilistClient, fuzzyToDate, mapAnilistMedia } from './anilist.client.js';
 import { HttpJsonClient, retryAfterMs } from './http-client.js';
 import { isOpenLicense, mapArchiveDoc, parseRuntime } from './internet-archive.client.js';
 import {
@@ -186,11 +187,121 @@ describe('Internet Archive', () => {
 describe('Wikidata', () => {
   it('agrupa as situações de direitos por título (resposta real gravada)', () => {
     const result = parseWikidataBindings(fixture('wikidata-movies.json'));
+    const none = { anilistIds: [], malIds: [], kitsuIds: [] };
     expect(result.get('10331')).toEqual({
       qid: 'Q623051',
       copyrightStatus: [{ id: 'Q19652', label: 'domínio público' }],
+      ...none,
     });
-    expect(result.get('598')).toEqual({ qid: 'Q220741', copyrightStatus: [] });
+    expect(result.get('598')).toEqual({ qid: 'Q220741', copyrightStatus: [], ...none });
+  });
+
+  it('lê os ids de anime (AniList, MyAnimeList e Kitsu) sem repetir', () => {
+    const binding = (anilist: string) => ({
+      tmdb: { value: '1999990006' },
+      item: { value: 'http://www.wikidata.org/entity/Q1' },
+      anilist: { value: anilist },
+      mal: { value: '11' },
+      kitsu: { value: 'x' },
+    });
+    const result = parseWikidataBindings({ results: { bindings: [binding('5'), binding('6')] } });
+    expect(result.get('1999990006')).toMatchObject({
+      anilistIds: [5, 6],
+      malIds: [11],
+      kitsuIds: [],
+    });
+  });
+});
+
+describe('AniList', () => {
+  const real = fixture('anilist-real-media-1.json').data.Page.media[0];
+
+  it('converte uma obra (resposta real gravada: Cowboy Bebop)', () => {
+    const media = mapAnilistMedia(real)!;
+    expect(media).toMatchObject({
+      id: 1,
+      malId: 1,
+      format: 'TV',
+      season: 'spring',
+      seasonYear: 1998,
+      startDate: '1998-04-03',
+      episodes: 26,
+      titles: { romaji: 'Cowboy Bebop', native: 'カウボーイビバップ' },
+      studios: [{ id: 14, name: 'Sunrise' }],
+      demographics: [],
+    });
+    // Só animes: as adaptações em mangá ficam de fora.
+    expect(media.related.map((r) => [r.relation, r.format, r.id])).toEqual([
+      ['SIDE_STORY', 'MOVIE', 5],
+      ['SIDE_STORY', 'SPECIAL', 17205],
+      ['SUMMARY', 'SPECIAL', 4037],
+    ]);
+    // Temas e cenários relevantes, sem spoilers, elenco ou técnica; no máximo 8.
+    expect(media.themes.map((t) => t.name)).toEqual([
+      'Space',
+      'Crime',
+      'Travel',
+      'Philosophy',
+      'Found Family',
+      'Noir',
+      'Guns',
+      'Cyberpunk',
+    ]);
+    const spike = media.characters.find((c) => c.name === 'Spike Spiegel')!;
+    expect(spike.role).toBe('main');
+    expect(spike.voices.map((v) => [v.language, v.person.name])).toEqual([
+      ['ja', 'Kouichi Yamadera'],
+      ['pt', 'Guilherme Briggs'],
+    ]);
+  });
+
+  it('ignora o que não é anime e datas incompletas', () => {
+    expect(mapAnilistMedia({ ...real, type: 'MANGA' })).toBeNull();
+    expect(mapAnilistMedia({ ...real, format: 'MUSIC' })).toBeNull();
+    expect(fuzzyToDate({ year: 2024, month: 4, day: null })).toBeNull();
+    expect(fuzzyToDate({ year: 2024, month: 4, day: 5 })).toBe('2024-04-05');
+  });
+
+  it('separa a demografia dos temas', () => {
+    const media = mapAnilistMedia({
+      ...real,
+      tags: [
+        {
+          name: 'Seinen',
+          category: 'Demographic',
+          rank: 90,
+          isGeneralSpoiler: false,
+          isMediaSpoiler: false,
+          isAdult: false,
+        },
+        {
+          name: 'Isekai',
+          category: 'Theme-Fantasy',
+          rank: 59,
+          isGeneralSpoiler: false,
+          isMediaSpoiler: false,
+          isAdult: false,
+        },
+      ],
+    })!;
+    expect(media.demographics).toEqual(['Seinen']);
+    expect(media.themes).toEqual([]);
+  });
+
+  it('traz erros do GraphQL como erro da fonte', async () => {
+    const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(
+      new Response(
+        JSON.stringify({ data: null, errors: [{ message: 'Too Many Requests.', status: 429 }] }),
+        {
+          status: 200,
+        },
+      ),
+    );
+    const client = new AnilistClient('https://graphql.anilist.co', 'test', fetchMock);
+    await expect(client.search('x')).rejects.toMatchObject({ status: 429, retryable: true });
+    const [, init] = fetchMock.mock.calls[0]!;
+    expect(init?.method).toBe('POST');
+    expect(JSON.parse(String(init?.body))).toMatchObject({ variables: { search: 'x' } });
   });
 });
 

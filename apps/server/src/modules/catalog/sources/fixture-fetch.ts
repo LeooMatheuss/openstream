@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { normalizeTitle } from '../domain/normalize.js';
 
@@ -20,8 +20,39 @@ export function createFixtureFetch(dir: string): typeof fetch {
   };
   const emptyPage = { page: 1, total_pages: 0, results: [] };
 
-  return async (input: string | URL | Request) => {
+  const read = (name: string) => JSON.parse(readFileSync(join(dir, name), 'utf8')) as unknown;
+
+  // AniList (GraphQL): a operação vem no corpo. Cada obra é um arquivo `anilist-media-{id}.json`;
+  // a busca é um mapa do texto normalizado para os resultados em `anilist-search.json`.
+  const anilist = (body: string) => {
+    const { query, variables } = JSON.parse(body) as {
+      query: string;
+      variables: { ids?: number[] | null; malIds?: number[] | null; search?: string };
+    };
+    if (query.includes('AnimeSearch')) {
+      const searches = existsSync(join(dir, 'anilist-search.json'))
+        ? (read('anilist-search.json') as Record<string, unknown[]>)
+        : {};
+      return json({
+        data: { Page: { media: searches[normalizeTitle(variables.search ?? '')] ?? [] } },
+      });
+    }
+    const all = readdirSync(dir)
+      .filter((f) => /^anilist-media-\d+\.json$/.test(f))
+      .map((f) => read(f) as { id: number; idMal: number | null });
+    const media = all.filter(
+      (m) =>
+        (variables.ids ?? []).includes(m.id) ||
+        (m.idMal !== null && (variables.malIds ?? []).includes(m.idMal)),
+    );
+    return json({ data: { Page: { media } } });
+  };
+
+  return async (input: string | URL | Request, init?: RequestInit) => {
     const url = new URL(input instanceof Request ? input.url : input);
+    if (init?.method === 'POST' && typeof init.body === 'string' && init.body.includes('query')) {
+      return anilist(init.body);
+    }
     const path = url.pathname.replace(/^\/3(?=\/)/, '');
     const page = url.searchParams.get('page') ?? '1';
     let m: RegExpMatchArray | null;
@@ -33,9 +64,9 @@ export function createFixtureFetch(dir: string): typeof fetch {
     }
     if (path.endsWith('/sparql')) {
       const query = url.searchParams.get('query') ?? '';
-      return query.includes('P4947')
-        ? file('wikidata-movies.json')
-        : json({ results: { bindings: [] } });
+      if (query.includes('P4947')) return file('wikidata-movies.json');
+      if (query.includes('P4983')) return file('wikidata-series.json');
+      return json({ results: { bindings: [] } });
     }
     if ((m = path.match(/^\/(movie|tv)\/(\d+)\/season\/(\d+)$/))) {
       return file(`tmdb-tv-${m[2]}-season-${m[3]}.json`);

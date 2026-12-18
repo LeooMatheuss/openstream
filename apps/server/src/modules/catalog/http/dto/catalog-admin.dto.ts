@@ -11,6 +11,7 @@ export const SYNC_KINDS = [
   'tmdb-reference',
   'internet-archive',
   'wikidata',
+  'anilist',
   'search-reindex',
 ] as const;
 const TMDB_ID = /^(movie|tv)\/\d{1,10}$/;

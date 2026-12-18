@@ -107,7 +107,10 @@ export class WatchOptionsDto {
 }
 
 export class ExternalLinkDto {
-  @ApiProperty({ enum: ['tmdb', 'imdb', 'wikidata', 'internet_archive'] }) source: string;
+  @ApiProperty({
+    enum: ['tmdb', 'imdb', 'wikidata', 'internet_archive', 'anilist', 'mal', 'kitsu'],
+  })
+  source: string;
   @ApiProperty() url: string;
 }
 
@@ -171,6 +174,35 @@ export class TitleVideoDto {
   @ApiPropertyOptional({ nullable: true, type: String }) language: string | null;
 }
 
+export class TitleAnimeDto {
+  @ApiPropertyOptional({
+    enum: ['winter', 'spring', 'summer', 'fall'],
+    nullable: true,
+    type: String,
+  })
+  season: string | null;
+  @ApiPropertyOptional({ nullable: true, type: Number }) seasonYear: number | null;
+  @ApiProperty({ type: [String], description: 'Nomes em romaji, japonês e alternativos (até 5)' })
+  alternativeTitles: string[];
+  @ApiProperty({ enum: ['anilist'], description: 'Fonte dos dados de anime (atribuição)' })
+  source: string;
+  @ApiProperty() sourceUrl: string;
+}
+
+export class VoicePersonDto {
+  @ApiProperty() id: string;
+  @ApiProperty() name: string;
+  @ApiPropertyOptional({ nullable: true, type: String }) profileUrl: string | null;
+}
+
+export class TitleVoiceDto {
+  @ApiProperty() character: string;
+  @ApiPropertyOptional({ nullable: true, type: String }) characterNative: string | null;
+  @ApiProperty({ enum: ['main', 'supporting', 'background'] }) role: string;
+  @ApiProperty({ enum: ['ja', 'pt'], description: 'Idioma da voz' }) language: string;
+  @ApiProperty({ type: VoicePersonDto }) person: VoicePersonDto;
+}
+
 export class TitleDetailDto {
   @ApiProperty() id: string;
   @ApiProperty({ enum: TITLE_KINDS }) kind: 'movie' | 'series';
@@ -213,6 +245,9 @@ export class TitleDetailDto {
   spokenLanguages: string[];
   @ApiProperty({ type: [TitleTagDto] }) tags: TitleTagDto[];
   @ApiProperty({ type: [TitleVideoDto] }) videos: TitleVideoDto[];
+  @ApiPropertyOptional({ nullable: true, type: TitleAnimeDto, description: 'Dados do AniList' })
+  anime: TitleAnimeDto | null;
+  @ApiProperty({ type: [TitleVoiceDto] }) voices: TitleVoiceDto[];
 }
 
 export class CollectionDto {
@@ -277,12 +312,19 @@ export class PersonCreditDto extends TitleCardDto {
   @ApiPropertyOptional({ nullable: true, type: String }) job: string | null;
 }
 
+export class PersonVoiceCreditDto extends TitleCardDto {
+  @ApiProperty() character: string;
+  @ApiProperty({ enum: ['ja', 'pt'] }) language: string;
+}
+
 export class PersonDto {
   @ApiProperty() id: string;
   @ApiProperty() name: string;
   @ApiPropertyOptional({ nullable: true, type: String }) knownForDepartment: string | null;
   @ApiPropertyOptional({ nullable: true, type: String }) profileUrl: string | null;
   @ApiProperty({ type: [PersonCreditDto] }) credits: PersonCreditDto[];
+  @ApiProperty({ type: [PersonVoiceCreditDto], description: 'Personagens a que deu voz (animes)' })
+  voiceCredits: PersonVoiceCreditDto[];
 }
 
 export class WatchProviderDto {

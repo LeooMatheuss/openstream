@@ -101,6 +101,7 @@ export class IntegrationsService {
       ),
       fromRun('wikidata', ['wikidata'], this.config.WIKIDATA_SPARQL_URL),
       fromRun('internet_archive', ['internet-archive'], this.config.INTERNET_ARCHIVE_URL),
+      fromRun('anilist', ['anilist'], this.config.ANILIST_API_URL, this.config.ANILIST_ENABLED),
       {
         ...fromRun('search', ['search-reindex'], this.config.SEARCH_URL),
         state: searchOk ? 'ok' : 'down',

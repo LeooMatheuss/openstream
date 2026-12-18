@@ -14,6 +14,7 @@ const NAV = [
   { href: '/moderacao', label: 'Moderação', permission: 'moderation.read' },
   { href: '/usuarios', label: 'Usuários', permission: 'users.read' },
   { href: '/catalogo', label: 'Catálogo', permission: 'catalog.read' },
+  { href: '/animes', label: 'Animes', permission: 'catalog.read' },
   { href: '/franquias', label: 'Franquias', permission: 'catalog.read' },
   { href: '/colecoes', label: 'Coleções', permission: 'catalog.read' },
   { href: '/tags', label: 'Tags', permission: 'catalog.read' },

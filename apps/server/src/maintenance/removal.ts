@@ -63,6 +63,9 @@ const FIXTURE_TMDB_ID_MIN = 1_999_990_000;
  * negativos) sem créditos, coleções e produtoras fictícias sem títulos, e franquias e tags criadas
  * pelos testes (slug `e2e-…`).
  */
+/** Tags criadas pelas obras fictícias do AniList (fixtures). */
+const FIXTURE_ANILIST_TAGS = ['found-family', 'shounen'];
+
 export async function removeOrphanFixtureCatalog(db: Db): Promise<void> {
   await db
     .deleteFrom('collections')
@@ -89,19 +92,60 @@ export async function removeOrphanFixtureCatalog(db: Db): Promise<void> {
       ),
     )
     .execute();
-  await db.deleteFrom('franchises').where('slug', 'like', 'e2e-%').execute();
-  await db.deleteFrom('tags').where('slug', 'like', 'e2e-%').execute();
+  // Estúdios e pessoas do AniList fictício (ids a partir de 1999990000) sem uso.
   await db
-    .deleteFrom('people')
-    .where('tmdb_id', '<', 0)
+    .deleteFrom('companies')
+    .where('anilist_id', '>=', FIXTURE_TMDB_ID_MIN)
     .where((eb) =>
       eb.not(
         eb.exists(
           eb
-            .selectFrom('title_credits')
-            .select('person_id')
-            .whereRef('person_id', '=', 'people.id'),
+            .selectFrom('title_companies')
+            .select('company_id')
+            .whereRef('company_id', '=', 'companies.id'),
         ),
+      ),
+    )
+    .execute();
+  // Sugestões do AniList cujo título fictício já saiu.
+  await db
+    .deleteFrom('match_candidates')
+    .where('source', '=', 'anilist')
+    .where('suggested_title_id', 'is', null)
+    .execute();
+  await db.deleteFrom('franchises').where('slug', 'like', 'e2e-%').execute();
+  await db.deleteFrom('tags').where('slug', 'like', 'e2e-%').execute();
+  await db
+    .deleteFrom('people')
+    .where((eb) => eb.or([eb('tmdb_id', '<', 0), eb('anilist_id', '>=', FIXTURE_TMDB_ID_MIN)]))
+    .where((eb) =>
+      eb.and([
+        eb.not(
+          eb.exists(
+            eb
+              .selectFrom('title_credits')
+              .select('person_id')
+              .whereRef('person_id', '=', 'people.id'),
+          ),
+        ),
+        eb.not(
+          eb.exists(
+            eb
+              .selectFrom('title_voice_credits')
+              .select('person_id')
+              .whereRef('person_id', '=', 'people.id'),
+          ),
+        ),
+      ]),
+    )
+    .execute();
+  // Tags que só o AniList fictício cria, quando nenhum título as usa.
+  await db
+    .deleteFrom('tags')
+    .where('slug', 'in', FIXTURE_ANILIST_TAGS)
+    .where((eb) =>
+      eb.not(
+        eb.exists(eb.selectFrom('title_tags').select('tag_id').whereRef('tag_id', '=', 'tags.id')),
       ),
     )
     .execute();

@@ -1,0 +1,31 @@
+{
+  "head": {
+    "vars": ["item", "tmdb", "status", "statusLabel", "anilist", "mal", "kitsu"]
+  },
+  "results": {
+    "bindings": [
+      {
+        "tmdb": {
+          "type": "literal",
+          "value": "1999990006"
+        },
+        "item": {
+          "type": "uri",
+          "value": "http://www.wikidata.org/entity/Q1999990006"
+        },
+        "anilist": {
+          "type": "literal",
+          "value": "1999990601"
+        },
+        "mal": {
+          "type": "literal",
+          "value": "1999990611"
+        },
+        "kitsu": {
+          "type": "literal",
+          "value": "1999990621"
+        }
+      }
+    ]
+  }
+}

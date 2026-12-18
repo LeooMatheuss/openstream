@@ -1,0 +1,188 @@
+{
+  "id": 1999990601,
+  "idMal": 1999990611,
+  "type": "ANIME",
+  "format": "TV",
+  "status": "FINISHED",
+  "season": "SPRING",
+  "seasonYear": 2023,
+  "episodes": 2,
+  "duration": 24,
+  "isAdult": false,
+  "countryOfOrigin": "JP",
+  "startDate": {
+    "year": 2023,
+    "month": 4,
+    "day": 5
+  },
+  "title": {
+    "romaji": "Chikurin no Shugosha",
+    "english": "Bamboo Grove Guardians",
+    "native": "竹林の守護者"
+  },
+  "synonyms": ["Guardiões do Bambuzal"],
+  "studios": {
+    "edges": [
+      {
+        "isMain": true,
+        "node": {
+          "id": 1999990801,
+          "name": "Estúdio Bambu",
+          "isAnimationStudio": true
+        }
+      }
+    ]
+  },
+  "tags": [
+    {
+      "name": "Shounen",
+      "category": "Demographic",
+      "rank": 90,
+      "isGeneralSpoiler": false,
+      "isMediaSpoiler": false,
+      "isAdult": false
+    },
+    {
+      "name": "Found Family",
+      "category": "Theme-Other",
+      "rank": 80,
+      "isGeneralSpoiler": false,
+      "isMediaSpoiler": false,
+      "isAdult": false
+    },
+    {
+      "name": "Time Skip",
+      "category": "Theme-Other",
+      "rank": 85,
+      "isGeneralSpoiler": false,
+      "isMediaSpoiler": true,
+      "isAdult": false
+    },
+    {
+      "name": "Iyashikei",
+      "category": "Theme-Slice of Life",
+      "rank": 40,
+      "isGeneralSpoiler": false,
+      "isMediaSpoiler": false,
+      "isAdult": false
+    },
+    {
+      "name": "Primarily Teen Cast",
+      "category": "Cast-Main Cast",
+      "rank": 90,
+      "isGeneralSpoiler": false,
+      "isMediaSpoiler": false,
+      "isAdult": false
+    }
+  ],
+  "relations": {
+    "edges": [
+      {
+        "relationType": "SEQUEL",
+        "node": {
+          "id": 1999990602,
+          "type": "ANIME",
+          "format": "TV",
+          "isAdult": false,
+          "title": {
+            "romaji": "Chikurin no Shugosha 2nd Season",
+            "native": "竹林の守護者 第2期"
+          },
+          "startDate": {
+            "year": 2024,
+            "month": 10,
+            "day": 2
+          }
+        }
+      },
+      {
+        "relationType": "SIDE_STORY",
+        "node": {
+          "id": 1999990603,
+          "type": "ANIME",
+          "format": "OVA",
+          "isAdult": false,
+          "title": {
+            "romaji": "Chikurin no Shugosha: Tsuki no Yoru",
+            "native": "竹林の守護者 月の夜"
+          },
+          "startDate": {
+            "year": 2023,
+            "month": 12,
+            "day": 20
+          }
+        }
+      },
+      {
+        "relationType": "SOURCE",
+        "node": {
+          "id": 1999990604,
+          "type": "MANGA",
+          "format": "MANGA",
+          "isAdult": false,
+          "title": {
+            "romaji": "Chikurin no Shugosha",
+            "native": "竹林の守護者"
+          },
+          "startDate": {
+            "year": 2020,
+            "month": 1,
+            "day": 10
+          }
+        }
+      }
+    ]
+  },
+  "characters": {
+    "edges": [
+      {
+        "role": "MAIN",
+        "node": {
+          "id": 1999069161,
+          "name": {
+            "full": "Rin",
+            "native": "凛"
+          }
+        },
+        "ja": [
+          {
+            "id": 1999990901,
+            "name": {
+              "full": "Aoi Hoshino",
+              "native": "星野葵"
+            }
+          }
+        ],
+        "pt": [
+          {
+            "id": 1999990902,
+            "name": {
+              "full": "Bruna Fictícia",
+              "native": null
+            }
+          }
+        ]
+      },
+      {
+        "role": "SUPPORTING",
+        "node": {
+          "id": 1999043298,
+          "name": {
+            "full": "Kenta",
+            "native": "健太"
+          }
+        },
+        "ja": [
+          {
+            "id": 1999990903,
+            "name": {
+              "full": "Daichi Mori",
+              "native": "森大地"
+            }
+          }
+        ],
+        "pt": []
+      }
+    ]
+  }
+}

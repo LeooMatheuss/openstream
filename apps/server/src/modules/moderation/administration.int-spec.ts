@@ -685,6 +685,7 @@ describe('estatísticas, relatórios e integrações', () => {
       'tmdb',
       'wikidata',
       'internet_archive',
+      'anilist',
       'search',
       'storage',
       'smtp',

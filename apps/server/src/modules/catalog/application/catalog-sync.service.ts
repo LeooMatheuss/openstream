@@ -15,6 +15,7 @@ import {
 import { ExternalApiError } from '../sources/http-client.js';
 import type { ArchiveItem } from '../sources/internet-archive.client.js';
 import { parseTmdbExternalId, tmdbExternalId, type TmdbList } from '../sources/tmdb.client.js';
+import { ANIME_JOBS } from './anime-jobs.js';
 import { CatalogSources } from './catalog-sources.js';
 import { SearchIndexer } from './search-indexer.service.js';
 import { findLocalCandidates, TitleImporter } from './title-importer.service.js';
@@ -36,6 +37,7 @@ export const MANUAL_SYNCS = {
   'tmdb-reference': CATALOG_JOBS.tmdbReference,
   'internet-archive': CATALOG_JOBS.archiveSync,
   wikidata: CATALOG_JOBS.wikidataEnrich,
+  anilist: ANIME_JOBS.enrich,
   'search-reindex': CATALOG_JOBS.searchReindex,
 } as const;
 export type ManualSync = keyof typeof MANUAL_SYNCS;
@@ -148,7 +150,16 @@ export class CatalogSyncService {
       const title = await this.sources.tmdb.fetchTitle(parsed.kind, parsed.id);
       // Conteúdo adulto não entra no catálogo.
       if (!title) return null;
-      return await this.importer.upsert(title);
+      const result = await this.importer.upsert(title);
+      // Anime novo: liga ao AniList logo depois (ADR 0037).
+      if (result.created && title.isAnime && this.sources.anilistEnabled) {
+        await this.jobs.enqueue(
+          ANIME_JOBS.title,
+          { titleId: result.titleId },
+          { dedupeKey: `${ANIME_JOBS.title}:${result.titleId}@${today()}` },
+        );
+      }
+      return result;
     } catch (error) {
       if (error instanceof ExternalApiError && error.status === 404) {
         throw new PermanentJobError(`Título ${externalId} não existe no TMDB`);
@@ -446,11 +457,8 @@ export class CatalogSyncService {
 
   // ---------- Registro das execuções ----------
 
-  private async withRun(
-    kind: string,
-    triggeredBy: string | null,
-    fn: (stats: Stats) => Promise<void>,
-  ) {
+  /** Registra uma execução de sincronização (`sync_runs`) com as estatísticas e o erro, se houver. */
+  async withRun(kind: string, triggeredBy: string | null, fn: (stats: Stats) => Promise<void>) {
     const run = await this.db
       .insertInto('sync_runs')
       .values({ kind, triggered_by: triggeredBy, stats: '{}' })

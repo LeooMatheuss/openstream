@@ -14,6 +14,9 @@ export interface TitleDocument {
   kind: 'movie' | 'series';
   isAnime: boolean;
   format: string | null;
+  /** Temporada de lançamento do anime (`2024-spring`) e o ano, para filtros (Fase 13). */
+  animeSeason: string | null;
+  animeSeasonYear: number | null;
   title: string;
   originalTitle: string;
   otherTitles: string[];
@@ -48,6 +51,8 @@ export const TITLES_INDEX_SETTINGS = {
     'kind',
     'isAnime',
     'format',
+    'animeSeason',
+    'animeSeasonYear',
     'genreIds',
     'year',
     'maturityAge',
@@ -128,6 +133,9 @@ export class SearchIndexer {
         't.is_anime',
         't.format',
         't.keywords',
+        't.anime_season',
+        't.anime_season_year',
+        't.alternative_titles',
         'm.min_age',
       ])
       .where('t.id', 'in', ids)
@@ -162,6 +170,15 @@ export class SearchIndexer {
         .where((eb) =>
           eb.or([eb('c.sort_order', '<', 8), eb('c.job', 'in', ['Director', 'Creator'])]),
         )
+        // Vozes dos personagens principais (animes, ADR 0037).
+        .union((eb) =>
+          eb
+            .selectFrom('title_voice_credits as v')
+            .innerJoin('people as p', 'p.id', 'v.person_id')
+            .select(['v.title_id', 'p.name'])
+            .where('v.title_id', 'in', found)
+            .where('v.character_role', '=', 'main'),
+        )
         .execute(),
       this.db
         .selectFrom('title_tags as tt')
@@ -191,9 +208,15 @@ export class SearchIndexer {
         kind: t.kind,
         isAnime: t.is_anime,
         format: t.format,
+        animeSeason:
+          t.anime_season && t.anime_season_year ? `${t.anime_season_year}-${t.anime_season}` : null,
+        animeSeasonYear: t.anime_season_year,
         title: main?.title ?? t.original_title,
         originalTitle: t.original_title,
-        otherTitles: [...new Set(locs.map((l) => l.title))].filter((n) => n !== main?.title),
+        // Traduções e, nos animes, nomes em romaji, japonês e alternativos.
+        otherTitles: [...new Set([...locs.map((l) => l.title), ...t.alternative_titles])].filter(
+          (n) => n !== main?.title,
+        ),
         overview: main?.overview?.slice(0, 500) ?? null,
         year: t.release_year,
         genreIds: titleGenres.map((g) => g.id),

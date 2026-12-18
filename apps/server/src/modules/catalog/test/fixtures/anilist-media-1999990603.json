@@ -1,0 +1,62 @@
+{
+  "id": 1999990603,
+  "idMal": null,
+  "type": "ANIME",
+  "format": "OVA",
+  "status": "FINISHED",
+  "season": null,
+  "seasonYear": null,
+  "episodes": 1,
+  "duration": 30,
+  "isAdult": false,
+  "countryOfOrigin": "JP",
+  "startDate": {
+    "year": 2023,
+    "month": 12,
+    "day": 20
+  },
+  "title": {
+    "romaji": "Chikurin no Shugosha: Tsuki no Yoru",
+    "english": null,
+    "native": "竹林の守護者 月の夜"
+  },
+  "synonyms": [],
+  "studios": {
+    "edges": [
+      {
+        "isMain": true,
+        "node": {
+          "id": 1999990801,
+          "name": "Estúdio Bambu",
+          "isAnimationStudio": true
+        }
+      }
+    ]
+  },
+  "tags": [],
+  "relations": {
+    "edges": [
+      {
+        "relationType": "PARENT",
+        "node": {
+          "id": 1999990601,
+          "type": "ANIME",
+          "format": "TV",
+          "isAdult": false,
+          "title": {
+            "romaji": "Chikurin no Shugosha",
+            "native": "竹林の守護者"
+          },
+          "startDate": {
+            "year": 2023,
+            "month": 4,
+            "day": 5
+          }
+        }
+      }
+    ]
+  },
+  "characters": {
+    "edges": []
+  }
+}

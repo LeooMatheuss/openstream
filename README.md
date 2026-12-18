@@ -4,7 +4,7 @@ Plataforma **open source** de streaming **sob demanda**: filmes, séries e, em b
 com links para o provedor original, e reproduz conteúdos próprios, de domínio público, Creative Commons
 ou devidamente licenciados.
 
-> **Estado atual: Fase 11 (Catálogo ampliado) concluída.** Além da fundação (contas, perfis com controle parental,
+> **Estado atual: Fase 12 (Animes com o AniList) concluída.** Além da fundação (contas, perfis com controle parental,
 > funções, auditoria), do catálogo (TMDB, Wikidata, Internet Archive, busca, "onde assistir"), da reprodução
 > própria licenciada (revisão em quatro olhos, FFmpeg DASH/HLS, player Shaka, limite de telas) e da
 > experiência por perfil (continuar assistindo, Minha lista, recomendações, português e inglês), há
@@ -13,7 +13,9 @@ ou devidamente licenciados.
 > ([ADR 0034](docs/adr/0034-plataforma-somente-sob-demanda.md)). O catálogo tem animes e formatos, coleções,
 > franquias com três ordens para assistir, títulos relacionados, produtoras, países, idiomas, tags e
 > trailers que só carregam com um clique ([ADR 0035](docs/adr/0035-anime-franquias-e-relacoes.md),
-> [ADR 0036](docs/adr/0036-trailers-incorporados.md)). Para produção: imagens
+> [ADR 0036](docs/adr/0036-trailers-incorporados.md)). Os animes são ligados ao AniList, que traz temporada de
+> lançamento, estúdio, vozes japonesas e brasileiras, demografia e relações, com revisão no painel
+> ([ADR 0037](docs/adr/0037-anilist-fonte-de-animes.md)). Para produção: imagens
 > Docker e Compose com HTTPS automático, CSP com nonce, scan DAST no CI, testes de carga, OpenTelemetry,
 > backup com teste de restauração e políticas públicas (termos, privacidade e cookies, cópia dos dados pela
 > LGPD). Uma instância de demonstração, com curtas em domínio público, sobe com `pnpm demo:seed`. Veja o

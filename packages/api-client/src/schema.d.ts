@@ -849,7 +849,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** Trocar as tags editoriais do título */
+        /** Definir a lista completa de tags do título (o AniList deixa de mudá-las) */
         put: operations["CatalogCuration_setTags"];
         post?: never;
         delete?: never;
@@ -1010,6 +1010,109 @@ export interface paths {
         put?: never;
         /** Importar do TMDB os filmes da coleção que faltam no catálogo */
         post: operations["CatalogCuration_importMissing"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/catalog/anime": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Animes do catálogo e a situação da ligação ao AniList */
+        get: operations["AnimeAdmin_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/catalog/anime/{titleId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Obras do AniList ligadas ao título, sugestões e obras que faltam */
+        get: operations["AnimeAdmin_detail"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/catalog/anime/{titleId}/links": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ligar uma obra do AniList ao título */
+        post: operations["AnimeAdmin_link"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/catalog/anime/{titleId}/links/{anilistId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Desligar uma obra (ela não volta na ligação automática) */
+        delete: operations["AnimeAdmin_unlink"];
+        options?: never;
+        head?: never;
+        /** Escolher a temporada de uma obra */
+        patch: operations["AnimeAdmin_setSeason"];
+        trace?: never;
+    };
+    "/v1/admin/catalog/anime/candidates/{id}/resolve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Aceitar (ligar) ou recusar uma sugestão do AniList */
+        post: operations["AnimeAdmin_resolve"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/catalog/anime/{titleId}/refresh": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ligar ou atualizar agora pelo AniList */
+        post: operations["AnimeAdmin_refresh"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2169,7 +2272,7 @@ export interface components {
         };
         ExternalLinkDto: {
             /** @enum {string} */
-            source: "tmdb" | "imdb" | "wikidata" | "internet_archive";
+            source: "tmdb" | "imdb" | "wikidata" | "internet_archive" | "anilist" | "mal" | "kitsu";
             url: string;
         };
         PlaybackResumeDto: {
@@ -2243,6 +2346,36 @@ export interface components {
             name?: string | null;
             language?: string | null;
         };
+        TitleAnimeDto: {
+            /** @enum {string|null} */
+            season?: "winter" | "spring" | "summer" | "fall" | null;
+            seasonYear?: number | null;
+            /** @description Nomes em romaji, japonês e alternativos (até 5) */
+            alternativeTitles: string[];
+            /**
+             * @description Fonte dos dados de anime (atribuição)
+             * @enum {string}
+             */
+            source: "anilist";
+            sourceUrl: string;
+        };
+        VoicePersonDto: {
+            id: string;
+            name: string;
+            profileUrl?: string | null;
+        };
+        TitleVoiceDto: {
+            character: string;
+            characterNative?: string | null;
+            /** @enum {string} */
+            role: "main" | "supporting" | "background";
+            /**
+             * @description Idioma da voz
+             * @enum {string}
+             */
+            language: "ja" | "pt";
+            person: components["schemas"]["VoicePersonDto"];
+        };
         TitleDetailDto: {
             id: string;
             /** @enum {string} */
@@ -2285,6 +2418,9 @@ export interface components {
             spokenLanguages: string[];
             tags: components["schemas"]["TitleTagDto"][];
             videos: components["schemas"]["TitleVideoDto"][];
+            /** @description Dados do AniList */
+            anime?: components["schemas"]["TitleAnimeDto"] | null;
+            voices: components["schemas"]["TitleVoiceDto"][];
         };
         CollectionDto: {
             id: string;
@@ -2355,12 +2491,28 @@ export interface components {
             character?: string | null;
             job?: string | null;
         };
+        PersonVoiceCreditDto: {
+            id: string;
+            /** @enum {string} */
+            kind: "movie" | "series";
+            title: string;
+            year?: number | null;
+            posterUrl?: string | null;
+            maturityRatingId?: string | null;
+            /** @description Disponível gratuitamente (acervo aberto ou serviço com anúncios). */
+            free: boolean;
+            character: string;
+            /** @enum {string} */
+            language: "ja" | "pt";
+        };
         PersonDto: {
             id: string;
             name: string;
             knownForDepartment?: string | null;
             profileUrl?: string | null;
             credits: components["schemas"]["PersonCreditDto"][];
+            /** @description Personagens a que deu voz (animes) */
+            voiceCredits: components["schemas"]["PersonVoiceCreditDto"][];
         };
         SearchResultDto: {
             items: components["schemas"]["TitleCardDto"][];
@@ -2503,7 +2655,7 @@ export interface components {
         };
         TriggerSyncDto: {
             /** @enum {string} */
-            kind: "tmdb-lists" | "tmdb-changes" | "tmdb-reference" | "internet-archive" | "wikidata" | "search-reindex";
+            kind: "tmdb-lists" | "tmdb-changes" | "tmdb-reference" | "internet-archive" | "wikidata" | "anilist" | "search-reindex";
         };
         TriggerSyncResultDto: {
             /** @description Falso se uma execução igual já foi enfileirada há menos de 1 minuto. */
@@ -2601,6 +2753,10 @@ export interface components {
             isAnime: boolean;
             /** @enum {string|null} */
             format?: "tv" | "tv_short" | "ova" | "ona" | "special" | "movie" | "short" | null;
+            /** @description Anime e formato decididos no painel (o AniList não muda mais) */
+            attributesCurated: boolean;
+            /** @description Tags decididas no painel (o AniList não muda mais) */
+            tagsCurated: boolean;
             collection?: components["schemas"]["AdminCollectionRefDto"] | null;
             tags: components["schemas"]["AdminTitleTagDto"][];
             relations: components["schemas"]["AdminRelationDto"][];
@@ -2695,6 +2851,111 @@ export interface components {
             alreadyPresent: number;
             /** @description Filmes que o TMDB não devolveu */
             failed: number;
+        };
+        AnimeListItemDto: {
+            title: components["schemas"]["AdminTitleRefDto"];
+            /** @enum {string|null} */
+            format?: "tv" | "tv_short" | "ova" | "ona" | "special" | "movie" | "short" | null;
+            /** @enum {string} */
+            status: "linked" | "review" | "unmatched" | "pending";
+            /** @enum {string|null} */
+            season?: "winter" | "spring" | "summer" | "fall" | null;
+            seasonYear?: number | null;
+            mediaCount: number;
+            anilistUrl?: string | null;
+            /** Format: date-time */
+            checkedAt?: string | null;
+        };
+        AnimeListDto: {
+            items: components["schemas"]["AnimeListItemDto"][];
+            total: number;
+            page: number;
+            pageSize: number;
+            /** @description A fonte AniList está ligada */
+            enabled: boolean;
+        };
+        AnimeMediaDto: {
+            anilistId: number;
+            url: string;
+            malId?: number | null;
+            /** @enum {string} */
+            format: "TV" | "TV_SHORT" | "MOVIE" | "SPECIAL" | "OVA" | "ONA" | "MUSIC";
+            status?: string | null;
+            /** @enum {string|null} */
+            season?: "winter" | "spring" | "summer" | "fall" | null;
+            seasonYear?: number | null;
+            startDate?: string | null;
+            episodes?: number | null;
+            seasonNumber?: number | null;
+            isMain: boolean;
+            /** @enum {string} */
+            linkMethod: "admin" | "wikidata" | "search" | "sequel";
+            score?: number | null;
+            name: string;
+            nativeName?: string | null;
+            /** Format: date-time */
+            fetchedAt?: string | null;
+        };
+        AnimeCandidateDto: {
+            id: string;
+            anilistId: number;
+            url: string;
+            name: string;
+            englishName?: string | null;
+            nativeName?: string | null;
+            /** @enum {string} */
+            format: "TV" | "TV_SHORT" | "MOVIE" | "SPECIAL" | "OVA" | "ONA" | "MUSIC";
+            year?: number | null;
+            episodes?: number | null;
+            score?: number | null;
+            /** @description Título que já tem esta obra (possível duplicata) */
+            conflictTitle?: components["schemas"]["AdminTitleRefDto"] | null;
+        };
+        AnimeMissingDto: {
+            anilistId: number;
+            url: string;
+            name: string;
+            /** @enum {string} */
+            format: "TV" | "TV_SHORT" | "MOVIE" | "SPECIAL" | "OVA" | "ONA" | "MUSIC";
+            year?: number | null;
+            /**
+             * @description O que a obra é da obra ligada
+             * @enum {string}
+             */
+            relation: "SEQUEL" | "PREQUEL" | "SIDE_STORY" | "PARENT" | "SPIN_OFF" | "SUMMARY" | "ALTERNATIVE" | "COMPILATION";
+            fromAnilistId: number;
+        };
+        AnimeDetailDto: {
+            title: components["schemas"]["AdminTitleRefDto"];
+            isAnime: boolean;
+            enabled: boolean;
+            /** Format: date-time */
+            checkedAt?: string | null;
+            /** @enum {string|null} */
+            season?: "winter" | "spring" | "summer" | "fall" | null;
+            seasonYear?: number | null;
+            seasonNumbers: number[];
+            media: components["schemas"]["AnimeMediaDto"][];
+            candidates: components["schemas"]["AnimeCandidateDto"][];
+            missing: components["schemas"]["AnimeMissingDto"][];
+        };
+        LinkAnimeDto: {
+            /** @description Id da obra no AniList (anilist.co/anime/{id}) */
+            anilistId: number;
+            /** @description Temporada (só séries) */
+            seasonNumber?: number | null;
+        };
+        SetAnimeSeasonDto: {
+            seasonNumber: number | null;
+        };
+        ResolveAnimeCandidateDto: {
+            /** @enum {string} */
+            action: "accept" | "reject";
+        };
+        AnimeRefreshDto: {
+            /** @enum {string} */
+            outcome: "linked" | "updated" | "review" | "unmatched" | "conflict" | "skipped";
+            detail: components["schemas"]["AnimeDetailDto"];
         };
         LicenseTitleRefDto: {
             id: string;
@@ -4918,6 +5179,170 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ImportCollectionResultDto"];
+                };
+            };
+        };
+    };
+    AnimeAdmin_list: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+                q?: string;
+                status?: "linked" | "review" | "unmatched" | "pending";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnimeListDto"];
+                };
+            };
+        };
+    };
+    AnimeAdmin_detail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                titleId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnimeDetailDto"];
+                };
+            };
+        };
+    };
+    AnimeAdmin_link: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                titleId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LinkAnimeDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnimeDetailDto"];
+                };
+            };
+        };
+    };
+    AnimeAdmin_unlink: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                titleId: string;
+                anilistId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnimeDetailDto"];
+                };
+            };
+        };
+    };
+    AnimeAdmin_setSeason: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                titleId: string;
+                anilistId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetAnimeSeasonDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnimeDetailDto"];
+                };
+            };
+        };
+    };
+    AnimeAdmin_resolve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResolveAnimeCandidateDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnimeDetailDto"];
+                };
+            };
+        };
+    };
+    AnimeAdmin_refresh: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                titleId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnimeRefreshDto"];
                 };
             };
         };

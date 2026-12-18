@@ -10,6 +10,9 @@ export const FIXTURE_IDS = [
   'movie/1999990004',
   // Continuação de "Aventura no Jardim", na mesma coleção (Fase 11).
   'movie/1999990005',
+  // Animes fictícios ligados ao AniList fictício (Fase 12): série pelo Wikidata, filme em revisão.
+  'tv/1999990006',
+  'movie/1999990007',
 ];
 
 /**

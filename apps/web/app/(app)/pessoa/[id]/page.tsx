@@ -48,7 +48,7 @@ export default function PersonPage() {
         <h2 id="titulos" className="text-lg font-semibold">
           {t('inCatalog')}
         </h2>
-        {p.credits.length === 0 ? (
+        {p.credits.length === 0 && p.voiceCredits.length === 0 ? (
           <p className="text-sm text-muted">{t('none')}</p>
         ) : (
           <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
@@ -60,6 +60,26 @@ export default function PersonPage() {
           </ul>
         )}
       </section>
+      {p.voiceCredits.length > 0 && (
+        <section aria-labelledby="vozes" className="space-y-3">
+          <h2 id="vozes" className="text-lg font-semibold">
+            {t('voices')}
+          </h2>
+          <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
+            {p.voiceCredits.map((c) => (
+              <li key={c.id + c.character + c.language}>
+                <TitleCard
+                  item={c}
+                  extra={t('voiceAs', {
+                    character: c.character,
+                    language: t(`voiceLanguages.${c.language}`),
+                  })}
+                />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </div>
   );
 }

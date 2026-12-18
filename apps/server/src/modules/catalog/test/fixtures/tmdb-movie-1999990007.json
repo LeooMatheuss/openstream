@@ -1,0 +1,45 @@
+{
+  "id": 1999990007,
+  "adult": false,
+  "title": "Guardiões do Bambuzal: O Filme",
+  "original_title": "竹林の守護者 劇場版",
+  "original_language": "ja",
+  "overview": "Filme fictício de teste que continua a segunda temporada.",
+  "tagline": "",
+  "release_date": "2025-07-18",
+  "runtime": 105,
+  "popularity": 25.0,
+  "vote_average": 8.0,
+  "vote_count": 40,
+  "poster_path": null,
+  "backdrop_path": null,
+  "genres": [
+    {
+      "id": 16,
+      "name": "Animação"
+    }
+  ],
+  "credits": {
+    "cast": [],
+    "crew": []
+  },
+  "release_dates": {
+    "results": [
+      {
+        "iso_3166_1": "BR",
+        "release_dates": [
+          {
+            "certification": "10"
+          }
+        ]
+      }
+    ]
+  },
+  "external_ids": {
+    "imdb_id": null
+  },
+  "watch/providers": {
+    "results": {}
+  },
+  "origin_country": ["JP"]
+}

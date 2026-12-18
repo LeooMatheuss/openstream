@@ -34,6 +34,11 @@ const SYNCS: { kind: Kind; label: string; description: string; tmdb?: boolean }[
   },
   { kind: 'wikidata', label: 'Wikidata', description: 'Ligações e indícios de direitos (diária).' },
   {
+    kind: 'anilist',
+    label: 'AniList',
+    description: 'Liga animes novos e atualiza temporadas, estúdios e vozes (a cada 6 horas).',
+  },
+  {
     kind: 'search-reindex',
     label: 'Reindexar busca',
     description: 'Recria o índice do Meilisearch a partir do banco.',

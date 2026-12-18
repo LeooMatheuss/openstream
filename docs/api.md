@@ -148,6 +148,36 @@ Painel (`catalog.read` para ler, `catalog.manage` para mudar; toda mudança vai 
 - `admin/catalog/collections` (GET) e `…/:id/import-missing` (POST: importa do TMDB os filmes da coleção
   que faltam; mesmo limite de `admin/catalog/import`).
 
+## Endpoints da Fase 12 (animes com o AniList)
+
+Quem assiste:
+
+- `titles/:id` ganha `anime` (`season`: `winter|spring|summer|fall`, `seasonYear`, até 5
+  `alternativeTitles`, `source: "anilist"` e `sourceUrl` para o crédito; `null` sem ligação ao AniList) e
+  `voices` (personagem, nome nativo, papel `main|supporting|background`, idioma `ja|pt` e a pessoa). Os
+  `externalLinks` podem trazer `anilist`, `mal` e `kitsu`.
+- `people/:id` ganha `voiceCredits`: títulos em que a pessoa dubla, com personagem e idioma, respeitando o
+  perfil.
+- `search` encontra também pelos nomes alternativos (romaji, inglês) e pelas vozes de personagens
+  principais; o índice tem `animeSeason` (ex.: `2024-spring`) e `animeSeasonYear` filtráveis.
+
+Painel (`catalog.read` para ler, `catalog.manage` para mudar; [ADR 0037](adr/0037-anilist-fonte-de-animes.md)):
+
+- `admin/catalog/anime` (GET, `?q=&status=linked|review|unmatched|pending&page=&pageSize=`) e
+  `admin/catalog/anime/:titleId` (GET: obras ligadas, sugestões em revisão com o título que já tem a
+  obra, números de temporada e obras relacionadas que faltam no catálogo).
+- `…/:titleId/links` (POST `{ anilistId, seasonNumber? }`; obra já ligada a outro título responde
+  `ANIME_MEDIA_LINKED`, 409; fonte desligada, `ANILIST_DISABLED`, 409; erro do AniList,
+  `ANILIST_FAILED`, 400), `…/:titleId/links/:anilistId` (PATCH `{ seasonNumber }`, temporada inexistente
+  responde `ANIME_SEASON_INVALID`; DELETE desliga e a obra não volta sozinha).
+- `admin/catalog/anime/candidates/:id/resolve` (POST `{ action: "accept" | "reject" }`) e
+  `…/:titleId/refresh` (POST: liga ou atualiza na hora; responde `outcome` e o detalhe). As chamadas que
+  consultam o AniList têm limite de 10 por minuto.
+- `admin/catalog/titles/:id/tags` (PUT) passa a gravar a lista completa: tags fora da lista saem (também
+  as do AniList) e o título fica com tags decididas no painel (`tagsCurated`). `…/attributes` marca
+  `attributesCurated`. Relação removida pelo painel não volta pelo AniList.
+- `admin/catalog/sync` (POST `{ kind: "anilist" }`) roda a sincronização do AniList.
+
 ## Endpoints da Fase 6
 
 Quem assiste (perfil escolhido): `reports` (POST `{ titleId, reason, details? }`; repetir uma

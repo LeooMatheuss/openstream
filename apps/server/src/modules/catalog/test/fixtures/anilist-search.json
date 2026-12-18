@@ -1,0 +1,79 @@
+{
+  "_comment": "Resultados da busca do AniList por texto normalizado (normalizeTitle). Fictícios.",
+  "竹林の守護者 劇場版": [
+    {
+      "id": 1999990701,
+      "idMal": 1999990711,
+      "type": "ANIME",
+      "format": "MOVIE",
+      "status": "FINISHED",
+      "season": "SUMMER",
+      "seasonYear": 2025,
+      "episodes": 1,
+      "duration": 105,
+      "isAdult": false,
+      "countryOfOrigin": "JP",
+      "startDate": {
+        "year": 2025,
+        "month": 7,
+        "day": 18
+      },
+      "title": {
+        "romaji": "Chikurin no Shugosha Movie: Kaze no Uta",
+        "english": "Bamboo Grove Guardians the Movie: Song of the Wind",
+        "native": "劇場版 竹林の守護者 ～風の歌～"
+      },
+      "synonyms": []
+    },
+    {
+      "id": 1999990601,
+      "idMal": 1999990611,
+      "type": "ANIME",
+      "format": "TV",
+      "status": "FINISHED",
+      "season": "SPRING",
+      "seasonYear": 2023,
+      "episodes": 2,
+      "duration": 24,
+      "isAdult": false,
+      "countryOfOrigin": "JP",
+      "startDate": {
+        "year": 2023,
+        "month": 4,
+        "day": 5
+      },
+      "title": {
+        "romaji": "Chikurin no Shugosha",
+        "english": "Bamboo Grove Guardians",
+        "native": "竹林の守護者"
+      },
+      "synonyms": ["Guardiões do Bambuzal"]
+    }
+  ],
+  "劇場版 竹林の守護者 風の歌": [
+    {
+      "id": 1999990701,
+      "idMal": 1999990711,
+      "type": "ANIME",
+      "format": "MOVIE",
+      "status": "FINISHED",
+      "season": "SUMMER",
+      "seasonYear": 2025,
+      "episodes": 1,
+      "duration": 105,
+      "isAdult": false,
+      "countryOfOrigin": "JP",
+      "startDate": {
+        "year": 2025,
+        "month": 7,
+        "day": 18
+      },
+      "title": {
+        "romaji": "Chikurin no Shugosha Movie: Kaze no Uta",
+        "english": "Bamboo Grove Guardians the Movie: Song of the Wind",
+        "native": "劇場版 竹林の守護者 ～風の歌～"
+      },
+      "synonyms": []
+    }
+  ]
+}

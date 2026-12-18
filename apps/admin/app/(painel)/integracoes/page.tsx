@@ -11,6 +11,7 @@ const NAMES: Record<string, string> = {
   tmdb: 'TMDB (metadados)',
   wikidata: 'Wikidata (direitos e identificadores)',
   internet_archive: 'Internet Archive (acervo)',
+  anilist: 'AniList (animes)',
   search: 'Meilisearch (busca)',
   storage: 'Armazenamento S3',
   smtp: 'E-mail (SMTP)',
@@ -40,6 +41,11 @@ export default function IntegrationsPage() {
         Somente leitura. Endereços e credenciais ficam nas variáveis de ambiente do servidor.
         Serviços internos são testados agora; fontes externas mostram a última sincronização.
       </p>
+      <Alert tone="info">
+        Os termos do TMDB e do AniList permitem o uso gratuito só para fins não comerciais. Uma
+        instância comercial precisa de autorização dessas fontes (ou de desligá-las: sem token do
+        TMDB e com <code>ANILIST_ENABLED=false</code>).
+      </Alert>
       {error && <Alert tone="error">{error}</Alert>}
       {!items ? (
         <Spinner />
