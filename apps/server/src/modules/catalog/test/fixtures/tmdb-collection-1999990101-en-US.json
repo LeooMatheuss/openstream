@@ -1,0 +1,19 @@
+{
+  "id": 1999990101,
+  "name": "Garden Adventure Collection",
+  "overview": "Fictional test collection with the ant films.",
+  "poster_path": null,
+  "backdrop_path": null,
+  "parts": [
+    {
+      "id": 1999990001,
+      "release_date": "2024-03-10",
+      "adult": false
+    },
+    {
+      "id": 1999990005,
+      "release_date": "2026-02-15",
+      "adult": false
+    }
+  ]
+}

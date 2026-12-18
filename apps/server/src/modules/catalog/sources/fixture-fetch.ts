@@ -44,6 +44,14 @@ export function createFixtureFetch(dir: string): typeof fetch {
       return file(`tmdb-${m[1]}-${m[2]}-${page}.json`, emptyPage);
     }
     if ((m = path.match(/^\/(movie|tv)\/(\d+)$/))) return file(`tmdb-${m[1]}-${m[2]}.json`);
+    if ((m = path.match(/^\/collection\/(\d+)$/))) {
+      // Um arquivo por idioma (`-en-US`), com o idioma principal como reserva.
+      const language = url.searchParams.get('language');
+      const localized = `tmdb-collection-${m[1]}-${language}.json`;
+      return existsSync(join(dir, localized))
+        ? file(localized)
+        : file(`tmdb-collection-${m[1]}.json`);
+    }
     if ((m = path.match(/^\/genre\/(movie|tv)\/list$/))) return file(`tmdb-genre-${m[1]}.json`);
     if ((m = path.match(/^\/watch\/providers\/(movie|tv)$/))) {
       return file(`tmdb-providers-${m[1]}.json`);

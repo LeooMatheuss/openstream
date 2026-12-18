@@ -1,4 +1,9 @@
-import { buildCsp, CATALOG_IMAGE_SOURCES, createNonce } from '@openstream/ui/csp';
+import {
+  buildCsp,
+  CATALOG_IMAGE_SOURCES,
+  createNonce,
+  TRAILER_FRAME_SOURCES,
+} from '@openstream/ui/csp';
 import { NextResponse, type NextRequest } from 'next/server';
 
 /** Cookie indicador de sessão emitido pela API (não contém credenciais). */
@@ -10,6 +15,8 @@ const PROTECTED = [
   '/buscar',
   '/titulo',
   '/pessoa',
+  '/colecao',
+  '/franquia',
   '/assistir',
   '/minha-lista',
   '/historico',
@@ -37,6 +44,7 @@ function withCsp(request: NextRequest) {
     nonce: createNonce(),
     apiUrl: process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000',
     imageSources: CATALOG_IMAGE_SOURCES,
+    frameSources: TRAILER_FRAME_SOURCES,
     development: process.env.NODE_ENV === 'development',
   });
   const headers = new Headers(request.headers);

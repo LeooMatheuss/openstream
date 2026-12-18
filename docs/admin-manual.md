@@ -57,6 +57,24 @@ Toda alteração é validada e auditada (`admin.setting_changed`).
 - **Atualizar dados do TMDB** reimporta o título sem esperar a sincronização.
 - **Importar do TMDB**: busque e importe filmes ou séries específicos. Conteúdo adulto é recusado.
 
+## Curadoria (anime, tags, relações, franquias e coleções)
+
+- **Curadoria do título** (no detalhe do título): marque se é **anime** e escolha o **formato** (série de
+  TV, série curta, OVA, ONA, especial, filme ou curta). A importação sugere os dois na criação; depois,
+  a sincronização com o TMDB não muda a sua escolha.
+- **Tags**: cadastre em **Tags** (tema, demografia ou editorial, com nome em português e, se quiser, em
+  inglês) e marque-as na curadoria do título. Elas aparecem na página do título e ajudam a busca.
+- **Relações**: escolha o que o outro título é deste (continuação, prequela, derivado, história principal,
+  história paralela, resumo, obra completa ou versão alternativa) e busque o título. A relação aparece nos
+  dois títulos, com a inversa (continuação de um é prequela do outro). Dois títulos têm uma relação só:
+  para trocar, remova a atual.
+- **Franquias**: crie em **Franquias**, adicione os títulos e numere a ordem de lançamento e a
+  cronológica de 1 em diante, sem repetir. A ordem recomendada é opcional (deixe em branco o que não
+  entra nela). A observação aparece para quem assiste. Excluir a franquia não tira os títulos do
+  catálogo.
+- **Coleções** vêm do TMDB quando um filme de uma saga é importado. **Importar os que faltam** busca no
+  TMDB os outros filmes da coleção (até 30 por vez).
+
 ## Revisão do acervo
 
 Itens do Internet Archive que a deduplicação não ligou sozinha. Para cada item, confira título, ano e licença:

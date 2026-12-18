@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { useAdmin } from '@/components/admin-context';
+import { TitleCuration } from '@/components/title-curation';
 import { api, errorMessage, formatDate } from '@/lib/api';
 
 type Detail = Schemas['AdminTitleDetailDto'];
@@ -154,6 +155,8 @@ export default function TitleAdminPage() {
           </div>
         </Card>
       )}
+
+      <TitleCuration titleId={title.id} manage={manage} />
 
       <Card>
         <h2 className="font-semibold">Licenças e vídeo</h2>

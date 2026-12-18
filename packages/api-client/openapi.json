@@ -1157,6 +1157,82 @@
         ]
       }
     },
+    "/v1/collections/{id}": {
+      "get": {
+        "operationId": "Catalog_collection",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Coleção (saga de filmes do TMDB) com os títulos visíveis ao perfil",
+        "tags": [
+          "catalog"
+        ]
+      }
+    },
+    "/v1/franchises/{id}": {
+      "get": {
+        "operationId": "Catalog_franchise",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "order",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "release",
+              "type": "string",
+              "enum": [
+                "release",
+                "chronological",
+                "recommended"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FranchiseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Franquia em ordem de lançamento, cronológica ou recomendada",
+        "tags": [
+          "catalog"
+        ]
+      }
+    },
     "/v1/titles/{id}/seasons/{number}": {
       "get": {
         "operationId": "Catalog_season",
@@ -1757,6 +1833,561 @@
           }
         },
         "summary": "Resolver uma correspondência (ligar, criar título ou descartar)",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/catalog/titles/{id}/curation": {
+      "get": {
+        "operationId": "CatalogCuration_titleCuration",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TitleCurationDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Anime, formato, coleção, tags, relações e franquias de um título",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/catalog/titles/{id}/attributes": {
+      "patch": {
+        "operationId": "CatalogCuration_setAttributes",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetTitleAttributesDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TitleCurationDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Marcar como anime e definir o formato",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/catalog/titles/{id}/tags": {
+      "put": {
+        "operationId": "CatalogCuration_setTags",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetTitleTagsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TitleCurationDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Trocar as tags editoriais do título",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/catalog/titles/{id}/relations": {
+      "post": {
+        "operationId": "CatalogCuration_addRelation",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddRelationDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TitleCurationDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Relacionar o título a outro (sequência, prequela, derivado…)",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/catalog/titles/{id}/relations/{otherId}": {
+      "delete": {
+        "operationId": "CatalogCuration_removeRelation",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "otherId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TitleCurationDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Remover a relação entre dois títulos",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/catalog/tags": {
+      "get": {
+        "operationId": "CatalogCuration_tags",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TagDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "Listar tags",
+        "tags": [
+          "admin"
+        ]
+      },
+      "post": {
+        "operationId": "CatalogCuration_createTag",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TagInputDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TagDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Criar uma tag",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/catalog/tags/{id}": {
+      "patch": {
+        "operationId": "CatalogCuration_updateTag",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TagInputDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TagDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Editar o tipo e os nomes de uma tag",
+        "tags": [
+          "admin"
+        ]
+      },
+      "delete": {
+        "operationId": "CatalogCuration_deleteTag",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "summary": "Excluir uma tag (sai de todos os títulos)",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/catalog/franchises": {
+      "get": {
+        "operationId": "CatalogCuration_franchises",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/FranchiseSummaryDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "Listar franquias",
+        "tags": [
+          "admin"
+        ]
+      },
+      "post": {
+        "operationId": "CatalogCuration_createFranchise",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FranchiseInputDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminFranchiseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Criar uma franquia",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/catalog/franchises/{id}": {
+      "get": {
+        "operationId": "CatalogCuration_franchise",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminFranchiseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Franquia com os títulos e as três ordens",
+        "tags": [
+          "admin"
+        ]
+      },
+      "patch": {
+        "operationId": "CatalogCuration_updateFranchise",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FranchiseInputDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminFranchiseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Editar nome e descrição da franquia",
+        "tags": [
+          "admin"
+        ]
+      },
+      "delete": {
+        "operationId": "CatalogCuration_deleteFranchise",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "summary": "Excluir uma franquia (os títulos continuam no catálogo)",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/catalog/franchises/{id}/titles": {
+      "put": {
+        "operationId": "CatalogCuration_setFranchiseTitles",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetFranchiseTitlesDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminFranchiseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Regravar os títulos da franquia com as ordens de lançamento, cronológica e recomendada",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/catalog/collections": {
+      "get": {
+        "operationId": "CatalogCuration_collections",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CollectionSummaryDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "Coleções do TMDB no catálogo",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/catalog/collections/{id}/import-missing": {
+      "post": {
+        "operationId": "CatalogCuration_importMissing",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportCollectionResultDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Importar do TMDB os filmes da coleção que faltam no catálogo",
         "tags": [
           "admin"
         ]
@@ -4842,6 +5473,206 @@
           "available"
         ]
       },
+      "TitleCollectionRefDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ]
+      },
+      "TitleFranchiseRefDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "releaseOrder": {
+            "type": "number"
+          },
+          "chronologicalOrder": {
+            "type": "number"
+          },
+          "total": {
+            "type": "number",
+            "description": "Quantidade de títulos na franquia"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "releaseOrder",
+          "chronologicalOrder",
+          "total"
+        ]
+      },
+      "TitleCardDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "movie",
+              "series"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "year": {
+            "type": "number",
+            "nullable": true
+          },
+          "posterUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "maturityRatingId": {
+            "type": "string",
+            "nullable": true
+          },
+          "free": {
+            "type": "boolean",
+            "description": "Disponível gratuitamente (acervo aberto ou serviço com anúncios)."
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "title",
+          "free"
+        ]
+      },
+      "RelatedTitleDto": {
+        "type": "object",
+        "properties": {
+          "relation": {
+            "type": "string",
+            "enum": [
+              "sequel",
+              "prequel",
+              "spin_off",
+              "parent_story",
+              "side_story",
+              "summary",
+              "full_story",
+              "alternative_version"
+            ],
+            "description": "O que o outro título é deste"
+          },
+          "title": {
+            "$ref": "#/components/schemas/TitleCardDto"
+          }
+        },
+        "required": [
+          "relation",
+          "title"
+        ]
+      },
+      "TitleCompanyDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "production",
+              "animation_studio"
+            ]
+          },
+          "originCountry": {
+            "type": "string",
+            "nullable": true
+          },
+          "logoUrl": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "role"
+        ]
+      },
+      "TitleTagDto": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "theme",
+              "demographic",
+              "editorial"
+            ]
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "slug",
+          "kind",
+          "name"
+        ]
+      },
+      "TitleVideoDto": {
+        "type": "object",
+        "properties": {
+          "site": {
+            "type": "string",
+            "enum": [
+              "youtube",
+              "vimeo"
+            ]
+          },
+          "key": {
+            "type": "string",
+            "description": "Identificador do vídeo no site"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "trailer",
+              "teaser"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          },
+          "language": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "site",
+          "key",
+          "type"
+        ]
+      },
       "TitleDetailDto": {
         "type": "object",
         "properties": {
@@ -4854,6 +5685,22 @@
               "movie",
               "series"
             ]
+          },
+          "isAnime": {
+            "type": "boolean"
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "tv",
+              "tv_short",
+              "ova",
+              "ona",
+              "special",
+              "movie",
+              "short"
+            ],
+            "nullable": true
           },
           "title": {
             "type": "string"
@@ -4957,11 +5804,72 @@
           },
           "playback": {
             "$ref": "#/components/schemas/TitlePlaybackDto"
+          },
+          "collection": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TitleCollectionRefDto"
+              }
+            ]
+          },
+          "franchises": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TitleFranchiseRefDto"
+            }
+          },
+          "related": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RelatedTitleDto"
+            }
+          },
+          "companies": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TitleCompanyDto"
+            }
+          },
+          "productionCountries": {
+            "description": "Países de produção (ISO 3166-1)",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "originCountries": {
+            "description": "Países de origem (ISO 3166-1)",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "spokenLanguages": {
+            "description": "Idiomas falados (ISO 639-1)",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TitleTagDto"
+            }
+          },
+          "videos": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TitleVideoDto"
+            }
           }
         },
         "required": [
           "id",
           "kind",
+          "isAnime",
           "title",
           "originalTitle",
           "genres",
@@ -4970,7 +5878,154 @@
           "seasons",
           "watch",
           "externalLinks",
-          "playback"
+          "playback",
+          "franchises",
+          "related",
+          "companies",
+          "productionCountries",
+          "originCountries",
+          "spokenLanguages",
+          "tags",
+          "videos"
+        ]
+      },
+      "CollectionDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "overview": {
+            "type": "string",
+            "nullable": true
+          },
+          "posterUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "backdropUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "items": {
+            "description": "Em ordem de lançamento",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TitleCardDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "items"
+        ]
+      },
+      "FranchiseItemDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "movie",
+              "series"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "year": {
+            "type": "number",
+            "nullable": true
+          },
+          "posterUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "maturityRatingId": {
+            "type": "string",
+            "nullable": true
+          },
+          "free": {
+            "type": "boolean",
+            "description": "Disponível gratuitamente (acervo aberto ou serviço com anúncios)."
+          },
+          "position": {
+            "type": "number",
+            "description": "Posição na ordem pedida, entre os títulos visíveis"
+          },
+          "releaseOrder": {
+            "type": "number"
+          },
+          "chronologicalOrder": {
+            "type": "number"
+          },
+          "recommendedOrder": {
+            "type": "number",
+            "nullable": true
+          },
+          "note": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "title",
+          "free",
+          "position",
+          "releaseOrder",
+          "chronologicalOrder"
+        ]
+      },
+      "FranchiseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "overview": {
+            "type": "string",
+            "nullable": true
+          },
+          "order": {
+            "type": "string",
+            "enum": [
+              "release",
+              "chronological",
+              "recommended"
+            ]
+          },
+          "hasRecommendedOrder": {
+            "type": "boolean"
+          },
+          "backdropUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FranchiseItemDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "order",
+          "hasRecommendedOrder",
+          "items"
         ]
       },
       "EpisodeDto": {
@@ -5127,46 +6182,6 @@
           "id",
           "name",
           "credits"
-        ]
-      },
-      "TitleCardDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "kind": {
-            "type": "string",
-            "enum": [
-              "movie",
-              "series"
-            ]
-          },
-          "title": {
-            "type": "string"
-          },
-          "year": {
-            "type": "number",
-            "nullable": true
-          },
-          "posterUrl": {
-            "type": "string",
-            "nullable": true
-          },
-          "maturityRatingId": {
-            "type": "string",
-            "nullable": true
-          },
-          "free": {
-            "type": "boolean",
-            "description": "Disponível gratuitamente (acervo aberto ou serviço com anúncios)."
-          }
-        },
-        "required": [
-          "id",
-          "kind",
-          "title",
-          "free"
         ]
       },
       "SearchResultDto": {
@@ -5871,6 +6886,542 @@
             "nullable": true
           }
         }
+      },
+      "AdminCollectionRefDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "tmdbId": {
+            "type": "number",
+            "nullable": true
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ]
+      },
+      "AdminTitleTagDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "theme",
+              "demographic",
+              "editorial"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "admin",
+              "anilist"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "kind",
+          "name",
+          "source"
+        ]
+      },
+      "AdminTitleRefDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "movie",
+              "series"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "published",
+              "hidden"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "year": {
+            "type": "number",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "status",
+          "title"
+        ]
+      },
+      "AdminRelationDto": {
+        "type": "object",
+        "properties": {
+          "relation": {
+            "type": "string",
+            "enum": [
+              "sequel",
+              "prequel",
+              "spin_off",
+              "parent_story",
+              "side_story",
+              "summary",
+              "full_story",
+              "alternative_version"
+            ],
+            "description": "O que o outro título é deste"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "admin",
+              "anilist"
+            ]
+          },
+          "title": {
+            "$ref": "#/components/schemas/AdminTitleRefDto"
+          }
+        },
+        "required": [
+          "relation",
+          "source",
+          "title"
+        ]
+      },
+      "AdminFranchiseRefDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ]
+      },
+      "TitleCurationDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "movie",
+              "series"
+            ]
+          },
+          "isAnime": {
+            "type": "boolean"
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "tv",
+              "tv_short",
+              "ova",
+              "ona",
+              "special",
+              "movie",
+              "short"
+            ],
+            "nullable": true
+          },
+          "collection": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AdminCollectionRefDto"
+              }
+            ]
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminTitleTagDto"
+            }
+          },
+          "relations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminRelationDto"
+            }
+          },
+          "franchises": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminFranchiseRefDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "isAnime",
+          "tags",
+          "relations",
+          "franchises"
+        ]
+      },
+      "SetTitleAttributesDto": {
+        "type": "object",
+        "properties": {
+          "isAnime": {
+            "type": "boolean"
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "tv",
+              "tv_short",
+              "ova",
+              "ona",
+              "special",
+              "movie",
+              "short"
+            ],
+            "nullable": true
+          }
+        },
+        "required": [
+          "isAnime"
+        ]
+      },
+      "SetTitleTagsDto": {
+        "type": "object",
+        "properties": {
+          "tagIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "tagIds"
+        ]
+      },
+      "AddRelationDto": {
+        "type": "object",
+        "properties": {
+          "otherTitleId": {
+            "type": "string"
+          },
+          "relation": {
+            "type": "string",
+            "enum": [
+              "sequel",
+              "prequel",
+              "spin_off",
+              "parent_story",
+              "side_story",
+              "summary",
+              "full_story",
+              "alternative_version"
+            ],
+            "description": "O que o outro título é deste"
+          }
+        },
+        "required": [
+          "otherTitleId",
+          "relation"
+        ]
+      },
+      "TagDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "theme",
+              "demographic",
+              "editorial"
+            ]
+          },
+          "namePt": {
+            "type": "string"
+          },
+          "nameEn": {
+            "type": "string",
+            "nullable": true
+          },
+          "titleCount": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "kind",
+          "namePt",
+          "titleCount"
+        ]
+      },
+      "TagInputDto": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string",
+            "description": "Gerado a partir do nome quando vazio"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "theme",
+              "demographic",
+              "editorial"
+            ]
+          },
+          "namePt": {
+            "type": "string"
+          },
+          "nameEn": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "namePt"
+        ]
+      },
+      "FranchiseSummaryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "titleCount": {
+            "type": "number"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "name",
+          "titleCount",
+          "updatedAt"
+        ]
+      },
+      "FranchiseEntryDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "$ref": "#/components/schemas/AdminTitleRefDto"
+          },
+          "releaseOrder": {
+            "type": "number"
+          },
+          "chronologicalOrder": {
+            "type": "number"
+          },
+          "recommendedOrder": {
+            "type": "number",
+            "nullable": true
+          },
+          "note": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "title",
+          "releaseOrder",
+          "chronologicalOrder"
+        ]
+      },
+      "AdminFranchiseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "overview": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "entries": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FranchiseEntryDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "name",
+          "createdAt",
+          "updatedAt",
+          "entries"
+        ]
+      },
+      "FranchiseInputDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string",
+            "description": "Gerado a partir do nome quando vazio"
+          },
+          "overview": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "FranchiseEntryInputDto": {
+        "type": "object",
+        "properties": {
+          "titleId": {
+            "type": "string"
+          },
+          "releaseOrder": {
+            "type": "number"
+          },
+          "chronologicalOrder": {
+            "type": "number"
+          },
+          "recommendedOrder": {
+            "type": "number",
+            "nullable": true
+          },
+          "note": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "titleId",
+          "releaseOrder",
+          "chronologicalOrder"
+        ]
+      },
+      "SetFranchiseTitlesDto": {
+        "type": "object",
+        "properties": {
+          "entries": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FranchiseEntryInputDto"
+            }
+          }
+        },
+        "required": [
+          "entries"
+        ]
+      },
+      "CollectionSummaryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "tmdbId": {
+            "type": "number",
+            "nullable": true
+          },
+          "name": {
+            "type": "string"
+          },
+          "posterUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "titleCount": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "titleCount"
+        ]
+      },
+      "ImportCollectionResultDto": {
+        "type": "object",
+        "properties": {
+          "imported": {
+            "type": "number",
+            "description": "Filmes importados agora"
+          },
+          "alreadyPresent": {
+            "type": "number",
+            "description": "Filmes da coleção que já estavam no catálogo"
+          },
+          "failed": {
+            "type": "number",
+            "description": "Filmes que o TMDB não devolveu"
+          }
+        },
+        "required": [
+          "imported",
+          "alreadyPresent",
+          "failed"
+        ]
       },
       "LicenseTitleRefDto": {
         "type": "object",

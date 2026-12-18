@@ -2,7 +2,15 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { HttpJsonClient, retryAfterMs } from './http-client.js';
 import { isOpenLicense, mapArchiveDoc, parseRuntime } from './internet-archive.client.js';
-import { parseTmdbExternalId, TmdbClient, type TmdbMovie, type TmdbSeries } from './tmdb.client.js';
+import {
+  looksLikeAnime,
+  parseTmdbExternalId,
+  pickVideos,
+  TmdbClient,
+  type TmdbCollection,
+  type TmdbMovie,
+  type TmdbSeries,
+} from './tmdb.client.js';
 import { parseWikidataBindings } from './wikidata.client.js';
 
 const fixture = (name: string) =>
@@ -61,6 +69,85 @@ describe('TMDB', () => {
       job: 'Creator',
       person: { name: 'Criador Fictício' },
     });
+  });
+
+  it('mapeia coleção, produtoras, países, idiomas, palavras-chave e trailers', () => {
+    const collection = tmdb.mapCollection(
+      fixture('tmdb-collection-1999990101.json') as TmdbCollection,
+      fixture('tmdb-collection-1999990101-en-US.json') as TmdbCollection,
+    );
+    const movie = tmdb.mapMovie(fixture('tmdb-movie-1999990001.json') as TmdbMovie, collection);
+    expect(movie).toMatchObject({
+      isAnime: false,
+      format: 'movie',
+      collection: {
+        tmdbId: 1999990101,
+        partIds: [1999990001, 1999990005],
+        localizations: [
+          { locale: 'pt-BR', name: 'Aventura no Jardim: a coleção' },
+          { locale: 'en-US', name: 'Garden Adventure Collection' },
+        ],
+      },
+      countries: [
+        { country: 'BR', role: 'production' },
+        { country: 'PT', role: 'production' },
+        { country: 'BR', role: 'origin' },
+      ],
+      languages: ['pt', 'en'],
+      keywords: ['formiga', 'jardim', 'amizade'],
+    });
+    expect(movie.companies.map((c) => [c.tmdbId, c.originCountry])).toEqual([
+      [1999990201, 'BR'],
+      [1999990202, 'PT'],
+    ]);
+    // Só oficiais, só trailer/teaser; português antes de inglês, trailer antes de teaser.
+    expect(movie.videos.map((v) => [v.key, v.type, v.language])).toEqual([
+      ['fictPT00001', 'trailer', 'pt'],
+      ['fictEN00001', 'teaser', 'en'],
+    ]);
+  });
+
+  it('sem os detalhes da coleção, usa o resumo que vem no filme', () => {
+    const movie = tmdb.mapMovie(fixture('tmdb-movie-1999990005.json') as TmdbMovie);
+    expect(movie.collection).toMatchObject({
+      tmdbId: 1999990101,
+      partIds: [],
+      localizations: [{ locale: 'pt-BR', overview: null }],
+    });
+  });
+
+  it('sugere anime por animação japonesa e curta pela duração', () => {
+    expect(looksLikeAnime({ genres: [{ id: 16 }], original_language: 'ja' })).toBe(true);
+    expect(looksLikeAnime({ genres: [{ id: 16 }], origin_country: ['JP'] })).toBe(true);
+    expect(looksLikeAnime({ genres: [{ id: 16 }], original_language: 'pt' })).toBe(false);
+    expect(looksLikeAnime({ genres: [{ id: 18 }], original_language: 'ja' })).toBe(false);
+    const short = tmdb.mapMovie({
+      ...(fixture('tmdb-movie-1999990005.json') as TmdbMovie),
+      runtime: 12,
+    });
+    expect(short.format).toBe('short');
+  });
+
+  it('descarta vídeos de sites desconhecidos e chaves inválidas', () => {
+    expect(
+      pickVideos(
+        [
+          { key: 'abc', site: 'Dailymotion', type: 'Trailer' },
+          { key: 'a/b', site: 'YouTube', type: 'Trailer' },
+          { key: 'ok123', site: 'Vimeo', type: 'Teaser', iso_639_1: 'xx' },
+        ],
+        'pt-BR',
+      ),
+    ).toEqual([
+      {
+        site: 'vimeo',
+        key: 'ok123',
+        type: 'teaser',
+        name: null,
+        language: 'xx',
+        publishedAt: null,
+      },
+    ]);
   });
 
   it('distingue filmes e séries no id externo', () => {

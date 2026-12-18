@@ -25,7 +25,8 @@ describe('migrations', () => {
     const count = async (query: RawBuilder<{ n: string }>) =>
       Number((await query.execute(db)).rows[0]!.n);
     try {
-      expect(assertMigrationResult(await migrator.migrateDown())).toEqual([
+      expect(assertMigrationResult(await migrator.migrateTo('0008_archived_media'))).toEqual([
+        'Down 0010_catalog_enrichment: Success',
         'Down 0009_remove_live: Success',
       ]);
       // Estado anterior: um título e um canal, cada um com licença, denúncia e estatística.

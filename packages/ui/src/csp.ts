@@ -8,6 +8,8 @@ export interface CspOptions {
   apiUrl: string;
   /** Origens extras de imagens (pôsteres do TMDB e do Internet Archive). */
   imageSources?: readonly string[];
+  /** Origens que podem aparecer em <iframe> (trailers, ADR 0036). Sem elas, nenhum iframe. */
+  frameSources?: readonly string[];
   development?: boolean;
 }
 
@@ -19,7 +21,22 @@ export const CATALOG_IMAGE_SOURCES = [
   'https://*.archive.org',
 ] as const;
 
-export function buildCsp({ nonce, apiUrl, imageSources = [], development = false }: CspOptions) {
+/**
+ * Players de trailer (ADR 0036): o YouTube no domínio sem cookies e o player do Vimeo. O iframe só é
+ * criado quando a pessoa clica para assistir.
+ */
+export const TRAILER_FRAME_SOURCES = [
+  'https://www.youtube-nocookie.com',
+  'https://player.vimeo.com',
+] as const;
+
+export function buildCsp({
+  nonce,
+  apiUrl,
+  imageSources = [],
+  frameSources = [],
+  development = false,
+}: CspOptions) {
   const api = new URL(apiUrl).origin;
   const directives: Record<string, string[]> = {
     'default-src': ["'self'"],
@@ -41,6 +58,7 @@ export function buildCsp({ nonce, apiUrl, imageSources = [], development = false
     'font-src': ["'self'"],
     'worker-src': ["'self'"],
     'manifest-src': ["'self'"],
+    'frame-src': frameSources.length ? [...frameSources] : ["'none'"],
     'object-src': ["'none'"],
     'base-uri': ["'self'"],
     'form-action': ["'self'"],

@@ -5,6 +5,7 @@ import type { Database, TitleKind } from '../../../platform/database/schema.js';
 import { Errors } from '../../../platform/http/problem.js';
 import type { Viewer } from '../../identity/application/viewer.service.js';
 import { imageUrl } from '../domain/images.js';
+import { RELATION_ORDER, relationFrom, type FranchiseOrder } from '../domain/relations.js';
 import { parseTmdbExternalId } from '../sources/tmdb.client.js';
 import { CatalogSources } from './catalog-sources.js';
 import { pickLocalization, pickOverview } from './localization.js';
@@ -255,9 +256,13 @@ export class CatalogQueryService {
         licenseUrl: archiveMeta.get(o.external_ref)?.licenseUrl ?? null,
       }));
 
+    const extra = await this.enrichment(viewer, t.id, t.collection_id);
+
     return {
       id: t.id,
       kind: t.kind,
+      isAnime: t.is_anime,
+      format: t.format,
       title: main?.title ?? t.original_title,
       originalTitle: t.original_title,
       overview: pickOverview(localizations, viewer.locale),
@@ -310,6 +315,238 @@ export class CatalogQueryService {
         const url = externalUrl(e.source, e.external_id);
         return url ? [{ source: e.source, url }] : [];
       }),
+      ...extra,
+    };
+  }
+
+  /** Dados do catálogo ampliado (Fase 11) na página do título. */
+  private async enrichment(viewer: Viewer, id: string, collectionId: string | null) {
+    const [collection, franchises, relations, companies, countries, languages, tags, videos] =
+      await Promise.all([
+        collectionId
+          ? this.db
+              .selectFrom('collection_localizations')
+              .select(['locale', 'name'])
+              .where('collection_id', '=', collectionId)
+              .execute()
+          : Promise.resolve([]),
+        this.db
+          .selectFrom('franchise_titles as ft')
+          .innerJoin('franchises as f', 'f.id', 'ft.franchise_id')
+          .select(['f.id', 'f.name', 'ft.release_order', 'ft.chronological_order'])
+          .select((eb) =>
+            eb
+              .selectFrom('franchise_titles as fa')
+              .select((eb2) => eb2.fn.countAll<string>().as('n'))
+              .whereRef('fa.franchise_id', '=', 'f.id')
+              .as('total'),
+          )
+          .where('ft.title_id', '=', id)
+          .orderBy('f.name')
+          .execute(),
+        this.db
+          .selectFrom('title_relations')
+          .select(['from_title_id', 'to_title_id', 'relation'])
+          .where((eb) => eb.or([eb('from_title_id', '=', id), eb('to_title_id', '=', id)]))
+          .execute(),
+        this.db
+          .selectFrom('title_companies as tc')
+          .innerJoin('companies as c', 'c.id', 'tc.company_id')
+          .select(['c.id', 'c.name', 'c.logo_ref', 'c.origin_country', 'tc.role'])
+          .where('tc.title_id', '=', id)
+          .orderBy('tc.role')
+          .orderBy('tc.sort_order')
+          .execute(),
+        this.db
+          .selectFrom('title_countries')
+          .select(['country', 'role'])
+          .where('title_id', '=', id)
+          .orderBy('country')
+          .execute(),
+        this.db
+          .selectFrom('title_languages')
+          .select('language')
+          .where('title_id', '=', id)
+          .orderBy('language')
+          .execute(),
+        this.db
+          .selectFrom('title_tags as tt')
+          .innerJoin('tags as g', 'g.id', 'tt.tag_id')
+          .leftJoin('tag_localizations as l', 'l.tag_id', 'g.id')
+          .select(['g.id', 'g.slug', 'g.kind', 'l.locale', 'l.name'])
+          .where('tt.title_id', '=', id)
+          .execute(),
+        this.db
+          .selectFrom('title_videos')
+          .select(['site', 'video_key', 'type', 'name', 'language'])
+          .where('title_id', '=', id)
+          .orderBy('sort_order')
+          .execute(),
+      ]);
+
+    // Relacionados: só os títulos que o perfil pode ver.
+    const related = relations.map((r) => relationFrom(id, r));
+    const cards = new Map(
+      (
+        await this.cardsFor(
+          viewer,
+          related.map((r) => r.otherTitleId),
+        )
+      ).map((c) => [c.id, c]),
+    );
+    const collectionName = pickLocalization(
+      collection.map((c) => ({ ...c, overview: null })),
+      viewer.locale,
+    )?.name;
+
+    const tagsById = new Map<string, { slug: string; kind: string; names: typeof tags }>();
+    for (const t of tags) {
+      const entry = tagsById.get(t.id) ?? { slug: t.slug, kind: t.kind, names: [] };
+      if (t.locale) entry.names.push(t);
+      tagsById.set(t.id, entry);
+    }
+
+    return {
+      collection:
+        collectionId && collectionName ? { id: collectionId, name: collectionName } : null,
+      franchises: franchises.map((f) => ({
+        id: f.id,
+        name: f.name,
+        releaseOrder: f.release_order,
+        chronologicalOrder: f.chronological_order,
+        total: Number(f.total ?? 0),
+      })),
+      related: related
+        .flatMap((r) => {
+          const card = cards.get(r.otherTitleId);
+          return card ? [{ relation: r.relation, title: card }] : [];
+        })
+        .sort(
+          (a, b) =>
+            RELATION_ORDER[a.relation] - RELATION_ORDER[b.relation] ||
+            (a.title.year ?? 0) - (b.title.year ?? 0),
+        ),
+      companies: companies.map((c) => ({
+        id: c.id,
+        name: c.name,
+        role: c.role,
+        originCountry: c.origin_country,
+        logoUrl: imageUrl(c.logo_ref, 'logo', this.sources.images),
+      })),
+      productionCountries: countries.filter((c) => c.role === 'production').map((c) => c.country),
+      originCountries: countries.filter((c) => c.role === 'origin').map((c) => c.country),
+      spokenLanguages: languages.map((l) => l.language),
+      tags: [...tagsById.values()]
+        .map((t) => ({
+          slug: t.slug,
+          kind: t.kind as 'theme' | 'demographic' | 'editorial',
+          name:
+            pickLocalization(
+              t.names.map((n) => ({ locale: n.locale!, name: n.name! })),
+              viewer.locale,
+            )?.name ?? t.slug,
+        }))
+        .sort((a, b) => a.name.localeCompare(b.name, viewer.locale)),
+      videos: videos.map((v) => ({
+        site: v.site,
+        key: v.video_key,
+        type: v.type,
+        name: v.name,
+        language: v.language,
+      })),
+    };
+  }
+
+  /** Coleção do TMDB com os títulos visíveis para o perfil, em ordem de lançamento. */
+  async collection(viewer: Viewer, id: string) {
+    const collection = await this.db
+      .selectFrom('collections')
+      .selectAll()
+      .where('id', '=', id)
+      .executeTakeFirst();
+    if (!collection) throw Errors.notFound('Coleção não encontrada.');
+    const [localizations, rows] = await Promise.all([
+      this.db
+        .selectFrom('collection_localizations')
+        .select(['locale', 'name', 'overview'])
+        .where('collection_id', '=', id)
+        .execute(),
+      this.visible(viewer)
+        .where('t.collection_id', '=', id)
+        .orderBy('t.release_date', 'asc')
+        .orderBy('t.release_year', 'asc')
+        .orderBy('t.id')
+        .execute(),
+    ]);
+    // Sem nenhum título que o perfil possa ver, a coleção não existe para ele.
+    if (!rows.length) throw Errors.notFound('Coleção não encontrada.');
+    const main = pickLocalization(localizations, viewer.locale);
+    return {
+      id: collection.id,
+      name: main?.name ?? '',
+      overview: pickOverview(localizations, viewer.locale),
+      posterUrl: imageUrl(collection.poster_ref, 'poster', this.sources.images),
+      backdropUrl: imageUrl(collection.backdrop_ref, 'backdrop', this.sources.images),
+      items: await this.cards(rows, viewer),
+    };
+  }
+
+  /** Franquia na ordem pedida, com os títulos visíveis para o perfil. */
+  async franchise(viewer: Viewer, id: string, order: FranchiseOrder) {
+    const franchise = await this.db
+      .selectFrom('franchises')
+      .selectAll()
+      .where('id', '=', id)
+      .executeTakeFirst();
+    if (!franchise) throw Errors.notFound('Franquia não encontrada.');
+    const column = {
+      release: 'ft.release_order',
+      chronological: 'ft.chronological_order',
+      recommended: 'ft.recommended_order',
+    } as const;
+    const rows = await this.visible(viewer)
+      .innerJoin('franchise_titles as ft', 'ft.title_id', 't.id')
+      .select([
+        'ft.release_order',
+        'ft.chronological_order',
+        'ft.recommended_order',
+        'ft.note',
+        't.backdrop_ref',
+      ])
+      .where('ft.franchise_id', '=', id)
+      .$if(order === 'recommended', (qb) => qb.where('ft.recommended_order', 'is not', null))
+      .orderBy(column[order], 'asc')
+      .execute();
+    const hasRecommended = await this.db
+      .selectFrom('franchise_titles')
+      .select('title_id')
+      .where('franchise_id', '=', id)
+      .where('recommended_order', 'is not', null)
+      .limit(1)
+      .executeTakeFirst();
+    if (!rows.length && order !== 'recommended') {
+      throw Errors.notFound('Franquia não encontrada.');
+    }
+    const cards = new Map((await this.cards(rows, viewer)).map((c) => [c.id, c]));
+    return {
+      id: franchise.id,
+      name: franchise.name,
+      overview: franchise.overview,
+      order,
+      hasRecommendedOrder: Boolean(hasRecommended),
+      backdropUrl: imageUrl(
+        rows.find((r) => r.backdrop_ref)?.backdrop_ref ?? null,
+        'backdrop',
+        this.sources.images,
+      ),
+      items: rows.map((r, index) => ({
+        ...cards.get(r.id)!,
+        position: index + 1,
+        releaseOrder: r.release_order,
+        chronologicalOrder: r.chronological_order,
+        recommendedOrder: r.recommended_order,
+        note: r.note,
+      })),
     };
   }
 

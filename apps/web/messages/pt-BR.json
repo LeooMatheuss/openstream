@@ -276,7 +276,39 @@
     "season": "Temporada",
     "seasonN": "Temporada {n}",
     "episodeN": "Episódio {n}",
-    "originalTitle": "Título original: {title}"
+    "originalTitle": "Título original: {title}",
+    "anime": "Anime",
+    "formats": {
+      "tv": "Série de TV",
+      "tv_short": "Série curta",
+      "ova": "OVA",
+      "ona": "ONA (lançado na internet)",
+      "special": "Especial",
+      "movie": "Filme",
+      "short": "Curta-metragem"
+    },
+    "writtenBy": "Roteiro",
+    "basedOn": "Obra original",
+    "universe": "Coleção, franquia e relacionados",
+    "partOfCollection": "Parte da coleção",
+    "franchisePosition": "Franquia · {position}º de {total} no lançamento",
+    "related": "Relacionados",
+    "relations": {
+      "sequel": "Continuação",
+      "prequel": "Prequela",
+      "spin_off": "Derivado",
+      "parent_story": "História principal",
+      "side_story": "História paralela",
+      "summary": "Resumo",
+      "full_story": "Obra completa",
+      "alternative_version": "Versão alternativa"
+    },
+    "details": "Ficha técnica",
+    "companies": "Produção",
+    "studios": "Estúdio de animação",
+    "countries": "Países",
+    "languages": "Idiomas",
+    "tags": "Tags"
   },
   "myList": {
     "title": "Minha lista",
@@ -460,7 +492,7 @@
             "title": "4. Com quem compartilhamos",
             "body": [
               "Não vendemos dados e não usamos publicidade nem rastreamento de terceiros. Os dados ficam com empresas que prestam serviço ao operador — hospedagem, armazenamento de arquivos e envio de e-mails — apenas para esse fim.",
-              "As capas e fotos do catálogo vêm do TMDB e do Internet Archive: o seu navegador as busca diretamente nesses serviços, que recebem o seu endereço IP. Dados também podem ser entregues a autoridades quando a lei exigir."
+              "As capas e fotos do catálogo vêm do TMDB e do Internet Archive: o seu navegador as busca diretamente nesses serviços, que recebem o seu endereço IP. Trailers só são carregados quando você clica para assistir: a partir daí, o YouTube (no domínio sem cookies, youtube-nocookie.com) ou o Vimeo (com o pedido de não rastrear) recebem o seu endereço IP. Dados também podem ser entregues a autoridades quando a lei exigir."
             ]
           },
           {
@@ -508,7 +540,7 @@
       },
       "cookies": {
         "title": "Política de cookies",
-        "intro": "O Open Stream usa só cookies e armazenamento essenciais para funcionar. Não há cookies de publicidade, de análise ou de terceiros, por isso não pedimos consentimento.",
+        "intro": "O Open Stream usa só cookies e armazenamento essenciais para funcionar. Não há cookies de publicidade, de análise ou de terceiros, por isso não pedimos consentimento. Um trailer só é carregado do YouTube ou do Vimeo quando você clica para assistir.",
         "sections": [
           {
             "title": "Cookies",
@@ -540,5 +572,35 @@
         ]
       }
     }
+  },
+  "trailer": {
+    "heading": "Trailers",
+    "trailer": "Trailer",
+    "teaser": "Teaser",
+    "play": "Assistir: {name}",
+    "privacy": "Ao clicar, o vídeo é carregado do {site}, que recebe seu endereço IP. Nada é carregado antes disso.",
+    "choose": "Escolher vídeo"
+  },
+  "collection": {
+    "label": "Coleção",
+    "notFound": "Coleção não encontrada ou indisponível para este perfil.",
+    "count": "{count, plural, one {# filme no catálogo} other {# filmes no catálogo}}",
+    "releaseOrder": "Em ordem de lançamento"
+  },
+  "franchise": {
+    "label": "Franquia",
+    "notFound": "Franquia não encontrada ou indisponível para este perfil.",
+    "watchOrder": "Ordem para assistir",
+    "orders": {
+      "release": "Lançamento",
+      "chronological": "Cronológica",
+      "recommended": "Recomendada"
+    },
+    "hints": {
+      "release": "Na ordem em que as obras foram lançadas.",
+      "chronological": "Na ordem dos acontecimentos da história.",
+      "recommended": "A ordem sugerida pela curadoria do Open Stream para quem está começando."
+    },
+    "position": "{n}º"
   }
 }

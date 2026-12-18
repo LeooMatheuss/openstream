@@ -161,6 +161,8 @@ type DateOnly = ColumnType<string, string | null | undefined, string | null>;
 export type JobStatus = 'queued' | 'running' | 'succeeded' | 'failed';
 export type TitleKind = 'movie' | 'series';
 export type TitleStatus = 'published' | 'hidden';
+/** Formato da obra (ADR 0035). Séries: tv, tv_short, ova, ona, special; filmes: movie, short, ova, ona, special. */
+export type TitleFormat = 'tv' | 'tv_short' | 'ova' | 'ona' | 'special' | 'movie' | 'short';
 export type ExternalSource = 'tmdb' | 'imdb' | 'wikidata' | 'internet_archive';
 export type OfferType = 'flatrate' | 'free' | 'ads' | 'rent' | 'buy';
 export type CreditKind = 'cast' | 'crew';
@@ -208,6 +210,10 @@ export interface TitlesTable {
   vote_count: number | null;
   poster_ref: string | null;
   backdrop_ref: string | null;
+  is_anime: Generated<boolean>;
+  format: TitleFormat | null;
+  collection_id: string | null;
+  keywords: Generated<string[]>;
   last_synced_at: Date | null;
   wikidata_checked_at: Date | null;
   created_at: CreatedAt;
@@ -511,6 +517,121 @@ export interface DemoRecordsTable {
   created_at: CreatedAt;
 }
 
+// ---------- Fase 11: catálogo ampliado ----------
+
+export type CompanyRole = 'production' | 'animation_studio';
+export type CountryRole = 'production' | 'origin';
+export type TagKind = 'theme' | 'demographic' | 'editorial';
+export type CurationSource = 'admin' | 'anilist';
+export type VideoSite = 'youtube' | 'vimeo';
+export type VideoType = 'trailer' | 'teaser';
+/** Direções gravadas: a linha (A, B, r) diz "B é r de A" (ADR 0035). */
+export type StoredRelation =
+  'sequel' | 'spin_off' | 'side_story' | 'summary' | 'alternative_version';
+
+export interface CollectionsTable {
+  id: Generated<string>;
+  tmdb_id: number | null;
+  poster_ref: string | null;
+  backdrop_ref: string | null;
+  created_at: CreatedAt;
+  updated_at: Generated<Date>;
+}
+
+export interface CollectionLocalizationsTable {
+  collection_id: string;
+  locale: string;
+  name: string;
+  overview: string | null;
+}
+
+export interface CompaniesTable {
+  id: Generated<string>;
+  tmdb_id: number | null;
+  name: string;
+  logo_ref: string | null;
+  origin_country: string | null;
+  updated_at: Generated<Date>;
+}
+
+export interface TitleCompaniesTable {
+  title_id: string;
+  company_id: string;
+  role: CompanyRole;
+  sort_order: Generated<number>;
+}
+
+export interface TitleCountriesTable {
+  title_id: string;
+  country: string;
+  role: CountryRole;
+}
+
+export interface TitleLanguagesTable {
+  title_id: string;
+  language: string;
+}
+
+export interface TagsTable {
+  id: Generated<string>;
+  slug: string;
+  kind: TagKind;
+  created_at: CreatedAt;
+}
+
+export interface TagLocalizationsTable {
+  tag_id: string;
+  locale: string;
+  name: string;
+}
+
+export interface TitleTagsTable {
+  title_id: string;
+  tag_id: string;
+  source: CurationSource;
+  created_at: CreatedAt;
+}
+
+export interface TitleVideosTable {
+  id: Generated<string>;
+  title_id: string;
+  site: VideoSite;
+  video_key: string;
+  type: VideoType;
+  name: string | null;
+  language: string | null;
+  published_at: Date | null;
+  sort_order: Generated<number>;
+}
+
+export interface TitleRelationsTable {
+  from_title_id: string;
+  to_title_id: string;
+  relation: StoredRelation;
+  source: CurationSource;
+  created_by: string | null;
+  created_at: CreatedAt;
+}
+
+export interface FranchisesTable {
+  id: Generated<string>;
+  slug: string;
+  name: string;
+  overview: string | null;
+  created_by: string | null;
+  created_at: CreatedAt;
+  updated_at: Generated<Date>;
+}
+
+export interface FranchiseTitlesTable {
+  franchise_id: string;
+  title_id: string;
+  release_order: number;
+  chronological_order: number;
+  recommended_order: number | null;
+  note: string | null;
+}
+
 export interface Database {
   users: UsersTable;
   maturity_ratings: MaturityRatingsTable;
@@ -555,6 +676,19 @@ export interface Database {
   title_ratings: TitleRatingsTable;
   search_history: SearchHistoryTable;
   demo_records: DemoRecordsTable;
+  collections: CollectionsTable;
+  collection_localizations: CollectionLocalizationsTable;
+  companies: CompaniesTable;
+  title_companies: TitleCompaniesTable;
+  title_countries: TitleCountriesTable;
+  title_languages: TitleLanguagesTable;
+  tags: TagsTable;
+  tag_localizations: TagLocalizationsTable;
+  title_tags: TitleTagsTable;
+  title_videos: TitleVideosTable;
+  title_relations: TitleRelationsTable;
+  franchises: FranchisesTable;
+  franchise_titles: FranchiseTitlesTable;
 }
 
 export type User = Selectable<UsersTable>;

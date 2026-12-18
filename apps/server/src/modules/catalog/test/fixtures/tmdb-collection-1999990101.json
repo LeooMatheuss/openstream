@@ -1,0 +1,19 @@
+{
+  "id": 1999990101,
+  "name": "Aventura no Jardim: a coleção",
+  "overview": "Coleção fictícia de teste com os filmes das formigas Lia e Bento.",
+  "poster_path": null,
+  "backdrop_path": null,
+  "parts": [
+    {
+      "id": 1999990001,
+      "release_date": "2024-03-10",
+      "adult": false
+    },
+    {
+      "id": 1999990005,
+      "release_date": "2026-02-15",
+      "adult": false
+    }
+  ]
+}

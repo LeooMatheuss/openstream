@@ -4,11 +4,12 @@ import { unwrap, type Schemas } from '@openstream/api-client';
 import { Alert, Badge, Spinner } from '@openstream/ui';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
-import { useFormatter, useTranslations } from 'next-intl';
+import { useFormatter, useLocale, useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { RatingBadge } from '@/components/rating-badge';
 import { ReportButton } from '@/components/report-button';
-import { Poster } from '@/components/title-card';
+import { Poster, TitleCard } from '@/components/title-card';
+import { Trailers } from '@/components/trailer';
 import { api } from '@/lib/api';
 import { useGenreName } from '@/lib/genres';
 import { useErrorMessage } from '@/lib/use-error-message';
@@ -37,7 +38,6 @@ export default function TitlePage() {
     return <Alert tone="error">{title.notFound ? tr('notFound') : title.message}</Alert>;
   }
   const t = title.data;
-  const directors = t.crew.filter((c) => c.job === 'Director' || c.job === 'Creator');
 
   return (
     <article className="space-y-10">
@@ -64,6 +64,10 @@ export default function TitlePage() {
             </div>
             <div className="flex flex-wrap items-center gap-3 text-sm text-muted">
               <RatingBadge id={t.maturityRating?.id} />
+              {t.isAnime && <Badge>{tr('anime')}</Badge>}
+              {t.format && t.format !== 'movie' && t.format !== 'tv' && (
+                <span>{tr(`formats.${t.format}`)}</span>
+              )}
               {t.year && <span>{t.year}</span>}
               {t.kind === 'series' && t.seasonCount ? (
                 <span>{tr('seasonCount', { count: t.seasonCount })}</span>
@@ -100,24 +104,14 @@ export default function TitlePage() {
               <TitleActions titleId={t.id} />
               <ReportButton titleId={t.id} />
             </div>
-            {directors.length > 0 && (
-              <p className="text-sm text-muted">
-                {t.kind === 'series' ? tr('createdBy') : tr('directedBy')}:{' '}
-                {directors.map((d, i) => (
-                  <span key={d.personId}>
-                    {i > 0 && ', '}
-                    <Link className="text-fg hover:underline" href={`/pessoa/${d.personId}`}>
-                      {d.name}
-                    </Link>
-                  </span>
-                ))}
-              </p>
-            )}
+            <CrewLines crew={t.crew} />
           </div>
         </div>
       </header>
 
       <WatchSection watch={t.watch} />
+      {t.videos.length > 0 && <Trailers videos={t.videos} backdropUrl={t.backdropUrl} />}
+      <Universe title={t} />
       {t.kind === 'series' && t.seasons.length > 0 && (
         <Seasons titleId={t.id} seasons={t.seasons} />
       )}
@@ -162,6 +156,8 @@ export default function TitlePage() {
         </section>
       )}
 
+      <Details title={t} />
+
       {t.externalLinks.length > 0 && (
         <section aria-labelledby="mais" className="space-y-2">
           <h2 id="mais" className="text-lg font-semibold">
@@ -186,6 +182,163 @@ export default function TitlePage() {
         </section>
       )}
     </article>
+  );
+}
+
+/** Direção, roteiro, obra original e criação, com link para a pessoa. */
+const CREW_GROUPS = [
+  ['createdBy', ['Creator']],
+  ['directedBy', ['Director']],
+  ['writtenBy', ['Screenplay', 'Writer']],
+  ['basedOn', ['Novel']],
+] as const;
+
+function CrewLines({ crew }: { crew: Detail['crew'] }) {
+  const tr = useTranslations('title');
+  const lines = CREW_GROUPS.map(([label, jobs]) => {
+    const seen = new Set<string>();
+    const people = crew.filter(
+      (c) =>
+        (jobs as readonly string[]).includes(c.job) &&
+        !seen.has(c.personId) &&
+        seen.add(c.personId),
+    );
+    return { label, people };
+  }).filter((l) => l.people.length > 0);
+  if (!lines.length) return null;
+  return (
+    <dl className="space-y-1 text-sm text-muted">
+      {lines.map(({ label, people }) => (
+        <div key={label} className="flex flex-wrap gap-x-1">
+          <dt>{tr(label)}:</dt>
+          <dd>
+            {people.map((d, i) => (
+              <span key={d.personId}>
+                {i > 0 && ', '}
+                <Link className="text-fg hover:underline" href={`/pessoa/${d.personId}`}>
+                  {d.name}
+                </Link>
+              </span>
+            ))}
+          </dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+/** Coleção, franquias e títulos relacionados (sequências, prequelas, derivados…). */
+function Universe({ title }: { title: Detail }) {
+  const tr = useTranslations('title');
+  const { collection, franchises, related } = title;
+  if (!collection && franchises.length === 0 && related.length === 0) return null;
+  return (
+    <section aria-labelledby="universo" className="space-y-4">
+      <h2 id="universo" className="text-lg font-semibold">
+        {tr('universe')}
+      </h2>
+      {(collection || franchises.length > 0) && (
+        <ul className="flex flex-wrap gap-3 text-sm">
+          {collection && (
+            <li>
+              <Link
+                href={`/colecao/${collection.id}`}
+                className="inline-flex flex-col rounded-card border border-border bg-surface px-4 py-2 hover:bg-surface-2"
+              >
+                <span className="text-xs text-muted">{tr('partOfCollection')}</span>
+                <span className="font-medium">{collection.name}</span>
+              </Link>
+            </li>
+          )}
+          {franchises.map((f) => (
+            <li key={f.id}>
+              <Link
+                href={`/franquia/${f.id}`}
+                className="inline-flex flex-col rounded-card border border-border bg-surface px-4 py-2 hover:bg-surface-2"
+              >
+                <span className="text-xs text-muted">
+                  {tr('franchisePosition', { position: f.releaseOrder, total: f.total })}
+                </span>
+                <span className="font-medium">{f.name}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+      {related.length > 0 && (
+        <div className="space-y-3">
+          <h3 className="font-medium">{tr('related')}</h3>
+          <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
+            {related.map((r) => (
+              <li key={r.title.id}>
+                <TitleCard item={r.title} extra={tr(`relations.${r.relation}`)} />
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </section>
+  );
+}
+
+/** Ficha técnica: produtoras, países, idiomas e tags. */
+function Details({ title }: { title: Detail }) {
+  const tr = useTranslations('title');
+  const locale = useLocale();
+  const region = new Intl.DisplayNames([locale], { type: 'region' });
+  const language = new Intl.DisplayNames([locale], { type: 'language' });
+  const safe = (names: Intl.DisplayNames, code: string) => {
+    try {
+      return names.of(code) ?? code;
+    } catch {
+      return code;
+    }
+  };
+  const countries = [...new Set([...title.productionCountries, ...title.originCountries])];
+  const rows = [
+    {
+      key: 'companies',
+      value: title.companies
+        .filter((c) => c.role === 'production')
+        .map((c) => c.name)
+        .join(', '),
+    },
+    {
+      key: 'studios',
+      value: title.companies
+        .filter((c) => c.role === 'animation_studio')
+        .map((c) => c.name)
+        .join(', '),
+    },
+    { key: 'countries', value: countries.map((c) => safe(region, c)).join(', ') },
+    { key: 'languages', value: title.spokenLanguages.map((l) => safe(language, l)).join(', ') },
+  ].filter((r) => r.value);
+  if (!rows.length && title.tags.length === 0) return null;
+  return (
+    <section aria-labelledby="ficha" className="space-y-3">
+      <h2 id="ficha" className="text-lg font-semibold">
+        {tr('details')}
+      </h2>
+      {rows.length > 0 && (
+        <dl className="grid max-w-3xl gap-x-6 gap-y-2 text-sm sm:grid-cols-[max-content_1fr]">
+          {rows.map((r) => (
+            <div key={r.key} className="contents">
+              <dt className="text-muted">{tr(r.key)}</dt>
+              <dd>{r.value}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+      {title.tags.length > 0 && (
+        <ul className="flex flex-wrap gap-2" aria-label={tr('tags')}>
+          {title.tags.map((g) => (
+            <li key={g.slug}>
+              <Badge>{g.name}</Badge>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   );
 }
 

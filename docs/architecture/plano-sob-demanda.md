@@ -47,8 +47,8 @@ Legenda: ✅ pronto · 🟡 parcial · ⬜ falta · ❌ sai do escopo
 | Perfis, avatar, controle parental com PIN                                                                       | ✅      |                                                                                  |
 | Preferências de áudio e legenda por perfil                                                                      | ⬜      | Fase P4                                                                          |
 | Filmes e séries (temporadas, episódios, elenco, gêneros, notas, classificação ClassInd)                         | ✅      | Tabela única `titles` com `kind` (ADR 0009)                                      |
-| Trailers, banners, roteiro, produtoras, países, idiomas, coleções e franquias                                   | 🟡      | Banner (`backdrop_ref`) já existe; o resto entra na Fase P1                      |
-| Animes, OVAs, ONAs, especiais, relações, ordem de visualização, estúdios, seiyuus                               | ⬜      | Fases P1 e P2                                                                    |
+| Trailers, banners, roteiro, produtoras, países, idiomas, coleções e franquias                                   | ✅      | Fase P1 (ADRs 0035 e 0036)                                                       |
+| Animes, OVAs, ONAs, especiais, relações, ordem de visualização, estúdios, seiyuus                               | 🟡      | Formato, relações e franquias na P1; estúdios e seiyuus (AniList) na P2          |
 | Documentários e curtas como categoria de navegação                                                              | 🟡      | Hoje são gêneros; viram filtros e menu (Fase P3)                                 |
 | TMDB, Wikidata, Internet Archive; deduplicação por IDs externos                                                 | ✅      | Fase 2                                                                           |
 | AniList, Kitsu                                                                                                  | ⬜      | Fase P2                                                                          |
@@ -63,7 +63,7 @@ Legenda: ✅ pronto · 🟡 parcial · ⬜ falta · ❌ sai do escopo
 | Recomendações por conteúdo                                                                                      | ✅      | ADR 0018                                                                         |
 | Recomendações v2 (navegação, diversidade, novidades, sinais para ML)                                            | ⬜      | Fase P5                                                                          |
 | Painel: usuários, catálogo, licenças, mídia, sincronização, integrações, auditoria, estatísticas, monitoramento | ✅      | Fase 6                                                                           |
-| Painel: animes, franquias, provedores, recomendações, marcações de abertura                                     | ⬜      | Fases P1–P5                                                                      |
+| Painel: animes, franquias, provedores, recomendações, marcações de abertura                                     | 🟡      | Curadoria de anime, tags, relações e franquias na P1; o resto nas P2–P5          |
 | OWASP, CSRF, SSRF, rate limit, Argon2id, auditoria, CSP, DAST, LGPD, retenção                                   | ✅      |                                                                                  |
 | Docker Compose, backup, OpenTelemetry, k6                                                                       | ✅      | Fase 8                                                                           |
 | Prometheus e Grafana                                                                                            | 🟡      | Grafana via otel-lgtm; falta `/metrics` e painéis (Fase P6)                      |
@@ -134,7 +134,7 @@ esse modelo e ampliar `kind` e os detalhes.
 | Pedido                                                             | Hoje / proposta                                                                                                                    |
 | ------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------- |
 | users, profiles, roles, permissions, sessions, devices, audit_logs | ✅ mesmos nomes                                                                                                                    |
-| movies, series, anime                                              | `titles.kind`: `movie`, `series` e, novo, `anime_series` e `anime_movie`, com `format` (TV, OVA, ONA, especial, filme, curta)      |
+| movies, series, anime                                              | `titles.kind` continua `movie`/`series`; **novos** `is_anime` e `format` (TV, OVA, ONA, especial, filme, curta), ADR 0035          |
 | seasons, episodes                                                  | ✅; mais `episode_type` (normal, especial, recapitulação) e arco                                                                   |
 | anime_relations                                                    | **novo** `title_relations` (sequência, prequel, derivado, história paralela, resumo, versão alternativa)                           |
 | franchises                                                         | **novo** `franchises` e `franchise_titles` (ordem de lançamento, cronológica e recomendada)                                        |
@@ -177,7 +177,8 @@ erDiagram
 
   titles {
     uuid id PK
-    text kind "movie, series, anime_series, anime_movie"
+    text kind "movie, series"
+    bool is_anime
     text format "tv, ova, ona, special, movie, short"
     text anime_season "inverno-2026"
     uuid collection_id FK
@@ -282,7 +283,7 @@ integração e E2E, ADRs, e só é dada como pronta com a cadeia inteira verific
 | Fase        | Nome                        | Entregas                                                                                                                                                                                                                                                      | Depende de |
 | ----------- | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
 | **P0 (10)** | Escopo sob demanda          | Remoção do ao vivo (D1): módulo `live`, telas, MediaMTX, `demo:live`, canal da demonstração; ADR 0034 substitui 0020, 0021 e 0022 (SSRF, que só servia ao ao vivo); nome conforme D2. **Concluída.**                                                          | —          |
-| **P1 (11)** | Catálogo ampliado           | `kind`/`format` de anime, relações, franquias com as três ordens, coleções, empresas, países, idiomas, tags, trailers, roteiro; importação desses dados do TMDB; páginas de franquia e coleção                                                                | P0         |
+| **P1 (11)** | Catálogo ampliado           | **Concluída.** Anime e `format` (ADR 0035, sem novos valores de `kind`), relações, franquias com as três ordens, coleções, empresas, países, idiomas, tags, trailers, roteiro; importação desses dados do TMDB; páginas de franquia e coleção                 | P0         |
 | **P2 (12)** | Animes                      | Clientes AniList e Kitsu, correspondência TMDB↔AniList↔MAL, temporadas de lançamento, estúdios, seiyuus, demografia; revisão de duplicatas no painel; painel de animes                                                                                        | P1         |
 | **P3 (13)** | Disponibilidade e navegação | Estados de disponibilidade, `checked_at`, histórico, reverificação; filtros por provedor, país, idioma, ano, tipo; menus Filmes, Séries, Animes, Documentários, Gêneros; home com lançamentos, mais assistidos, animes da temporada, por provedor, ano e país | P1, P2     |
 | **P4 (14)** | Player avançado             | Várias faixas de áudio no pipeline; preferências de áudio e legenda por perfil; próximo episódio com contagem; marcações de abertura, recapitulação e créditos (painel) e botões de pular                                                                     | —          |
@@ -295,5 +296,8 @@ Fase da especificação → onde está: 1 e 2 → Fase 1 ✅ · 3 → Fase 2 ✅
 
 ## 9. Próximo passo
 
-A Fase P0 está concluída ([ADR 0034](../adr/0034-plataforma-somente-sob-demanda.md)). Próximo: detalhar a Fase
-P1 (catálogo ampliado) e apresentar o plano dela antes de implementar.
+As fases P0 ([ADR 0034](../adr/0034-plataforma-somente-sob-demanda.md)) e P1
+([ADR 0035](../adr/0035-anime-franquias-e-relacoes.md), [ADR 0036](../adr/0036-trailers-incorporados.md)) estão
+concluídas. Na P1, o anime virou atributo (`is_anime` e `format`) em vez de novos valores de `kind`, para não
+mudar o tratamento de séries e filmes. Próximo: detalhar a Fase P2 (animes: AniList e Kitsu) e apresentar o
+plano dela antes de implementar.

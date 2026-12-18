@@ -7,6 +7,9 @@ import { PlaybackAvailability } from '../../playback/application/playback-availa
 import { CatalogQueryService } from '../application/catalog-query.service.js';
 import { CatalogSearchService } from '../application/catalog-search.service.js';
 import {
+  CollectionDto,
+  FranchiseDto,
+  FranchiseQueryDto,
   GenreDto,
   PersonDto,
   SearchQueryDto,
@@ -40,6 +43,31 @@ export class CatalogController {
     const viewer = await this.viewers.resolve(auth.userId, auth.sessionId);
     const title = await this.catalog.title(viewer, id);
     return { ...title, playback: await this.playback.forTitle(id, viewer.profileId) };
+  }
+
+  @Get('collections/:id')
+  @ApiOperation({ summary: 'Coleção (saga de filmes do TMDB) com os títulos visíveis ao perfil' })
+  @ApiOkResponse({ type: CollectionDto })
+  async collection(
+    @CurrentAuth() auth: AuthContext,
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<CollectionDto> {
+    const viewer = await this.viewers.resolve(auth.userId, auth.sessionId);
+    return this.catalog.collection(viewer, id);
+  }
+
+  @Get('franchises/:id')
+  @ApiOperation({
+    summary: 'Franquia em ordem de lançamento, cronológica ou recomendada',
+  })
+  @ApiOkResponse({ type: FranchiseDto })
+  async franchise(
+    @CurrentAuth() auth: AuthContext,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Query() query: FranchiseQueryDto,
+  ): Promise<FranchiseDto> {
+    const viewer = await this.viewers.resolve(auth.userId, auth.sessionId);
+    return this.catalog.franchise(viewer, id, query.order);
   }
 
   @Get('titles/:id/seasons/:number')

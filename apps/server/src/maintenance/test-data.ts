@@ -1,5 +1,5 @@
 import type { Db } from '../platform/database/database.js';
-import { removeOrphanFixturePeople, removeTitles, removeUsers } from './removal.js';
+import { removeOrphanFixtureCatalog, removeTitles, removeUsers } from './removal.js';
 
 /** Ids do TMDB reservados aos títulos fictícios das fixtures de teste. */
 export const FIXTURE_IDS = [
@@ -8,6 +8,8 @@ export const FIXTURE_IDS = [
   'tv/1999990003',
   // Só do teste de experiência (E2E): vídeo próprio, sem disputar título com outros testes.
   'movie/1999990004',
+  // Continuação de "Aventura no Jardim", na mesma coleção (Fase 11).
+  'movie/1999990005',
 ];
 
 /**
@@ -66,7 +68,7 @@ export async function removeTestData(db: Db) {
       prefixes,
     };
   });
-  await removeOrphanFixturePeople(db);
+  await removeOrphanFixtureCatalog(db);
   return result;
 }
 
@@ -84,6 +86,6 @@ export async function removeFixtureTitles(db: Db) {
       rows.map((r) => r.title_id),
     );
   });
-  await removeOrphanFixturePeople(db);
+  await removeOrphanFixtureCatalog(db);
   return prefixes;
 }

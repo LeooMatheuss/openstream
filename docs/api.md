@@ -120,6 +120,34 @@ Todos por perfil escolhido (`PROFILE_NOT_SELECTED` sem perfil); escritas limitad
 Idioma: `PATCH me` aceita `locale` e o perfil, `preferredLocale` (`pt-BR` ou `en-US`); títulos e sinopses
 vêm no idioma do perfil quando a fonte tem tradução ([ADR 0019](adr/0019-idiomas-com-next-intl.md)).
 
+## Endpoints da Fase 11 (catálogo ampliado)
+
+Quem assiste (perfil escolhido; títulos ocultos ou acima da classificação nunca aparecem):
+
+- `titles/:id` ganha `isAnime`, `format`, `collection`, `franchises` (com a posição e o total), `related`
+  (`relation` diz o que o outro título é deste: `sequel`, `prequel`, `spin_off`, `parent_story`,
+  `side_story`, `summary`, `full_story`, `alternative_version`), `companies`, `productionCountries`,
+  `originCountries`, `spokenLanguages`, `tags` e `videos` (trailers do YouTube/Vimeo, [ADR 0036](adr/0036-trailers-incorporados.md)).
+- `collections/:id`: coleção do TMDB com os filmes em ordem de lançamento.
+- `franchises/:id?order=release|chronological|recommended`: títulos na ordem pedida, com `position`
+  entre os visíveis e `hasRecommendedOrder`.
+- `search` encontra também por tags e palavras-chave do TMDB.
+
+Coleção ou franquia sem nenhum título visível para o perfil responde `NOT_FOUND`.
+
+Painel (`catalog.read` para ler, `catalog.manage` para mudar; toda mudança vai para a auditoria):
+
+- `admin/catalog/titles/:id/curation` (GET), `…/attributes` (PATCH `{ isAnime, format }`; formato
+  incompatível com o tipo responde `INVALID_FORMAT`), `…/tags` (PUT `{ tagIds }`),
+  `…/relations` (POST `{ otherTitleId, relation }`; par já relacionado responde `RELATION_EXISTS`, 409) e
+  `…/relations/:otherId` (DELETE).
+- `admin/catalog/tags` (GET, POST) e `admin/catalog/tags/:id` (PATCH, DELETE).
+- `admin/catalog/franchises` (GET, POST), `admin/catalog/franchises/:id` (GET, PATCH, DELETE) e
+  `…/titles` (PUT `{ entries: [{ titleId, releaseOrder, chronologicalOrder, recommendedOrder?, note? }] }`:
+  regrava a lista; ordens fora da sequência 1..n respondem `INVALID_FRANCHISE_ORDER`).
+- `admin/catalog/collections` (GET) e `…/:id/import-missing` (POST: importa do TMDB os filmes da coleção
+  que faltam; mesmo limite de `admin/catalog/import`).
+
 ## Endpoints da Fase 6
 
 Quem assiste (perfil escolhido): `reports` (POST `{ titleId, reason, details? }`; repetir uma
