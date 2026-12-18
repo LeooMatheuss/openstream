@@ -31,7 +31,12 @@
     "profiles": "Profiles",
     "account": "Account",
     "signOut": "Sign out",
-    "history": "History"
+    "history": "History",
+    "movies": "Movies",
+    "series": "Series",
+    "animes": "Anime",
+    "documentaries": "Documentaries",
+    "genres": "Genres"
   },
   "rating": {
     "free": "Suitable for all audiences",
@@ -232,7 +237,12 @@
       "free": "Free to watch",
       "new": "New releases",
       "series": "Popular series",
-      "top": "Top rated"
+      "top": "Top rated",
+      "most_watched": "Most watched on Open Stream",
+      "animeSeason": "{season} {year} anime",
+      "onProvider": "On {provider}",
+      "fromCountry": "Made in {country}",
+      "releasedIn": "Released in {year}"
     }
   },
   "genres": {
@@ -283,7 +293,8 @@
     "freeOnly": "Free only",
     "none": "No titles found.",
     "count": "{count, plural, one {# title} other {# titles}}",
-    "loadMore": "Load more"
+    "loadMore": "Load more",
+    "relevance": "Most relevant"
   },
   "watch": {
     "back": "Back to title",
@@ -388,7 +399,11 @@
       "pt": "Portuguese"
     },
     "alsoKnownAs": "Also known as",
-    "animeAttribution": "Season, studio, voices and alternative titles: <link>AniList</link>."
+    "animeAttribution": "Season, studio, voices and alternative titles: <link>AniList</link>.",
+    "unconfirmed": "Not confirmed since {date}",
+    "checkedAt": "Checked on {date}.",
+    "recentlyRemoved": "Recently removed",
+    "leftProvider": "Left {provider} on {date}."
   },
   "myList": {
     "title": "My list",
@@ -682,5 +697,46 @@
       "recommended": "The order Open Stream's curators suggest for newcomers."
     },
     "position": "#{n}"
+  },
+  "browse": {
+    "format": "Format",
+    "allFormats": "All formats",
+    "animeSeason": "Season",
+    "allSeasons": "All seasons",
+    "country": "Country of origin",
+    "allCountries": "All countries",
+    "language": "Original language",
+    "allLanguages": "All languages",
+    "yearFrom": "From",
+    "yearTo": "To",
+    "sort": "Sort",
+    "sorts": {
+      "popularity": "Most popular",
+      "newest": "Newest",
+      "oldest": "Oldest"
+    },
+    "pages": {
+      "movies": {
+        "title": "Movies",
+        "intro": "Movies in the catalog, without anime (which has its own page)."
+      },
+      "series": {
+        "title": "Series",
+        "intro": "Series in the catalog, without anime (which has its own page)."
+      },
+      "animes": {
+        "title": "Anime",
+        "intro": "Series, movies, OVAs and specials, with the release season."
+      },
+      "documentaries": {
+        "title": "Documentaries",
+        "intro": "Documentary movies and series."
+      },
+      "genres": {
+        "title": "Genres",
+        "empty": "No genres with titles for this profile.",
+        "all": "All genres"
+      }
+    }
   }
 }

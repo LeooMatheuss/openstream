@@ -1,5 +1,6 @@
 import type {
   AnilistFormat,
+  AnimeSeason,
   AnilistRelation,
   TitleFormat,
   TitleKind,
@@ -163,4 +164,18 @@ export function alternativeTitles(known: string[], candidates: string[]): string
     if (result.length >= 50) break;
   }
   return result;
+}
+
+/** Temporada de anime de uma data: inverno (jan–mar), primavera, verão e outono (out–dez). */
+export function currentAnimeSeason(date = new Date()): { season: AnimeSeason; year: number } {
+  const seasons: AnimeSeason[] = ['winter', 'spring', 'summer', 'fall'];
+  return { season: seasons[Math.floor(date.getUTCMonth() / 3)]!, year: date.getUTCFullYear() };
+}
+
+export function previousAnimeSeason(current: { season: AnimeSeason; year: number }) {
+  const seasons: AnimeSeason[] = ['winter', 'spring', 'summer', 'fall'];
+  const index = seasons.indexOf(current.season);
+  return index === 0
+    ? { season: 'fall' as const, year: current.year - 1 }
+    : { season: seasons[index - 1]!, year: current.year };
 }

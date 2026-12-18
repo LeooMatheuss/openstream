@@ -1,5 +1,7 @@
+import { currentAnimeSeason, previousAnimeSeason } from '../domain/anime.js';
+import { offerState, RECENTLY_REMOVED_DAYS } from '../domain/availability.js';
 import { Inject, Injectable } from '@nestjs/common';
-import type { ExpressionBuilder, SelectQueryBuilder } from 'kysely';
+import { sql, type ExpressionBuilder, type SelectQueryBuilder } from 'kysely';
 import { KYSELY, type Db } from '../../../platform/database/database.js';
 import type { Database, TitleKind } from '../../../platform/database/schema.js';
 import { Errors } from '../../../platform/http/problem.js';
@@ -26,7 +28,19 @@ export interface HomeRow {
   genreId: number | null;
   /** Título de referência da fileira (ex.: "Porque você assistiu …"). */
   sourceTitle: string | null;
+  /** Filtros da navegação que mostram a fileira inteira ("ver tudo"), quando há. */
+  filter?: HomeRowFilter | null;
   items: TitleCard[];
+}
+
+export interface HomeRowFilter {
+  providerId?: string;
+  originCountry?: string;
+  year?: number;
+  animeSeason?: string;
+  isAnime?: boolean;
+  sort?: 'newest' | 'popularity';
+  free?: boolean;
 }
 
 type TitlesQuery = SelectQueryBuilder<
@@ -45,6 +59,10 @@ type TitlesQuery = SelectQueryBuilder<
 const ROW_SIZE = 20;
 const MIN_VOTES_FOR_TOP = 50;
 const GENRE_ROWS = 5;
+/** Fileiras por serviço de streaming na home. */
+const PROVIDER_ROWS = 3;
+/** "Mais assistidos": perfis distintos na semana (não expõe o que poucas pessoas assistem). */
+export const MOST_WATCHED_MIN_PROFILES = 5;
 const today = () => new Date().toISOString().slice(0, 10);
 
 /** Leitura do catálogo para quem assiste. Todo resultado respeita o perfil ativo (classificação). */
@@ -81,6 +99,7 @@ export class CatalogQueryService {
         .select('o.title_id')
         .whereRef('o.title_id', '=', 't.id')
         .where('o.region', '=', this.sources.region)
+        .where('o.status', '=', 'available')
         .where('o.type', 'in', ['free', 'ads']),
     );
 
@@ -92,22 +111,118 @@ export class CatalogQueryService {
       title: string,
       query: TitlesQuery,
       genreId: number | null = null,
+      extra: { sourceTitle?: string; filter?: HomeRowFilter } = {},
     ) => {
       const items = await this.cards(await query.limit(ROW_SIZE).execute(), viewer);
-      if (items.length) rows.push({ key, title, genreId, sourceTitle: null, items });
+      if (items.length) {
+        rows.push({
+          key,
+          title,
+          genreId,
+          sourceTitle: extra.sourceTitle ?? null,
+          filter: extra.filter ?? null,
+          items,
+        });
+      }
     };
+    const offerIn =
+      (providerId: string) => (eb: ExpressionBuilder<Database & { t: Database['titles'] }, 't'>) =>
+        eb.exists(
+          eb
+            .selectFrom('title_offers as o')
+            .select('o.title_id')
+            .whereRef('o.title_id', '=', 't.id')
+            .where('o.provider_id', '=', providerId)
+            .where('o.region', '=', this.sources.region)
+            .where('o.status', '=', 'available'),
+        );
 
-    await add('trending', 'Em alta', this.visible(viewer).orderBy('t.popularity', 'desc'));
-    await add(
-      'free',
-      'Grátis para assistir',
-      this.visible(viewer).where(this.hasFreeOffer).orderBy('t.popularity', 'desc'),
-    );
+    await add('trending', 'Em alta', this.visible(viewer).orderBy('t.popularity', 'desc'), null, {
+      filter: { sort: 'popularity' },
+    });
+    // Mais assistidos aqui: só títulos vistos por pelo menos 5 perfis na semana (decisão C4).
+    const watched = await this.db
+      .selectFrom('playback_sessions')
+      .select(['title_id', (eb) => eb.fn.count<string>('profile_id').distinct().as('profiles')])
+      .where('started_at', '>', sql<Date>`now() - interval '7 days'`)
+      .groupBy('title_id')
+      .having((eb) => eb.fn.count('profile_id').distinct(), '>=', MOST_WATCHED_MIN_PROFILES)
+      .orderBy('profiles', 'desc')
+      .limit(ROW_SIZE)
+      .execute();
+    if (watched.length) {
+      const items = await this.cardsFor(
+        viewer,
+        watched.map((w) => w.title_id),
+      );
+      if (items.length) {
+        rows.push({
+          key: 'most_watched',
+          title: 'Mais assistidos no Open Stream',
+          genreId: null,
+          sourceTitle: null,
+          filter: null,
+          items,
+        });
+      }
+    }
     await add(
       'new',
       'Lançamentos',
       this.visible(viewer).where('t.release_date', '<=', today()).orderBy('t.release_date', 'desc'),
+      null,
+      { filter: { sort: 'newest' } },
     );
+    await add(
+      'free',
+      'Grátis para assistir',
+      this.visible(viewer).where(this.hasFreeOffer).orderBy('t.popularity', 'desc'),
+      null,
+      { filter: { free: true } },
+    );
+    // Animes da temporada atual (ou da anterior, no começo de uma temporada).
+    for (const season of [currentAnimeSeason(), previousAnimeSeason(currentAnimeSeason())]) {
+      const before = rows.length;
+      await add(
+        'anime_season',
+        'Animes da temporada',
+        this.visible(viewer)
+          .where('t.is_anime', '=', true)
+          .where('t.anime_season', '=', season.season)
+          .where('t.anime_season_year', '=', season.year)
+          .orderBy('t.popularity', 'desc'),
+        null,
+        {
+          sourceTitle: `${season.year}-${season.season}`,
+          filter: { isAnime: true, animeSeason: `${season.year}-${season.season}` },
+        },
+      );
+      if (rows.length > before) break;
+    }
+    // Serviços da região com mais títulos (assinatura) visíveis para o perfil.
+    const providers = await this.db
+      .selectFrom('title_offers as o')
+      .innerJoin('watch_providers as p', 'p.id', 'o.provider_id')
+      .select(['p.id', 'p.name', (eb) => eb.fn.count<string>('o.title_id').distinct().as('count')])
+      .where('o.region', '=', this.sources.region)
+      .where('o.status', '=', 'available')
+      .where('o.type', '=', 'flatrate')
+      .where('p.enabled', '=', true)
+      .where('o.title_id', 'in', this.visible(viewer).clearSelect().select('t.id'))
+      .groupBy(['p.id', 'p.name', 'p.display_priority'])
+      .orderBy('count', 'desc')
+      .orderBy('p.display_priority')
+      .limit(PROVIDER_ROWS)
+      .execute();
+    for (const provider of providers) {
+      await add(
+        `provider-${provider.id}`,
+        provider.name,
+        this.visible(viewer).where(offerIn(provider.id)).orderBy('t.popularity', 'desc'),
+        null,
+        { sourceTitle: provider.name, filter: { providerId: provider.id } },
+      );
+    }
     await add(
       'series',
       'Séries populares',
@@ -150,6 +265,37 @@ export class CatalogQueryService {
         genre.id,
       );
     }
+    // Produções do país da instância e lançamentos do ano.
+    const region = this.sources.region;
+    await add(
+      `country-${region}`,
+      `Produções do país (${region})`,
+      this.visible(viewer)
+        .where((eb) =>
+          eb.exists(
+            eb
+              .selectFrom('title_countries as c')
+              .select('c.title_id')
+              .whereRef('c.title_id', '=', 't.id')
+              .where('c.role', '=', 'origin')
+              .where('c.country', '=', region),
+          ),
+        )
+        .orderBy('t.popularity', 'desc'),
+      null,
+      { sourceTitle: region, filter: { originCountry: region } },
+    );
+    const year = new Date().getFullYear();
+    await add(
+      `year-${year}`,
+      `Lançados em ${year}`,
+      this.visible(viewer)
+        .where('t.release_year', '=', year)
+        .where('t.release_date', '<=', today())
+        .orderBy('t.popularity', 'desc'),
+      null,
+      { sourceTitle: String(year), filter: { year } },
+    );
     return rows;
   }
 
@@ -209,9 +355,13 @@ export class CatalogQueryService {
           'o.link',
           'o.source',
           'o.external_ref',
+          'o.status',
+          'o.checked_at',
+          'o.status_changed_at',
         ])
         .where('o.title_id', '=', id)
         .where('o.region', '=', this.sources.region)
+        .where('p.enabled', '=', true)
         .orderBy('p.display_priority')
         .execute(),
       this.db
@@ -225,22 +375,60 @@ export class CatalogQueryService {
     const img = (ref: string | null, size: Parameters<typeof imageUrl>[1]) =>
       imageUrl(ref, size, this.sources.images);
 
-    // Ofertas comerciais (via TMDB/JustWatch) agrupadas por serviço.
+    // Ofertas comerciais (via TMDB/JustWatch) agrupadas por serviço, com o estado (ADR 0038).
+    const now = new Date();
     const providers = new Map<
       string,
-      { id: string; name: string; logoUrl: string | null; types: string[] }
+      {
+        id: string;
+        name: string;
+        logoUrl: string | null;
+        types: string[];
+        state: 'available' | 'unconfirmed';
+        checkedAt: string;
+      }
     >();
     let watchLink: string | null = null;
-    for (const o of offers.filter((o) => o.source === 'tmdb')) {
+    const tmdbOffers = offers.filter((o) => o.source === 'tmdb');
+    for (const o of tmdbOffers.filter((o) => o.status === 'available')) {
       watchLink = o.link;
       const entry = providers.get(o.provider_id) ?? {
         id: o.provider_id,
         name: o.name,
         logoUrl: img(o.logo_ref, 'logo'),
         types: [],
+        state: 'available' as const,
+        checkedAt: o.checked_at.toISOString(),
       };
       if (!entry.types.includes(o.type)) entry.types.push(o.type);
+      // O serviço fica com a verificação mais antiga das suas ofertas.
+      if (o.checked_at.toISOString() < entry.checkedAt)
+        entry.checkedAt = o.checked_at.toISOString();
+      entry.state =
+        offerState('available', new Date(entry.checkedAt), now) === 'unconfirmed'
+          ? 'unconfirmed'
+          : 'available';
       providers.set(o.provider_id, entry);
+    }
+    // Saiu do serviço nos últimos 30 dias (e não tem outra oferta nele).
+    const removedSince = now.getTime() - RECENTLY_REMOVED_DAYS * 24 * 60 * 60 * 1000;
+    const recentlyRemoved = new Map<
+      string,
+      { id: string; name: string; logoUrl: string | null; removedAt: string }
+    >();
+    for (const o of tmdbOffers) {
+      if (o.status !== 'unavailable' || providers.has(o.provider_id)) continue;
+      if (o.status_changed_at.getTime() < removedSince) continue;
+      const previous = recentlyRemoved.get(o.provider_id);
+      const removedAt = o.status_changed_at.toISOString();
+      if (!previous || removedAt > previous.removedAt) {
+        recentlyRemoved.set(o.provider_id, {
+          id: o.provider_id,
+          name: o.name,
+          logoUrl: img(o.logo_ref, 'logo'),
+          removedAt,
+        });
+      }
     }
     const archiveMeta = new Map(
       externalIds
@@ -324,7 +512,9 @@ export class CatalogQueryService {
       watch: {
         region: this.sources.region,
         link: watchLink,
+        checkedAt: t.offers_checked_at?.toISOString() ?? null,
         providers: [...providers.values()],
+        recentlyRemoved: [...recentlyRemoved.values()],
         archive,
       },
       externalLinks: externalIds.flatMap((e) => {
@@ -680,9 +870,11 @@ export class CatalogQueryService {
             .selectFrom('title_offers as o')
             .select('o.title_id')
             .whereRef('o.provider_id', '=', 'p.id')
-            .where('o.region', '=', this.sources.region),
+            .where('o.region', '=', this.sources.region)
+            .where('o.status', '=', 'available'),
         ),
       )
+      .where('p.enabled', '=', true)
       .orderBy('p.display_priority')
       .orderBy('p.name')
       .execute();
@@ -740,6 +932,7 @@ export class CatalogQueryService {
         .distinct()
         .where('title_id', 'in', ids)
         .where('region', '=', this.sources.region)
+        .where('status', '=', 'available')
         .where('type', 'in', ['free', 'ads'])
         .execute(),
     ]);

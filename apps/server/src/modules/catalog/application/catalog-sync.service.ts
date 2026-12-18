@@ -38,6 +38,7 @@ export const MANUAL_SYNCS = {
   'internet-archive': CATALOG_JOBS.archiveSync,
   wikidata: CATALOG_JOBS.wikidataEnrich,
   anilist: ANIME_JOBS.enrich,
+  offers: 'catalog.offers.check',
   'search-reindex': CATALOG_JOBS.searchReindex,
 } as const;
 export type ManualSync = keyof typeof MANUAL_SYNCS;
@@ -199,7 +200,13 @@ export class CatalogSyncService {
             oc.column('id').doUpdateSet((eb) => ({
               name: eb.ref('excluded.name'),
               logo_ref: eb.ref('excluded.logo_ref'),
-              display_priority: eb.ref('excluded.display_priority'),
+              // Ordem decidida no painel prevalece (ADR 0038).
+              display_priority: eb
+                .case()
+                .when('watch_providers.priority_curated', '=', true)
+                .then(eb.ref('watch_providers.display_priority'))
+                .else(eb.ref('excluded.display_priority'))
+                .end(),
             })),
           )
           .execute();

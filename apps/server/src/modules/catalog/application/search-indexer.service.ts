@@ -22,6 +22,11 @@ export interface TitleDocument {
   otherTitles: string[];
   overview: string | null;
   year: number | null;
+  /** Data de lançamento como número (`20240405`), para ordenar por novidade (Fase 13). */
+  releaseDate: number | null;
+  /** País de origem (ISO 3166-1) e idioma original, para os filtros de navegação. */
+  originCountries: string[];
+  originalLanguage: string | null;
   genreIds: number[];
   genres: string[];
   /** Ausente quando o título não tem classificação (fica fora dos perfis com limite). */
@@ -55,11 +60,14 @@ export const TITLES_INDEX_SETTINGS = {
     'animeSeasonYear',
     'genreIds',
     'year',
+    'releaseDate',
+    'originCountries',
+    'originalLanguage',
     'maturityAge',
     'providerIds',
     'free',
   ],
-  sortableAttributes: ['popularity', 'year'],
+  sortableAttributes: ['popularity', 'year', 'releaseDate'],
   rankingRules: ['words', 'typo', 'proximity', 'attribute', 'sort', 'exactness', 'popularity:desc'],
   typoTolerance: { minWordSizeForTypos: { oneTypo: 4, twoTypos: 8 } },
   pagination: { maxTotalHits: 2000 },
@@ -127,6 +135,8 @@ export class SearchIndexer {
         't.kind',
         't.original_title',
         't.release_year',
+        't.release_date',
+        't.original_language',
         't.maturity_rating_id',
         't.popularity',
         't.poster_ref',
@@ -144,7 +154,7 @@ export class SearchIndexer {
     if (!titles.length) return [];
     const found = titles.map((t) => t.id);
 
-    const [localizations, genres, offers, people, tags] = await Promise.all([
+    const [localizations, genres, offers, people, tags, countries] = await Promise.all([
       this.db
         .selectFrom('title_localizations')
         .select(['title_id', 'locale', 'title', 'overview'])
@@ -157,10 +167,13 @@ export class SearchIndexer {
         .where('tg.title_id', 'in', found)
         .execute(),
       this.db
-        .selectFrom('title_offers')
-        .select(['title_id', 'provider_id', 'type'])
-        .where('title_id', 'in', found)
-        .where('region', '=', this.sources.region)
+        .selectFrom('title_offers as o')
+        .innerJoin('watch_providers as p', 'p.id', 'o.provider_id')
+        .select(['o.title_id', 'o.provider_id', 'o.type'])
+        .where('o.title_id', 'in', found)
+        .where('o.region', '=', this.sources.region)
+        .where('o.status', '=', 'available')
+        .where('p.enabled', '=', true)
         .execute(),
       this.db
         .selectFrom('title_credits as c')
@@ -186,6 +199,12 @@ export class SearchIndexer {
         .select(['tt.title_id', 'l.name'])
         .where('tt.title_id', 'in', found)
         .execute(),
+      this.db
+        .selectFrom('title_countries')
+        .select(['title_id', 'country'])
+        .where('title_id', 'in', found)
+        .where('role', '=', 'origin')
+        .execute(),
     ]);
     const group = <T extends { title_id: string }>(rows: T[]) => {
       const map = new Map<string, T[]>();
@@ -197,6 +216,7 @@ export class SearchIndexer {
     const offersByTitle = group(offers);
     const peopleByTitle = group(people);
     const tagsByTitle = group(tags);
+    const countriesByTitle = group(countries);
 
     return titles.map((t) => {
       const locs = locByTitle.get(t.id) ?? [];
@@ -219,6 +239,11 @@ export class SearchIndexer {
         ),
         overview: main?.overview?.slice(0, 500) ?? null,
         year: t.release_year,
+        releaseDate: t.release_date
+          ? Number(String(t.release_date).slice(0, 10).replaceAll('-', ''))
+          : null,
+        originCountries: (countriesByTitle.get(t.id) ?? []).map((c) => c.country),
+        originalLanguage: t.original_language,
         genreIds: titleGenres.map((g) => g.id),
         genres: titleGenres.map((g) => g.name),
         ...(t.min_age !== null ? { maturityAge: t.min_age } : {}),

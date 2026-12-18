@@ -13,6 +13,7 @@ import { AuditService } from './modules/audit/audit.service.js';
 import { CatalogCoreModule } from './modules/catalog/catalog.module.js';
 import { CatalogSyncService } from './modules/catalog/application/catalog-sync.service.js';
 import { AnimeSyncService } from './modules/catalog/application/anime-sync.service.js';
+import { OfferCheckService } from './modules/catalog/application/offer-check.service.js';
 import {
   SearchIndexer,
   SearchIndexOutboxHandler,
@@ -215,26 +216,41 @@ export class WorkerModule {
         },
         {
           provide: JOB_HANDLERS,
-          inject: [CatalogSyncService, AnimeSyncService, MediaProcessor, StatsRollup, APP_CONFIG],
+          inject: [
+            CatalogSyncService,
+            AnimeSyncService,
+            OfferCheckService,
+            MediaProcessor,
+            StatsRollup,
+            APP_CONFIG,
+          ],
           useFactory: (
             sync: CatalogSyncService,
             anime: AnimeSyncService,
+            offers: OfferCheckService,
             media: MediaProcessor,
             stats: StatsRollup,
             cfg: AppConfig,
           ): JobHandler[] => [
             ...sync.handlers(cfg.CATALOG_TMDB_LIST_PAGES, cfg.CATALOG_IA_MAX_ITEMS),
             ...anime.handlers(),
+            ...offers.handlers(cfg.CATALOG_OFFER_CHECKS_PER_RUN),
             ...media.handlers(),
             ...stats.handlers(),
           ],
         },
         {
           provide: RECURRING_JOBS,
-          inject: [CatalogSyncService, AnimeSyncService, StatsRollup],
-          useFactory: (sync: CatalogSyncService, anime: AnimeSyncService, stats: StatsRollup) => [
+          inject: [CatalogSyncService, AnimeSyncService, OfferCheckService, StatsRollup],
+          useFactory: (
+            sync: CatalogSyncService,
+            anime: AnimeSyncService,
+            offers: OfferCheckService,
+            stats: StatsRollup,
+          ) => [
             ...sync.recurring(),
             ...anime.recurring(),
+            ...offers.recurring(),
             ...stats.recurring(),
           ],
         },

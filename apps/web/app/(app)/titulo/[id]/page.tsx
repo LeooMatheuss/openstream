@@ -543,7 +543,9 @@ function TitleActions({ titleId }: { titleId: string }) {
 
 function WatchSection({ watch }: { watch: Detail['watch'] }) {
   const tr = useTranslations('title');
+  const format = useFormatter();
   const hasOffers = watch.providers.length > 0 || watch.archive.length > 0;
+  const date = (value: string) => format.dateTime(new Date(value), { dateStyle: 'short' });
   return (
     <section aria-labelledby="onde-assistir" className="space-y-4">
       <h2 id="onde-assistir" className="text-lg font-semibold">
@@ -594,13 +596,28 @@ function WatchSection({ watch }: { watch: Detail['watch'] }) {
                         .map((type) => (tr.has(`offers.${type}`) ? tr(`offers.${type}`) : type))
                         .join(' · ')}
                     </span>
+                    {p.state === 'unconfirmed' && (
+                      <span className="block text-xs text-warning">
+                        {tr('unconfirmed', { date: date(p.checkedAt) })}
+                      </span>
+                    )}
                   </span>
                 </a>
               </li>
             ))}
           </ul>
-          <p className="text-xs text-muted">{tr('offersNote')}</p>
+          <p className="text-xs text-muted">
+            {tr('offersNote')}
+            {watch.checkedAt && <> {tr('checkedAt', { date: date(watch.checkedAt) })}</>}
+          </p>
         </div>
+      )}
+      {watch.recentlyRemoved.length > 0 && (
+        <ul className="space-y-1 text-sm text-muted" aria-label={tr('recentlyRemoved')}>
+          {watch.recentlyRemoved.map((r) => (
+            <li key={r.id}>{tr('leftProvider', { provider: r.name, date: date(r.removedAt) })}</li>
+          ))}
+        </ul>
       )}
     </section>
   );

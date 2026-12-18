@@ -184,6 +184,36 @@ describe('Internet Archive', () => {
   });
 });
 
+describe('TMDB: ofertas', () => {
+  it('lê só a região da instância e exige link https', () => {
+    const offers = tmdb.mapOffers({
+      results: {
+        BR: {
+          link: 'https://www.themoviedb.org/movie/1/watch?locale=BR',
+          flatrate: [
+            { provider_id: 8, provider_name: 'Netflix', logo_path: '/n.jpg', display_priority: 1 },
+          ],
+          ads: [{ provider_id: 9, provider_name: 'Tubi', logo_path: null, display_priority: 9 }],
+        },
+        US: {
+          link: 'https://www.themoviedb.org/movie/1/watch?locale=US',
+          buy: [
+            { provider_id: 2, provider_name: 'Apple TV', logo_path: null, display_priority: 3 },
+          ],
+        },
+      },
+    });
+    expect(offers.map((o) => [o.provider.id, o.type])).toEqual([
+      ['tmdb-8', 'flatrate'],
+      ['tmdb-9', 'ads'],
+    ]);
+    expect(tmdb.mapOffers({ results: { BR: { link: 'http://inseguro', flatrate: [] } } })).toEqual(
+      [],
+    );
+    expect(tmdb.mapOffers(undefined)).toEqual([]);
+  });
+});
+
 describe('Wikidata', () => {
   it('agrupa as situações de direitos por título (resposta real gravada)', () => {
     const result = parseWikidataBindings(fixture('wikidata-movies.json'));

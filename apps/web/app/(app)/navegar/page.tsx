@@ -2,11 +2,12 @@
 
 import { unwrap, type Schemas } from '@openstream/api-client';
 import { Alert, Spinner } from '@openstream/ui';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useState } from 'react';
 import { Poster, TitleRow } from '@/components/title-card';
 import { api } from '@/lib/api';
+import { rowBrowseHref } from '@/lib/browse';
 import { useGenreName } from '@/lib/genres';
 import { useCatalog } from '@/lib/use-catalog';
 
@@ -23,11 +24,21 @@ const KNOWN_ROWS = [
   'new',
   'series',
   'top',
+  'most_watched',
 ];
 
 export default function HomePage() {
   const t = useTranslations('home');
+  const tt = useTranslations('title');
+  const locale = useLocale();
   const genreName = useGenreName();
+  const countryName = (code: string) => {
+    try {
+      return new Intl.DisplayNames([locale], { type: 'region' }).of(code) ?? code;
+    } catch {
+      return code;
+    }
+  };
   const home = useCatalog(() => unwrap(api.GET('/v1/catalog/home')), []);
 
   if (home.status === 'loading') return <Spinner />;
@@ -50,6 +61,16 @@ export default function HomePage() {
     if (row.key === 'because-watched' && row.sourceTitle)
       return t('rows.becauseWatched', { title: row.sourceTitle });
     if (KNOWN_ROWS.includes(row.key)) return t(`rows.${row.key}`);
+    if (row.key === 'anime_season' && row.sourceTitle) {
+      const [year, season] = row.sourceTitle.split('-');
+      return t('rows.animeSeason', { season: tt(`animeSeasons.${season}`), year: Number(year) });
+    }
+    if (row.key.startsWith('provider-') && row.sourceTitle)
+      return t('rows.onProvider', { provider: row.sourceTitle });
+    if (row.key.startsWith('country-') && row.sourceTitle)
+      return t('rows.fromCountry', { country: countryName(row.sourceTitle) });
+    if (row.key.startsWith('year-') && row.sourceTitle)
+      return t('rows.releasedIn', { year: row.sourceTitle });
     if (row.genreId) return genreName(row.genreId, row.title);
     return row.title;
   };
@@ -65,14 +86,12 @@ export default function HomePage() {
           items={row.items}
           moreHref={
             row.genreId
-              ? `/buscar?genreId=${row.genreId}`
-              : row.key === 'free'
-                ? '/buscar?free=true'
-                : row.key === 'series'
-                  ? '/buscar?kind=series'
-                  : row.key === 'my-list'
-                    ? '/minha-lista'
-                    : undefined
+              ? `/generos/${row.genreId}`
+              : row.key === 'series'
+                ? '/series'
+                : row.key === 'my-list'
+                  ? '/minha-lista'
+                  : rowBrowseHref(row.filter)
           }
         />
       ))}

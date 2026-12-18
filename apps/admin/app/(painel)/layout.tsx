@@ -18,6 +18,7 @@ const NAV = [
   { href: '/franquias', label: 'Franquias', permission: 'catalog.read' },
   { href: '/colecoes', label: 'Coleções', permission: 'catalog.read' },
   { href: '/tags', label: 'Tags', permission: 'catalog.read' },
+  { href: '/provedores', label: 'Provedores', permission: 'catalog.read' },
   { href: '/revisao', label: 'Revisão do acervo', permission: 'catalog.read' },
   { href: '/sincronizacao', label: 'Sincronização', permission: 'catalog.read' },
   { href: '/licencas', label: 'Licenças', permission: 'licenses.read' },

@@ -178,6 +178,32 @@ Painel (`catalog.read` para ler, `catalog.manage` para mudar; [ADR 0037](adr/003
   `attributesCurated`. Relação removida pelo painel não volta pelo AniList.
 - `admin/catalog/sync` (POST `{ kind: "anilist" }`) roda a sincronização do AniList.
 
+## Endpoints da Fase 13 (disponibilidade e navegação)
+
+Quem assiste ([ADR 0038](adr/0038-disponibilidade-e-navegacao.md)):
+
+- `titles/:id`: `watch.checkedAt` (última verificação), cada serviço com `state` (`available` |
+  `unconfirmed`, sem confirmação há mais de 14 dias) e `checkedAt`, e `watch.recentlyRemoved` (serviços de
+  que o título saiu nos últimos 30 dias, com `removedAt`). Serviços ocultos no painel não aparecem.
+- `search`: novos filtros `isAnime`, `format`, `originCountry` (ISO 3166-1, ex. `JP`),
+  `originalLanguage` (ISO 639-1, ex. `ja`), `animeSeason` (`2024-spring`) e `sort`
+  (`relevance|popularity|newest|oldest`). Com `facets=true`, a resposta traz `facets.originCountries`,
+  `facets.originalLanguages` e `facets.animeSeasons` (`{ value, count }`). Valores fora do formato
+  respondem 400.
+- `catalog/home`: fileiras `trending`, `most_watched` (só com 5 perfis ou mais em 7 dias), `new`,
+  `anime_season`, `provider-<id>`, `country-<região>` e `year-<ano>`; cada fileira pode trazer `filter`
+  (os filtros da busca que a reproduzem, para o "ver tudo").
+
+Painel (`catalog.read` para ler, `catalog.manage` para mudar):
+
+- `admin/catalog/providers` (GET: serviços da região com o número de títulos disponíveis) e
+  `admin/catalog/providers/:id` (PATCH `{ enabled?, displayPriority? }`; `displayPriority: null` volta à
+  ordem do TMDB).
+- `admin/catalog/titles/:id/availability` (GET: ofertas com estado, histórico e `canCheck`) e
+  `…/availability/check` (POST, 30 por minuto; `TMDB_NOT_CONFIGURED` ou `NOT_FROM_TMDB`, 409;
+  `TMDB_FAILED`, 400).
+- `admin/catalog/sync` aceita `{ kind: "offers" }` (reverificação de "onde assistir").
+
 ## Endpoints da Fase 6
 
 Quem assiste (perfil escolhido): `reports` (POST `{ titleId, reason, details? }`; repetir uma

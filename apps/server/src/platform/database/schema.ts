@@ -224,6 +224,8 @@ export interface TitlesTable {
   attributes_curated: Generated<boolean>;
   /** Tags decididas no painel: o AniList não acrescenta nem tira tags deste título. */
   tags_curated: Generated<boolean>;
+  /** Última verificação das ofertas de "onde assistir" (Fase 13). */
+  offers_checked_at: Date | null;
   last_synced_at: Date | null;
   wikidata_checked_at: Date | null;
   created_at: CreatedAt;
@@ -299,7 +301,13 @@ export interface WatchProvidersTable {
   name: string;
   logo_ref: string | null;
   display_priority: Generated<number>;
+  /** Exibição no site (Fase 13): desligado, o provedor some de "onde assistir", filtros e home. */
+  enabled: Generated<boolean>;
+  /** Ordem decidida no painel: a sincronização com o TMDB não muda mais. */
+  priority_curated: Generated<boolean>;
 }
+
+export type OfferStatus = 'available' | 'unavailable';
 
 export interface TitleOffersTable {
   title_id: string;
@@ -310,6 +318,21 @@ export interface TitleOffersTable {
   source: 'tmdb' | 'internet_archive';
   external_ref: Generated<string>;
   updated_at: Generated<Date>;
+  // Fase 13 (ADR 0038)
+  status: Generated<OfferStatus>;
+  /** Última verificação na fonte (a oferta estava como diz `status`). */
+  checked_at: Generated<Date>;
+  status_changed_at: Generated<Date>;
+}
+
+export interface TitleOfferHistoryTable {
+  id: Generated<string>;
+  title_id: string;
+  provider_id: string;
+  region: string;
+  type: OfferType;
+  change: 'added' | 'removed';
+  at: Generated<Date>;
 }
 
 export interface SyncRunsTable {
@@ -739,6 +762,7 @@ export interface Database {
   title_credits: TitleCreditsTable;
   watch_providers: WatchProvidersTable;
   title_offers: TitleOffersTable;
+  title_offer_history: TitleOfferHistoryTable;
   sync_runs: SyncRunsTable;
   match_candidates: MatchCandidatesTable;
   licenses: LicensesTable;

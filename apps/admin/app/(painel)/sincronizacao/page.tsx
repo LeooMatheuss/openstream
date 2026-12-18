@@ -39,6 +39,13 @@ const SYNCS: { kind: Kind; label: string; description: string; tmdb?: boolean }[
     description: 'Liga animes novos e atualiza temporadas, estúdios e vozes (a cada 6 horas).',
   },
   {
+    kind: 'offers',
+    label: 'Onde assistir',
+    description:
+      'Reverifica no TMDB as ofertas mais antigas, começando pelos títulos mais procurados (a cada hora).',
+    tmdb: true,
+  },
+  {
     kind: 'search-reindex',
     label: 'Reindexar busca',
     description: 'Recria o índice do Meilisearch a partir do banco.',

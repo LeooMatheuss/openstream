@@ -7,16 +7,11 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useCallback, useEffect, useState, type FormEvent } from 'react';
 import { TitleGrid } from '@/components/title-card';
 import { api } from '@/lib/api';
-import { useGenreName } from '@/lib/genres';
+import { BrowseFilterBar } from '@/components/browse-filters';
+import { browseParams, readBrowseFilters, searchQuery, type BrowseFilters } from '@/lib/browse';
 import { useCatalog } from '@/lib/use-catalog';
 
-type Filters = {
-  q: string;
-  kind: '' | 'movie' | 'series';
-  genreId: string;
-  providerId: string;
-  free: boolean;
-};
+type Filters = BrowseFilters & { q: string };
 
 const PAGE_SIZE = 24;
 
@@ -29,19 +24,12 @@ export default function SearchPage() {
 }
 
 function readFilters(params: URLSearchParams): Filters {
-  const kind = params.get('kind');
-  return {
-    q: params.get('q') ?? '',
-    kind: kind === 'movie' || kind === 'series' ? kind : '',
-    genreId: params.get('genreId') ?? '',
-    providerId: params.get('providerId') ?? '',
-    free: params.get('free') === 'true',
-  };
+  return { ...readBrowseFilters(params), q: params.get('q') ?? '' };
 }
 
 function Search() {
   const t = useTranslations('search');
-  const genreName = useGenreName();
+  const tb = useTranslations('browse');
   const params = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
@@ -57,38 +45,29 @@ function Search() {
     setItems([]);
   }, [key]);
 
-  const options = useCatalog(
-    () => Promise.all([unwrap(api.GET('/v1/genres')), unwrap(api.GET('/v1/watch-providers'))]),
-    [],
-  );
+  const [facets, setFacets] = useState<Schemas['SearchFacetsDto'] | undefined>(undefined);
   const result = useCatalog(async () => {
     const data = await unwrap(
       api.GET('/v1/search', {
         params: {
           query: {
             ...(applied.q ? { q: applied.q } : {}),
-            ...(applied.kind ? { kind: applied.kind } : {}),
-            ...(applied.genreId ? { genreId: Number(applied.genreId) } : {}),
-            ...(applied.providerId ? { providerId: applied.providerId } : {}),
-            ...(applied.free ? { free: true } : {}),
+            ...searchQuery(applied),
+            ...(page === 1 ? { facets: true } : {}),
             page,
             pageSize: PAGE_SIZE,
           },
         },
       }),
     );
+    if (data.facets) setFacets(data.facets);
     setItems((current) => (page === 1 ? data.items : [...current, ...data.items]));
     return data;
   }, [key, page]);
 
   function update(next: Partial<Filters>) {
-    const merged = { ...applied, ...next };
-    const query = new URLSearchParams();
-    if (merged.q) query.set('q', merged.q);
-    if (merged.kind) query.set('kind', merged.kind);
-    if (merged.genreId) query.set('genreId', merged.genreId);
-    if (merged.providerId) query.set('providerId', merged.providerId);
-    if (merged.free) query.set('free', 'true');
+    const { q, ...filters } = { ...applied, ...next };
+    const query = browseParams(filters, q ? { q } : {});
     router.replace(`${pathname}${query.size ? `?${query}` : ''}`);
   }
 
@@ -117,9 +96,6 @@ function Search() {
     setRecent([]);
     await api.DELETE('/v1/me/search-history');
   }
-
-  const select = 'rounded-lg border border-border bg-surface px-3 py-2 text-sm';
-  const [genres, providers] = options.status === 'ready' ? options.data : [[], []];
 
   return (
     <div className="space-y-8">
@@ -181,62 +157,13 @@ function Search() {
         </section>
       )}
 
-      <fieldset className="flex flex-wrap items-center gap-3">
-        <legend className="sr-only">{t('filters')}</legend>
-        <label className="sr-only" htmlFor="tipo">
-          {t('kind')}
-        </label>
-        <select
-          id="tipo"
-          className={select}
-          value={applied.kind}
-          onChange={(e) => update({ kind: e.target.value as Filters['kind'] })}
-        >
-          <option value="">{t('allKinds')}</option>
-          <option value="movie">{t('movies')}</option>
-          <option value="series">{t('series')}</option>
-        </select>
-        <label className="sr-only" htmlFor="genero">
-          {t('genre')}
-        </label>
-        <select
-          id="genero"
-          className={select}
-          value={applied.genreId}
-          onChange={(e) => update({ genreId: e.target.value })}
-        >
-          <option value="">{t('allGenres')}</option>
-          {genres.map((g) => (
-            <option key={g.id} value={String(g.id)}>
-              {genreName(g.id, g.name)}
-            </option>
-          ))}
-        </select>
-        <label className="sr-only" htmlFor="servico">
-          {t('provider')}
-        </label>
-        <select
-          id="servico"
-          className={select}
-          value={applied.providerId}
-          onChange={(e) => update({ providerId: e.target.value })}
-        >
-          <option value="">{t('allProviders')}</option>
-          {providers.map((p) => (
-            <option key={p.id} value={p.id}>
-              {p.name}
-            </option>
-          ))}
-        </select>
-        <label className="flex items-center gap-2 text-sm">
-          <input
-            type="checkbox"
-            checked={applied.free}
-            onChange={(e) => update({ free: e.target.checked })}
-          />
-          {t('freeOnly')}
-        </label>
-      </fieldset>
+      <BrowseFilterBar
+        value={applied}
+        onChange={update}
+        show={{ kind: true, genre: true }}
+        facets={facets}
+        defaultSortLabel={applied.q ? t('relevance') : tb('sorts.popularity')}
+      />
 
       {result.status === 'error' && <Alert tone="error">{result.message}</Alert>}
       {result.status === 'ready' && (

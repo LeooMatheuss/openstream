@@ -76,6 +76,10 @@ As migrations são reversíveis (`node dist/cli.js migrate:down` desfaz a últim
 desfaça as migrations novas **com a versão nova ainda em uso** e só então faça o checkout da anterior.
 Se algo der errado no meio, restaure a cópia feita antes da atualização (abaixo).
 
+Versões que acrescentam campos ao índice de busca pedem uma reindexação depois de subir (a Fase 13 é uma
+delas: filtros por país, idioma e "mais recentes"):
+`docker compose run --rm --no-deps api node dist/cli.js search:reindex`.
+
 A Fase 10 tira a TV ao vivo ([ADR 0034](adr/0034-plataforma-somente-sob-demanda.md)): a migration
 `0009_remove_live` apaga canais, guias e as licenças, sessões e denúncias deles, e desfazê-la não os traz
 de volta — o backup antes de atualizar é a única cópia. Depois de atualizar, `MEDIAMTX_SECRET` pode sair do

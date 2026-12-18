@@ -102,6 +102,21 @@ No anime:
 As decisões ficam na auditoria (`catalog.anime_linked`, `catalog.anime_unlinked`,
 `catalog.anime_season_changed`, `catalog.anime_match_rejected`, `catalog.anime_refreshed`).
 
+## Provedores e "onde assistir"
+
+A página **Provedores** lista os serviços da região da instância (`CATALOG_REGION`) com quantos títulos
+estão disponíveis em cada um. **Ocultar** tira o serviço do site, da busca e dos filtros sem apagar os
+dados (útil para um serviço que fechou ou que não quer divulgar); **Exibir** traz de volta. **Ordem**
+fixa a posição do serviço nas listas; a sincronização do TMDB passa a respeitar essa ordem (deixe vazio
+para voltar à do TMDB).
+
+Na ficha do título, o quadro **Onde assistir** mostra cada oferta com o estado (Disponível, Não
+confirmada — sem confirmação há mais de 14 dias — ou Indisponível), desde quando está assim, a última
+verificação e o histórico de entradas e saídas. **Verificar agora** consulta o TMDB na hora (títulos do
+TMDB, até 30 por minuto). O worker reverifica sozinho de hora em hora: títulos procurados (populares, em
+listas ou assistidos no último mês) a cada dia, os demais a cada 7 dias
+([ADR 0038](adr/0038-disponibilidade-e-navegacao.md)).
+
 ## Revisão do acervo
 
 Itens do Internet Archive que a deduplicação não ligou sozinha. Para cada item, confira título, ano e licença:
@@ -117,7 +132,7 @@ plataforma antes da revisão de licença (Fase 3). Decisões ficam na auditoria 
 ## Sincronização
 
 O worker executa sozinho: listas e alterações do TMDB e listas de referência diariamente, Wikidata
-diariamente, Internet Archive semanalmente e AniList a cada 6 horas (até 25 animes novos e 30
+diariamente, Internet Archive semanalmente AniList a cada 6 horas e "Onde assistir" a cada hora (reverificação das ofertas) (até 25 animes novos e 30
 atualizações por vez, por causa do limite de 30 consultas por minuto do AniList). "Executar agora" enfileira uma execução extra (cada tipo no
 máximo uma vez por minuto). A página mostra a fila, as execuções recentes com estatísticas e as falhas
 com a mensagem de erro. Sem `TMDB_API_TOKEN`, as sincronizações do TMDB ficam desligadas; com `ANILIST_ENABLED=false`, a do AniList.

@@ -2,7 +2,7 @@ import type { TitleKind } from '../../../platform/database/schema.js';
 import { tmdbRef } from '../domain/images.js';
 import type { ImportedCollection, ImportedTitle } from '../domain/imported-title.js';
 import { strictestRating } from '../domain/maturity.js';
-import { HttpJsonClient } from './http-client.js';
+import { ExternalApiError, HttpJsonClient } from './http-client.js';
 
 // ---------- Formato das respostas usadas (subconjunto da API v3) ----------
 
@@ -409,7 +409,48 @@ export class TmdbClient {
     );
   }
 
+  /**
+   * Só as ofertas de "onde assistir" de um título, na região da instância (reverificação, Fase 13).
+   * `null` quando o título não existe mais no TMDB.
+   */
+  async fetchOffers(kind: TitleKind, id: number): Promise<ImportedTitle['offers'] | null> {
+    try {
+      return this.mapOffers(
+        await this.http.get<{ results?: Record<string, TmdbRegionProviders> }>(
+          this.url(`/${tmdbPath(kind)}/${id}/watch/providers`),
+        ),
+      );
+    } catch (error) {
+      if (error instanceof ExternalApiError && error.status === 404) return null;
+      throw error;
+    }
+  }
+
   // ---------- Mapeamento para o formato interno ----------
+
+  /** Ofertas da região da instância. O TMDB (dados da JustWatch) dá um link por região, não por serviço. */
+  mapOffers(
+    providers: { results?: Record<string, TmdbRegionProviders> } | undefined,
+  ): ImportedTitle['offers'] {
+    const region = providers?.results?.[this.options.region];
+    const offers: ImportedTitle['offers'] = [];
+    if (!region?.link?.startsWith('https://')) return offers;
+    for (const type of ['flatrate', 'free', 'ads', 'rent', 'buy'] as const) {
+      for (const p of region[type] ?? []) {
+        offers.push({
+          provider: {
+            id: `tmdb-${p.provider_id}`,
+            name: p.provider_name,
+            logoRef: tmdbRef(p.logo_path),
+            displayPriority: p.display_priority,
+          },
+          type,
+          link: region.link,
+        });
+      }
+    }
+    return offers;
+  }
 
   mapMovie(movie: TmdbMovie, collection: ImportedCollection | null = null): ImportedTitle {
     const certifications = (movie.release_dates?.results ?? [])
@@ -578,24 +619,7 @@ export class TmdbClient {
         order: 100 + index,
       }));
 
-    const region = item['watch/providers']?.results?.[this.options.region];
-    const offers: ImportedTitle['offers'] = [];
-    if (region?.link?.startsWith('https://')) {
-      for (const type of ['flatrate', 'free', 'ads', 'rent', 'buy'] as const) {
-        for (const p of region[type] ?? []) {
-          offers.push({
-            provider: {
-              id: `tmdb-${p.provider_id}`,
-              name: p.provider_name,
-              logoRef: tmdbRef(p.logo_path),
-              displayPriority: p.display_priority,
-            },
-            type,
-            link: region.link,
-          });
-        }
-      }
-    }
+    const offers = this.mapOffers(item['watch/providers']);
 
     return {
       kind,

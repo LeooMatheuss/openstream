@@ -10,6 +10,11 @@ import { selectedProfile } from '@/lib/profile';
 
 const LINKS = [
   { href: '/navegar', key: 'home' },
+  { href: '/filmes', key: 'movies' },
+  { href: '/series', key: 'series' },
+  { href: '/animes', key: 'animes' },
+  { href: '/documentarios', key: 'documentaries' },
+  { href: '/generos', key: 'genres' },
   { href: '/buscar', key: 'search' },
   { href: '/minha-lista', key: 'myList' },
   { href: '/historico', key: 'history' },
