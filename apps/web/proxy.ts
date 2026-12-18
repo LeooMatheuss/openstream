@@ -13,7 +13,6 @@ const PROTECTED = [
   '/assistir',
   '/minha-lista',
   '/historico',
-  '/ao-vivo',
 ];
 const GUEST_ONLY = ['/entrar', '/cadastro'];
 

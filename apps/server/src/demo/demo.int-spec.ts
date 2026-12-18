@@ -12,17 +12,12 @@ import { CatalogSyncService } from '../modules/catalog/application/catalog-sync.
 import { MediaProcessor } from '../modules/media/application/media-processor.js';
 import { ObjectStorage } from '../platform/storage/object-storage.js';
 import { FIXTURE_IDS, removeTestData } from '../maintenance/test-data.js';
-import { DEMO_CHANNEL, DEMO_FILMS } from './demo-catalog.js';
+import { DEMO_FILMS } from './demo-catalog.js';
 import { demoServiceFrom } from './demo.factory.js';
-import {
-  DEMO_ACCOUNTS,
-  DemoAlreadySeededError,
-  guideXml,
-  type DemoService,
-} from './demo.service.js';
+import { DEMO_ACCOUNTS, DemoAlreadySeededError, type DemoService } from './demo.service.js';
 
 /*
- * Demonstração (ADR 0033) contra PostgreSQL, S3, MediaMTX e FFmpeg reais. O Internet Archive
+ * Demonstração (ADR 0033) contra PostgreSQL, S3 e FFmpeg reais. O Internet Archive
  * responde com respostas no formato da API de metadados, sem rede: cada item tem um único arquivo
  * h.264, que é o clipe sintético dos testes.
  */
@@ -75,8 +70,8 @@ async function login(email: string) {
 }
 
 describe('demo:seed', () => {
-  it('cria contas, títulos licenciados em quatro olhos, vídeos e o canal com guia', async () => {
-    const { accounts, titleIds, channelId } = await seed();
+  it('cria contas, títulos licenciados em quatro olhos e vídeos', async () => {
+    const { accounts, titleIds } = await seed();
 
     // Contas prontas para entrar, com as funções certas e o perfil infantil.
     for (const account of Object.values(DEMO_ACCOUNTS)) {
@@ -115,7 +110,7 @@ describe('demo:seed', () => {
       .execute();
     expect(pt.map((l) => l.title)).toEqual(DEMO_FILMS.map((f) => f.pt.title).sort());
     const licenses = await ctx.db.selectFrom('licenses').selectAll().execute();
-    expect(licenses).toHaveLength(DEMO_FILMS.length + 1);
+    expect(licenses).toHaveLength(DEMO_FILMS.length);
     for (const license of licenses) {
       expect(license).toMatchObject({
         status: 'approved',
@@ -140,24 +135,6 @@ describe('demo:seed', () => {
     await processor.process(first.id, job);
     expect((await demo.mediaStatus()).find((s) => s.titleId === titleIds[0])?.status).toBe('ready');
 
-    // Canal no ar (licença aprovada, chave de envio) e com o guia das próximas horas.
-    const channel = await ctx.db
-      .selectFrom('live_channels')
-      .selectAll()
-      .where('id', '=', channelId)
-      .executeTakeFirstOrThrow();
-    expect(channel).toMatchObject({ name: DEMO_CHANNEL.name, status: 'published' });
-    expect(channel.stream_key_hash).not.toBeNull();
-    const programs = await ctx.db
-      .selectFrom('channel_programs')
-      .select('title')
-      .where('channel_id', '=', channelId)
-      .execute();
-    expect(programs.length).toBeGreaterThan(40);
-
-    const { srtUrl } = await demo.liveIngest();
-    expect(srtUrl).toContain(`publish:ch-${channelId}`);
-
     await expect(seed()).rejects.toBeInstanceOf(DemoAlreadySeededError);
   }, 120_000);
 
@@ -167,13 +144,6 @@ describe('demo:seed', () => {
     expect(assets).toHaveLength(DEMO_FILMS.length);
     expect(assets.every((a) => a.source === 'upload' && a.status === 'queued')).toBe(true);
   }, 60_000);
-
-  it('o guia começa na última meia hora e cobre 24 horas', () => {
-    const xml = guideXml(new Date('2026-12-13T15:47:00Z'));
-    expect(xml).toContain('start="20261213153000 +0000"');
-    expect(xml).toContain('stop="20261214153000 +0000"');
-    expect(xml.match(/<programme /g)).toHaveLength(48);
-  });
 });
 
 describe('demo:clean', () => {
@@ -193,14 +163,11 @@ describe('demo:clean', () => {
 
     expect(await demo.clean()).toEqual({
       titles: DEMO_FILMS.length,
-      channels: 1,
       users: Object.keys(DEMO_ACCOUNTS).length,
     });
     expect(await storage.list(`packages/${asset.id}/`)).toHaveLength(0);
     expect(await storage.list(asset.master_key)).toHaveLength(0);
-    const count = async (
-      table: 'users' | 'titles' | 'licenses' | 'live_channels' | 'demo_records',
-    ) =>
+    const count = async (table: 'users' | 'titles' | 'licenses' | 'demo_records') =>
       Number(
         (
           await ctx.db
@@ -213,7 +180,6 @@ describe('demo:clean', () => {
     expect(await count('users')).toBe(1);
     expect(await count('titles')).toBe(1);
     expect(await count('licenses')).toBe(0);
-    expect(await count('live_channels')).toBe(0);
     expect(await count('demo_records')).toBe(0);
     expect(await demo.isSeeded()).toBe(false);
     // Pode carregar de novo depois de limpar.
@@ -222,27 +188,11 @@ describe('demo:clean', () => {
 });
 
 describe('test:cleanup', () => {
-  it('remove contas, canais, denúncias e títulos dos testes; preserva o resto', async () => {
+  it('remove contas, denúncias e títulos dos testes; preserva o resto', async () => {
     const { titleIds } = await seed({ kind: 'file', path: clipPath });
     await registerVerified(ctx, 'e2e-ana-1@exemplo.org');
     await registerVerified(ctx, 'carga-7@exemplo.org');
     await registerVerified(ctx, 'pessoa@exemplo.org');
-    const tester = await ctx.db
-      .selectFrom('users')
-      .select('id')
-      .where('email', '=', 'e2e-ana-1@exemplo.org')
-      .executeTakeFirstOrThrow();
-    await ctx.db
-      .insertInto('live_channels')
-      .values({
-        name: 'Canal E2E 1',
-        category: 'other',
-        country: 'BR',
-        language: 'pt',
-        created_by: tester.id,
-        source_kind: 'push',
-      })
-      .execute();
     await ctx.app.get(CatalogSyncService).importFromTmdb(FIXTURE_IDS[0]!);
     await ctx.db
       .insertInto('moderation_reports')
@@ -259,14 +209,12 @@ describe('test:cleanup', () => {
       .execute();
 
     const removed = await removeTestData(ctx.db);
-    expect(removed).toMatchObject({ users: 2, channels: 1, titles: 1, reports: 1 });
+    expect(removed).toMatchObject({ users: 2, titles: 1, reports: 1 });
 
     const emails = await ctx.db.selectFrom('users').select('email').orderBy('email').execute();
     expect(emails.map((e) => e.email)).toEqual(
       [...Object.values(DEMO_ACCOUNTS).map((a) => a.email), 'pessoa@exemplo.org'].sort(),
     );
     expect(await demo.isSeeded()).toBe(true);
-    const channels = await ctx.db.selectFrom('live_channels').select('name').execute();
-    expect(channels.map((c) => c.name)).toEqual([DEMO_CHANNEL.name]);
   }, 60_000);
 });

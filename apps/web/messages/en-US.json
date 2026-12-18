@@ -31,8 +31,7 @@
     "profiles": "Profiles",
     "account": "Account",
     "signOut": "Sign out",
-    "history": "History",
-    "live": "Live TV"
+    "history": "History"
   },
   "rating": {
     "free": "Suitable for all audiences",
@@ -74,12 +73,9 @@
       "PLAYBACK_REVOKED": "The license for this title is no longer valid. Playback stopped.",
       "PLAYBACK_ENDED": "This playback ended, perhaps because it was opened on another screen.",
       "LIST_FULL": "Your list is full (up to 500 titles).",
-      "LIVE_UNAVAILABLE": "The channel is off air right now.",
-      "FAVORITES_FULL": "You reached the limit of favorite channels (200).",
-      "CONTENT_URL_INVALID": "Paste the address of the title or channel page on Open Stream.",
+      "CONTENT_URL_INVALID": "Paste the address of the title page on Open Stream.",
       "CONTENT_NOT_FOUND": "We could not find that content.",
-      "GOOD_FAITH_REQUIRED": "Please confirm the good-faith statement.",
-      "REPORT_SUBJECT_REQUIRED": "Choose the title or the channel."
+      "GOOD_FAITH_REQUIRED": "Please confirm the good-faith statement."
     }
   },
   "auth": {
@@ -291,12 +287,7 @@
     "ended": "This playback ended, perhaps because it was opened on another screen.",
     "unsupported": "This browser cannot play the video. Update it or use another one.",
     "loadFailed": "The video could not be loaded. Try again shortly.",
-    "liveBadge": "Live",
-    "liveRevoked": "This channel's authorization is no longer valid. The stream stopped.",
-    "liveEnded": "This stream ended: the channel went off air or was opened on another screen.",
-    "liveLoadFailed": "Could not load the channel. It may be off air; try again shortly.",
-    "shortcuts": "Shortcuts: Space or K play/pause · F fullscreen · M mute · ← → back and forward 10 s",
-    "shortcutsLive": "Shortcuts: Space or K play/pause · F fullscreen · M mute"
+    "shortcuts": "Shortcuts: Space or K play/pause · F fullscreen · M mute · ← → back and forward 10 s"
   },
   "license": {
     "source": "Source of the work",
@@ -365,52 +356,6 @@
     "next": "Next",
     "pageOf": "Page {page} of {total}"
   },
-  "live": {
-    "title": "Live TV",
-    "subtitle": "Channels with verified distribution rights.",
-    "guideLink": "See the TV guide",
-    "search": "Search channels",
-    "categories": "Categories",
-    "allCategories": "All",
-    "empty": "No live channels available for this profile.",
-    "noResults": "No channels found.",
-    "favorite": "Favorite",
-    "addFavorite": "Add to favorites",
-    "unfavorite": "Favorited",
-    "now": "Now",
-    "next": "Next",
-    "onNow": "On now",
-    "schedule": "Schedule",
-    "noGuide": "No program guide.",
-    "back": "Back to channels",
-    "notFound": "Channel not found or unavailable for this profile.",
-    "preparing": "Tuning in…",
-    "liveNow": "Live now",
-    "seeAll": "See all",
-    "guideTitle": "TV guide",
-    "earlier": "Earlier",
-    "later": "Later",
-    "channel": "Channel",
-    "health": {
-      "unknown": "Unknown",
-      "online": "On air",
-      "unstable": "Unstable signal",
-      "offline": "Off air"
-    },
-    "category": {
-      "news": "News",
-      "sports": "Sports",
-      "kids": "Kids",
-      "education": "Education",
-      "culture": "Culture",
-      "music": "Music",
-      "entertainment": "Entertainment",
-      "documentary": "Documentaries",
-      "religion": "Religion",
-      "government": "Government and public service",
-      "other": "Other"
-    }
-  },
   "report": {
     "button": "Report",
     "title": "Report content",
@@ -436,7 +381,7 @@
     "title": "Content takedown request",
     "intro": "For rights holders (or their representatives). No account needed. After sending, confirm your email: only then the request is reviewed, within 48 hours.",
     "contentUrl": "Content address on Open Stream",
-    "contentUrlHint": "Copy it from the browser bar on the title or channel page",
+    "contentUrlHint": "Copy it from the browser bar on the title page",
     "name": "Your name",
     "email": "Email",
     "organization": "Company or organization (optional)",
@@ -455,7 +400,7 @@
     "incompleteLink": "Incomplete link. Open the link exactly as you received it."
   },
   "pwa": {
-    "description": "Licensed movies, series and live channels, as free software.",
+    "description": "Licensed movies and series, as free software.",
     "install": "Install on this computer",
     "offlineTitle": "You're offline",
     "offlineText": "Open Stream needs an internet connection to show the catalog and play. Check your connection and try again.",
@@ -476,7 +421,7 @@
           {
             "title": "1. The service",
             "body": [
-              "Open Stream gathers information about movies, series and channels and only plays content with a registered, approved license: public domain, Creative Commons, original productions and works licensed by contract. Titles from other services appear only as a reference, with a link to the original provider."
+              "Open Stream gathers information about movies and series and only plays content with a registered, approved license: public domain, Creative Commons, original productions and works licensed by contract. Titles from other services appear only as a reference, with a link to the original provider."
             ]
           },
           {
@@ -489,7 +434,7 @@
           {
             "title": "3. Available content",
             "body": [
-              "Each video or channel is only available while its license is valid and allows streaming in the instance's region. Content may be taken down at any time when a license ends, at the rights holder's request or by moderation."
+              "Each video is only available while its license is valid and allows streaming in the instance's region. Content may be taken down at any time when a license ends, at the rights holder's request or by moderation."
             ]
           },
           {
@@ -552,7 +497,7 @@
               [
                 "Account: e-mail, name, language and password (stored only as a cryptographic hash, never as text).",
                 "Profiles: name, avatar, whether it is a kids profile, maximum rating and PIN (also stored only as a hash).",
-                "Usage: what each profile watched and where it stopped, list, ratings, recent searches and favorite channels.",
+                "Usage: what each profile watched and where it stopped, list, ratings and recent searches.",
                 "Access: IP address, browser, date and time of sign-in and of each session, connected devices.",
                 "Playback: video sessions with technical quality data (startup time, stalls, resolution).",
                 "Reports and takedown requests: name, e-mail, organization and what was described in the request."

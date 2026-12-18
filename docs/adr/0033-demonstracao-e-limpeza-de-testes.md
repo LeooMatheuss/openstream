@@ -1,6 +1,7 @@
 # ADR 0033 — Demonstração e limpeza dos dados de teste
 
 - Estado: aceito (2026-12-13)
+- Atualização: na Fase 10, saíram o "Canal Demonstração" e o `pnpm demo:live` ([ADR 0034](0034-plataforma-somente-sob-demanda.md)).
 
 ## Contexto
 

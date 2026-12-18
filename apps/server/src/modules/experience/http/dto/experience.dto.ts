@@ -1,7 +1,6 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { IsIn, IsString, MaxLength, MinLength } from 'class-validator';
 import { HomeRowDto, TitleCardDto } from '../../../catalog/http/dto/catalog.dto.js';
-import { LiveChannelDto } from '../../../live/http/dto/live.dto.js';
 
 export class ContinueItemDto {
   @ApiProperty({ type: TitleCardDto }) title: TitleCardDto;
@@ -20,8 +19,6 @@ export class ContinueItemDto {
 export class HomeDto {
   @ApiProperty({ type: [ContinueItemDto] }) continueWatching: ContinueItemDto[];
   @ApiProperty({ type: [HomeRowDto] }) rows: HomeRowDto[];
-  @ApiProperty({ type: [LiveChannelDto], description: 'Canais no ar agora (favoritos primeiro)' })
-  liveNow: LiveChannelDto[];
 }
 
 export const RATINGS = ['like', 'dislike'] as const;

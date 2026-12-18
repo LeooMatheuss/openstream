@@ -33,8 +33,8 @@ export class ModerationController {
   @HttpCode(200)
   @RateLimit({ name: 'moderation.report', limit: 20, windowSeconds: HOUR })
   @ApiOperation({
-    summary: 'Denunciar um título ou canal',
-    description: 'Erros: REPORT_SUBJECT_REQUIRED, NOT_FOUND.',
+    summary: 'Denunciar um título',
+    description: 'Erros: NOT_FOUND.',
   })
   @ApiOkResponse({ type: ReportCreatedDto })
   async report(

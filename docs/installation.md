@@ -6,13 +6,13 @@
 - Docker com Compose v2
 - FFmpeg com `ffprobe` no `PATH` do worker (testado com 8.0) (ex.: `sudo apt install ffmpeg`)
 - Portas livres: 55432 (PostgreSQL), 56379 (Valkey), 57700 (Meilisearch), 58333 (SeaweedFS S3), 1025/8025 (Mailpit),
-  59997/58888 (API e HLS do MediaMTX, só em 127.0.0.1), 58890/udp (SRT) e 51935 (RTMP), 4000, 4100, 3000, 3001
+  4000, 4100, 3000, 3001
 
 ## Passo a passo
 
 ```bash
 pnpm install
-pnpm infra:up                                   # PostgreSQL 18, Valkey 8, Meilisearch, SeaweedFS, MediaMTX, Mailpit
+pnpm infra:up                                   # PostgreSQL 18, Valkey 8, Meilisearch, SeaweedFS, Mailpit
 cp apps/server/.env.example apps/server/.env    # edite JWT_SECRET e PLAYBACK_SIGNING_SECRET
 cp apps/web/.env.example apps/web/.env.local
 cp apps/admin/.env.example apps/admin/.env.local
@@ -53,10 +53,6 @@ curl http://127.0.0.1:4100/health/live        # worker
 | `FFMPEG_PATH`, `FFPROBE_PATH`, `MEDIA_X264_PRESET`                 | não         | Binários e preset do x264 (padrão `veryfast`)              |
 | `MEDIA_WORK_DIR`, `MEDIA_MAX_BYTES`                                | não         | Pasta temporária do worker e tamanho máximo (20 GiB)       |
 | `APP_TIME_ZONE`                                                    | não         | Fuso das vigências de licença (padrão `America/Sao_Paulo`) |
-| `MEDIAMTX_API_URL`, `MEDIAMTX_HLS_URL`                             | não         | API de controle e HLS do MediaMTX (rede interna)           |
-| `MEDIAMTX_SECRET`                                                  | sim         | ≥ 24 caracteres; o mesmo no Compose (gancho e leitura)     |
-| `LIVE_INGEST_SRT_URL`, `LIVE_INGEST_RTMP_URL`                      | não         | Endereços públicos de envio mostrados aos parceiros        |
-| `OUTBOUND_ALLOW_PRIVATE`                                           | não         | Só desenvolvimento: aceita endereços internos (SSRF)       |
 
 O processo recusa iniciar se alguma variável for inválida e informa qual.
 
@@ -81,19 +77,6 @@ O SeaweedFS do Compose usa credenciais de desenvolvimento (`infra/compose/seawee
 use um S3 com credenciais próprias e bucket privado. O worker precisa de espaço temporário para o original e
 o pacote gerado durante a conversão (`MEDIA_WORK_DIR`, padrão: pasta temporária do sistema). Para testar com um filme real, escolha uma obra de domínio público,
 cadastre e aprove a licença e envie o arquivo pelo painel ([manual](admin-manual.md#licenças)).
-
-## Ao vivo
-
-O MediaMTX do Compose chama a API em `host.docker.internal:4000` para autorizar cada envio e leitura
-(`infra/compose/mediamtx/mediamtx.yml`). Troque `MEDIAMTX_SECRET` no `.env` **e** no ambiente do Compose; depois
-de mudar variáveis do MediaMTX, recrie o contêiner (`docker compose up -d mediamtx`: `restart` não relê o
-ambiente). Para testar sem um parceiro, gere a chave no painel e envie um sinal sintético:
-
-```bash
-ffmpeg -re -f lavfi -i testsrc2=size=1280x720:rate=30 -f lavfi -i sine=frequency=440 \
-  -c:v libx264 -preset veryfast -tune zerolatency -g 60 -pix_fmt yuv420p -c:a aac -f mpegts \
-  'srt://localhost:58890?streamid=publish:ch-<id>:openstream:<chave>&pkt_size=1316'
-```
 
 ## Produção
 

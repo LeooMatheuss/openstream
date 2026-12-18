@@ -1,5 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsIn, Matches } from 'class-validator';
+import { Matches } from 'class-validator';
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -7,8 +7,6 @@ export class PlaysReportQueryDto {
   @ApiProperty({ example: '2026-12' })
   @Matches(/^\d{4}-(0[1-9]|1[0-2])$/, { message: 'Use AAAA-MM.' })
   month: string;
-  @ApiProperty({ enum: ['title', 'channel'] }) @IsIn(['title', 'channel']) kind:
-    'title' | 'channel';
 }
 
 export class PeriodQueryDto {
@@ -28,7 +26,7 @@ export class LastRunDto {
 
 export class IntegrationDto {
   @ApiProperty({
-    enum: ['tmdb', 'wikidata', 'internet_archive', 'search', 'storage', 'smtp', 'mediamtx'],
+    enum: ['tmdb', 'wikidata', 'internet_archive', 'search', 'storage', 'smtp'],
   })
   key: string;
   @ApiProperty({ enum: ['ok', 'degraded', 'down', 'not_configured'] }) state: string;

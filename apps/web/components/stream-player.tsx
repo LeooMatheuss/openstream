@@ -11,13 +11,11 @@ export interface StreamPlayerProps {
   sessionId: string;
   token: string;
   heartbeatIntervalSeconds: number;
-  /** DASH (vídeos) quando há MediaSource; o HLS atende o Safari do iPhone e os canais ao vivo. */
+  /** DASH quando há MediaSource; o HLS atende o Safari do iPhone. */
   manifests: { dash?: string; hls: string };
   startPositionSeconds?: number;
   textTracks?: Schemas['PlaybackTextTrackDto'][];
   posterUrl?: string | null;
-  /** Ao vivo: sem posição salva, sem barra de progresso e com o selo AO VIVO. */
-  live?: boolean;
   /** Nome mostrado pelo sistema (teclas de mídia, central de controle, tela de bloqueio). */
   mediaTitle?: string;
   mediaSubtitle?: string;
@@ -42,11 +40,8 @@ export function StreamPlayer(props: StreamPlayerProps) {
   const [ended, setEnded] = useState<string | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
 
-  // Atalhos de teclado (computador e app instalado): espaço/K, F, M e setas.
-  const live = props.live;
-
   // Media Session: as teclas de mídia do teclado e os controles do sistema operacional comandam o
-  // player, e o sistema mostra o nome do título ou canal.
+  // player, e o sistema mostra o nome do título.
   const { mediaTitle, mediaSubtitle, posterUrl } = props;
   useEffect(() => {
     if (!('mediaSession' in navigator) || !mediaTitle) return;
@@ -64,18 +59,14 @@ export function StreamPlayer(props: StreamPlayerProps) {
     const handlers: [MediaSessionAction, MediaSessionActionHandler][] = [
       ['play', () => void video.play()],
       ['pause', () => video.pause()],
-      ...(live
-        ? []
-        : ([
-            ['seekbackward', (d) => seek(-(d.seekOffset ?? 10))],
-            ['seekforward', (d) => seek(d.seekOffset ?? 10)],
-            [
-              'seekto',
-              (d) => {
-                if (d.seekTime !== undefined) video.currentTime = d.seekTime;
-              },
-            ],
-          ] as [MediaSessionAction, MediaSessionActionHandler][])),
+      ['seekbackward', (d) => seek(-(d.seekOffset ?? 10))],
+      ['seekforward', (d) => seek(d.seekOffset ?? 10)],
+      [
+        'seekto',
+        (d) => {
+          if (d.seekTime !== undefined) video.currentTime = d.seekTime;
+        },
+      ],
     ];
     for (const [action, handler] of handlers) {
       try {
@@ -94,7 +85,9 @@ export function StreamPlayer(props: StreamPlayerProps) {
         }
       }
     };
-  }, [mediaTitle, mediaSubtitle, posterUrl, live]);
+  }, [mediaTitle, mediaSubtitle, posterUrl]);
+
+  // Atalhos de teclado (computador e app instalado): espaço/K, F, M e setas.
   useEffect(() => {
     const video = videoRef.current!;
     const container = containerRef.current!;
@@ -119,7 +112,6 @@ export function StreamPlayer(props: StreamPlayerProps) {
           break;
         case 'arrowleft':
         case 'arrowright':
-          if (live) return;
           video.currentTime = Math.max(
             0,
             video.currentTime + (event.key === 'ArrowLeft' ? -10 : 10),
@@ -132,12 +124,12 @@ export function StreamPlayer(props: StreamPlayerProps) {
     };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
-  }, [live]);
+  }, []);
 
   useEffect(() => {
     const video = videoRef.current!;
     const container = containerRef.current!;
-    const { sessionId, live } = props;
+    const { sessionId } = props;
     let token = props.token;
     let stopped = false;
     const pendingStop = pendingStops.get(sessionId);
@@ -167,13 +159,10 @@ export function StreamPlayer(props: StreamPlayerProps) {
       quality.startupMs ??= Math.round(performance.now() - loadStarted);
     };
     video.addEventListener('playing', onPlaying);
-    const position = () => (!live && Number.isFinite(video.currentTime) ? video.currentTime : 0);
+    const position = () => (Number.isFinite(video.currentTime) ? video.currentTime : 0);
 
     // Posição e qualidade lidas na hora: depois de destruir o Shaka o vídeo volta a zero.
-    const finalReport = () =>
-      JSON.stringify(
-        live ? { quality: snapshot() } : { positionSeconds: position(), quality: snapshot() },
-      );
+    const finalReport = () => JSON.stringify({ positionSeconds: position(), quality: snapshot() });
     const stop = (body = finalReport()) => {
       if (stopped) return;
       stopped = true;
@@ -203,11 +192,7 @@ export function StreamPlayer(props: StreamPlayerProps) {
           stopped = true;
           video.pause();
           await destroy?.();
-          setEnded(
-            e.code === 'PLAYBACK_REVOKED'
-              ? tr(live ? 'liveRevoked' : 'revoked')
-              : tr(live ? 'liveEnded' : 'ended'),
-          );
+          setEnded(e.code === 'PLAYBACK_REVOKED' ? tr('revoked') : tr('ended'));
         }
       }
     }, props.heartbeatIntervalSeconds * 1000);
@@ -224,14 +209,10 @@ export function StreamPlayer(props: StreamPlayerProps) {
       destroy = () => ui.destroy();
       // Controles do player no idioma da interface.
       ui.getControls()?.getLocalization()?.changeLocale([locale, 'en']);
-      ui.configure(
-        live
-          ? { overflowMenuButtons: ['quality', 'language'] }
-          : { overflowMenuButtons: ['captions', 'quality', 'language', 'playback_rate'] },
-      );
+      ui.configure({ overflowMenuButtons: ['captions', 'quality', 'language', 'playback_rate'] });
       player.getNetworkingEngine()!.registerRequestFilter((_type, request) => {
         request.uris = request.uris.map((uri) =>
-          uri.replace(/\/v1\/(stream|live-stream)\/[^/]+\//, `/v1/$1/${token}/`),
+          uri.replace(/\/v1\/stream\/[^/]+\//, `/v1/stream/${token}/`),
         );
       });
       readStats = () => {
@@ -260,7 +241,7 @@ export function StreamPlayer(props: StreamPlayerProps) {
       try {
         const manifest =
           props.manifests.dash && window.MediaSource ? props.manifests.dash : props.manifests.hls;
-        await player.load(manifest, live ? null : props.startPositionSeconds || null);
+        await player.load(manifest, props.startPositionSeconds || null);
         for (const track of props.textTracks ?? []) {
           await player.addTextTrackAsync(
             track.url,
@@ -274,7 +255,7 @@ export function StreamPlayer(props: StreamPlayerProps) {
       } catch (error) {
         const code = (error as { code?: number }).code;
         quality.errorCode = `shaka.${code ?? 'load'}`;
-        if (!stopped) setFailure(tr(live ? 'liveLoadFailed' : 'loadFailed'));
+        if (!stopped) setFailure(tr('loadFailed'));
       }
     })();
 
@@ -305,14 +286,6 @@ export function StreamPlayer(props: StreamPlayerProps) {
         className="relative overflow-hidden rounded-card bg-black"
         data-shaka-player-container
       >
-        {props.live && (
-          <span
-            className="pointer-events-none absolute left-3 top-3 z-10 rounded bg-danger px-2 py-0.5 text-xs font-bold uppercase tracking-wide text-white"
-            data-testid="live-badge"
-          >
-            {tr('liveBadge')}
-          </span>
-        )}
         <video
           ref={videoRef}
           className="aspect-video w-full"
@@ -322,9 +295,7 @@ export function StreamPlayer(props: StreamPlayerProps) {
           data-testid="player"
         />
       </div>
-      <p className="hidden text-xs text-muted md:block">
-        {props.live ? tr('shortcutsLive') : tr('shortcuts')}
-      </p>
+      <p className="hidden text-xs text-muted md:block">{tr('shortcuts')}</p>
     </div>
   );
 }

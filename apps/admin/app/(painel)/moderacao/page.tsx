@@ -113,12 +113,10 @@ export default function ModerationQueuePage() {
                   <tr key={r.id} className="hover:bg-surface/60">
                     <td className="px-4 py-3">
                       <Link href={`/moderacao/${r.id}`} className="font-medium hover:underline">
-                        {r.subject.name}
+                        {r.title.name}
                       </Link>
                       <div className="text-xs text-muted">
-                        {KIND_LABELS[r.kind]} ·{' '}
-                        {r.subject.kind === 'title' ? 'título' : 'canal ao vivo'} ·{' '}
-                        {formatDate(r.createdAt)}
+                        {KIND_LABELS[r.kind]} · {formatDate(r.createdAt)}
                       </div>
                     </td>
                     <td className="px-4 py-3 text-muted">{REASON_LABELS[r.reason] ?? r.reason}</td>

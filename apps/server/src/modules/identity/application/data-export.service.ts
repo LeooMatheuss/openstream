@@ -56,7 +56,7 @@ export class DataExportService {
 
     const profiles = [];
     for (const { id, pin_hash, ...profile } of profileRows) {
-      const [progress, myList, ratings, searches, favoriteChannels] = await Promise.all([
+      const [progress, myList, ratings, searches] = await Promise.all([
         db
           .selectFrom('playback_progress as p')
           .innerJoin('titles as t', 't.id', 'p.title_id')
@@ -91,12 +91,6 @@ export class DataExportService {
           .where('profile_id', '=', id)
           .orderBy('searched_at', 'desc')
           .execute(),
-        db
-          .selectFrom('profile_favorite_channels as f')
-          .innerJoin('live_channels as c', 'c.id', 'f.channel_id')
-          .select(['c.name as channel', 'f.added_at as addedAt'])
-          .where('f.profile_id', '=', id)
-          .execute(),
       ]);
       profiles.push({
         ...profile,
@@ -105,7 +99,6 @@ export class DataExportService {
         myList,
         ratings: ratings.map((r) => ({ ...r, rating: r.rating > 0 ? 'gostei' : 'não gostei' })),
         searches,
-        favoriteChannels,
       });
     }
 
@@ -138,12 +131,10 @@ export class DataExportService {
       db
         .selectFrom('playback_sessions as s')
         .innerJoin('profiles as p', 'p.id', 's.profile_id')
-        .leftJoin('titles as t', 't.id', 's.title_id')
-        .leftJoin('live_channels as c', 'c.id', 's.channel_id')
+        .innerJoin('titles as t', 't.id', 's.title_id')
         .select([
           'p.name as profile',
           't.original_title as title',
-          'c.name as channel',
           's.season_number as season',
           's.episode_number as episode',
           's.started_at as startedAt',
@@ -155,13 +146,11 @@ export class DataExportService {
       db
         .selectFrom('moderation_reports as r')
         .leftJoin('titles as t', 't.id', 'r.title_id')
-        .leftJoin('live_channels as c', 'c.id', 'r.channel_id')
         .select([
           'r.kind',
           'r.reason',
           'r.status',
           't.original_title as title',
-          'c.name as channel',
           'r.details',
           'r.created_at as createdAt',
         ])

@@ -38,16 +38,8 @@ export class LicenseCheck {
     return this.playable('title_id', titleIds, db);
   }
 
-  /** O mesmo para canais ao vivo: licença válida agora, por canal. */
-  async playableChannelLicenses(
-    channelIds: string[],
-    db: DbExecutor = this.db,
-  ): Promise<Map<string, License>> {
-    return this.playable('channel_id', channelIds, db);
-  }
-
   private async playable(
-    column: 'title_id' | 'channel_id',
+    column: 'title_id',
     ids: string[],
     db: DbExecutor,
   ): Promise<Map<string, License>> {
@@ -62,7 +54,7 @@ export class LicenseCheck {
       .execute();
     for (const row of rows) {
       if (!isPlayable(termsOf(row), today, this.region)) continue;
-      const key = row[column]!;
+      const key = row[column];
       const current = result.get(key);
       const ends = (l: License) => l.valid_until ?? '9999-12-31';
       if (!current || ends(row) > ends(current)) result.set(key, row);

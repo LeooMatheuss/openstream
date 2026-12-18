@@ -149,19 +149,3 @@ export const DEMO_FILMS: readonly DemoFilm[] = [
     },
   },
 ];
-
-/** Canal ao vivo da demonstração: o sinal é um padrão de teste enviado por `demo:live`. */
-export const DEMO_CHANNEL = {
-  name: 'Canal Demonstração',
-  description:
-    'Sinal de teste do Open Stream, enviado pelo comando demo:live. Mostra o caminho completo do ao vivo: envio por SRT, autorização, HLS e guia de programação.',
-  epgChannelId: 'demonstracao.openstream',
-  programs: [
-    'Barras de cor',
-    'Sinal de teste',
-    'Intervalo',
-    'Tom de 440 Hz',
-    'Grade de programação',
-    'Encerramento',
-  ],
-} as const;

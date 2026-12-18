@@ -7,7 +7,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { useAdmin } from '@/components/admin-context';
 import { EffectiveStatus, formatDay } from '@/components/license-labels';
-import { api, errorMessage, formatDate } from '@/lib/api';
+import { api, errorMessage } from '@/lib/api';
 
 type Dashboard = Schemas['DashboardDto'];
 const pct = (n: number) => `${(n * 100).toLocaleString('pt-BR', { maximumFractionDigits: 1 })}%`;
@@ -148,7 +148,6 @@ export default function DashboardPage() {
         ['moderation.read', '/moderacao'],
         ['users.read', '/usuarios'],
         ['catalog.read', '/catalogo'],
-        ['live.read', '/ao-vivo'],
         ['licenses.read', '/licencas'],
       ].find(([p]) => admin.can(p!));
       router.replace(fallback?.[1] ?? '/configuracoes');
@@ -174,12 +173,7 @@ export default function DashboardPage() {
         </p>
       </div>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Stat
-          label="Assistindo agora"
-          value={d.streamsNow.titles + d.streamsNow.channels}
-          hint={`${d.streamsNow.titles} vídeo(s) · ${d.streamsNow.channels} ao vivo`}
-          href="/monitoramento"
-        />
+        <Stat label="Assistindo agora" value={d.streamsNow} href="/monitoramento" />
         <Stat
           label="Reproduções hoje"
           value={last?.plays ?? 0}
@@ -200,19 +194,12 @@ export default function DashboardPage() {
       <Card>
         <PlaysChart series={d.series} />
       </Card>
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid gap-4 lg:grid-cols-3">
         <TopList
           title={`Títulos mais vistos (${d.days} dias)`}
           items={d.topTitles}
           empty="Nenhuma reprodução no período."
         />
-        <TopList
-          title={`Canais mais vistos (${d.days} dias)`}
-          items={d.topChannels}
-          empty="Nenhuma audiência ao vivo no período."
-        />
-      </div>
-      <div className="grid gap-4 lg:grid-cols-3">
         <Card>
           <h2 className="font-semibold">Qualidade (últimos {d.quality.days} dias)</h2>
           <dl className="mt-3 grid grid-cols-[1fr_auto] gap-y-1 text-sm">
@@ -247,24 +234,6 @@ export default function DashboardPage() {
             : {d.licensePending.expiring} vencendo · {d.licensePending.reviewOverdue} revisão
             atrasada · {d.licensePending.inReview} em revisão
           </p>
-        </Card>
-        <Card>
-          <h2 className="font-semibold">Canais com problema</h2>
-          <ul className="mt-3 space-y-1 text-sm">
-            {d.channelsAttention.map((c) => (
-              <li key={c.id}>
-                <Link href={`/ao-vivo/${c.id}`} className="underline">
-                  {c.name}
-                </Link>{' '}
-                <span className="text-muted">
-                  · {c.health === 'offline' ? 'fora do ar' : 'instável'} desde {formatDate(c.since)}
-                </span>
-              </li>
-            ))}
-            {d.channelsAttention.length === 0 && (
-              <li className="text-muted">Todos os canais publicados no ar.</li>
-            )}
-          </ul>
         </Card>
       </div>
     </div>

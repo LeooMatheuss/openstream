@@ -4,7 +4,7 @@
  */
 export interface CspOptions {
   nonce: string;
-  /** Endereço público da API: chamadas, manifestos e segmentos de vídeo, logos de canais. */
+  /** Endereço público da API: chamadas, manifestos e segmentos de vídeo. */
   apiUrl: string;
   /** Origens extras de imagens (pôsteres do TMDB e do Internet Archive). */
   imageSources?: readonly string[];

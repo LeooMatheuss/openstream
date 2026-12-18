@@ -1,6 +1,6 @@
 # ADR 0020 — Canais ao vivo com MediaMTX e entrega pela API
 
-- Estado: aceito (2026-12-12)
+- Estado: substituído pela [ADR 0034](0034-plataforma-somente-sob-demanda.md) (aceito em 2026-12-12; a TV ao vivo saiu na Fase 10)
 
 ## Contexto
 

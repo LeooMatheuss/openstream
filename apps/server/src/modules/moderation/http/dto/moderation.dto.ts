@@ -25,8 +25,7 @@ const KINDS = ['report', 'takedown'] as const;
 // ---------- App e página pública ----------
 
 export class CreateReportDto {
-  @ApiPropertyOptional() @IsOptional() @IsUUID('7') titleId?: string;
-  @ApiPropertyOptional() @IsOptional() @IsUUID('7') channelId?: string;
+  @ApiProperty() @IsUUID('7') titleId: string;
   @ApiProperty({ enum: MODERATION_REASONS })
   @IsIn(MODERATION_REASONS)
   reason: (typeof MODERATION_REASONS)[number];
@@ -45,7 +44,7 @@ export class ReportCreatedDto {
 }
 
 export class TakedownRequestDto {
-  @ApiProperty({ description: 'Endereço da página do título ou do canal no Open Stream' })
+  @ApiProperty({ description: 'Endereço da página do título no Open Stream' })
   @IsString()
   @MaxLength(2000)
   contentUrl: string;
@@ -99,7 +98,6 @@ export class ModerationQueryDto extends PageQueryDto {
 
   @ApiPropertyOptional({ enum: KINDS }) @IsOptional() @IsIn(KINDS) kind?: (typeof KINDS)[number];
   @ApiPropertyOptional() @IsOptional() @IsUUID('7') titleId?: string;
-  @ApiPropertyOptional() @IsOptional() @IsUUID('7') channelId?: string;
 }
 
 export class NoteDto {
@@ -130,8 +128,7 @@ export class ResolveDto {
   @ApiProperty() @Transform(trim) @IsString() @MinLength(3) @MaxLength(4000) note: string;
 }
 
-export class SubjectRefDto {
-  @ApiProperty({ enum: ['title', 'channel'] }) kind: string;
+export class TitleRefDto {
   @ApiProperty() id: string;
   @ApiProperty() name: string;
 }
@@ -146,7 +143,7 @@ export class ModerationSummaryDto {
   @ApiProperty({ enum: KINDS }) kind: string;
   @ApiProperty({ enum: MODERATION_REASONS }) reason: string;
   @ApiProperty({ enum: MODERATION_STATUSES }) status: string;
-  @ApiProperty({ type: SubjectRefDto }) subject: SubjectRefDto;
+  @ApiProperty({ type: TitleRefDto }) title: TitleRefDto;
   @ApiPropertyOptional({ nullable: true, type: Date }) dueAt: Date | null;
   @ApiProperty() overdue: boolean;
   @ApiPropertyOptional({ enum: MODERATION_ACTIONS, nullable: true }) action: string | null;
@@ -162,8 +159,8 @@ export class ModerationPageDto {
   @ApiProperty() pageSize: number;
 }
 
-export class ModerationSubjectDto extends SubjectRefDto {
-  @ApiProperty({ description: 'published, hidden, draft, suspended ou removed' }) status: string;
+export class ModerationTitleDto extends TitleRefDto {
+  @ApiProperty({ description: 'published, hidden, draft ou removed' }) status: string;
   @ApiPropertyOptional({ nullable: true, type: String }) playableLicenseId: string | null;
 }
 
@@ -189,7 +186,7 @@ export class ModerationDetailDto {
   @ApiProperty({ enum: KINDS }) kind: string;
   @ApiProperty({ enum: MODERATION_REASONS }) reason: string;
   @ApiProperty({ enum: MODERATION_STATUSES }) status: string;
-  @ApiProperty({ type: ModerationSubjectDto }) subject: ModerationSubjectDto;
+  @ApiProperty({ type: ModerationTitleDto }) title: ModerationTitleDto;
   @ApiPropertyOptional({ nullable: true, type: String }) details: string | null;
   @ApiPropertyOptional({ type: PersonRefDto, nullable: true }) reporter: PersonRefDto | null;
   @ApiPropertyOptional({ type: ClaimantDto, nullable: true }) claimant: ClaimantDto | null;

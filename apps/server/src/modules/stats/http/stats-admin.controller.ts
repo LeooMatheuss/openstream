@@ -12,7 +12,7 @@ export class StatsAdminController {
 
   @Get('dashboard')
   @ApiOperation({
-    summary: 'Painel: agora, últimos 30 dias, qualidade, licenças, canais e denúncias',
+    summary: 'Painel: agora, últimos 30 dias, qualidade, licenças e denúncias',
   })
   @ApiOkResponse({ type: DashboardDto })
   dashboard(): Promise<DashboardDto> {

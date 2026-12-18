@@ -31,8 +31,7 @@
     "profiles": "Perfis",
     "account": "Conta",
     "signOut": "Sair",
-    "history": "Histórico",
-    "live": "Ao vivo"
+    "history": "Histórico"
   },
   "rating": {
     "free": "Livre para todos os públicos",
@@ -229,12 +228,7 @@
     "ended": "Esta reprodução foi encerrada, talvez por ter sido aberta em outra tela.",
     "unsupported": "Este navegador não consegue reproduzir o vídeo. Atualize-o ou use outro.",
     "loadFailed": "Não foi possível carregar o vídeo. Tente novamente em instantes.",
-    "liveBadge": "Ao vivo",
-    "liveRevoked": "A autorização deste canal deixou de valer. A transmissão foi interrompida.",
-    "liveEnded": "Esta transmissão foi encerrada: o canal saiu do ar ou foi aberto em outra tela.",
-    "liveLoadFailed": "Não foi possível carregar o canal. Ele pode estar sem sinal; tente de novo em instantes.",
-    "shortcuts": "Atalhos: espaço ou K pausa e continua · F tela cheia · M som · ← → voltar e avançar 10 s",
-    "shortcutsLive": "Atalhos: espaço ou K pausa e continua · F tela cheia · M som"
+    "shortcuts": "Atalhos: espaço ou K pausa e continua · F tela cheia · M som · ← → voltar e avançar 10 s"
   },
   "license": {
     "source": "Fonte da obra",
@@ -303,52 +297,6 @@
     "next": "Próxima",
     "pageOf": "Página {page} de {total}"
   },
-  "live": {
-    "title": "Ao vivo",
-    "subtitle": "Canais com autorização de distribuição comprovada.",
-    "guideLink": "Ver a grade de programação",
-    "search": "Buscar canal",
-    "categories": "Categorias",
-    "allCategories": "Todas",
-    "empty": "Nenhum canal ao vivo disponível para este perfil.",
-    "noResults": "Nenhum canal encontrado.",
-    "favorite": "Favorito",
-    "addFavorite": "Favoritar",
-    "unfavorite": "Favoritado",
-    "now": "Agora",
-    "next": "A seguir",
-    "onNow": "Passando agora",
-    "schedule": "Programação",
-    "noGuide": "Sem guia de programação.",
-    "back": "Voltar aos canais",
-    "notFound": "Canal não encontrado ou indisponível para este perfil.",
-    "preparing": "Sintonizando o canal…",
-    "liveNow": "Ao vivo agora",
-    "seeAll": "Ver todos",
-    "guideTitle": "Grade de programação",
-    "earlier": "Antes",
-    "later": "Depois",
-    "channel": "Canal",
-    "health": {
-      "unknown": "Sem leitura",
-      "online": "No ar",
-      "unstable": "Sinal instável",
-      "offline": "Sem sinal"
-    },
-    "category": {
-      "news": "Notícias",
-      "sports": "Esportes",
-      "kids": "Infantil",
-      "education": "Educação",
-      "culture": "Cultura",
-      "music": "Música",
-      "entertainment": "Entretenimento",
-      "documentary": "Documentários",
-      "religion": "Religião",
-      "government": "Governo e utilidade pública",
-      "other": "Outros"
-    }
-  },
   "report": {
     "button": "Denunciar",
     "title": "Denunciar conteúdo",
@@ -374,7 +322,7 @@
     "title": "Pedido de retirada de conteúdo",
     "intro": "Para titulares de direitos (ou quem os representa). Não precisa de conta. Depois de enviar, confirme seu e-mail: só então o pedido entra na análise, com resposta em até 48 horas.",
     "contentUrl": "Endereço do conteúdo no Open Stream",
-    "contentUrlHint": "Copie da barra do navegador, na página do título ou do canal",
+    "contentUrlHint": "Copie da barra do navegador, na página do título",
     "name": "Seu nome",
     "email": "E-mail",
     "organization": "Empresa ou organização (opcional)",
@@ -393,7 +341,7 @@
     "incompleteLink": "Link incompleto. Abra o link exatamente como recebeu no e-mail."
   },
   "pwa": {
-    "description": "Filmes, séries e canais ao vivo com licença, em software livre.",
+    "description": "Filmes e séries com licença, em software livre.",
     "install": "Instalar no computador",
     "offlineTitle": "Sem conexão",
     "offlineText": "O Open Stream precisa de internet para mostrar o catálogo e reproduzir. Confira sua conexão e tente de novo.",
@@ -414,7 +362,7 @@
           {
             "title": "1. O serviço",
             "body": [
-              "O Open Stream reúne informações sobre filmes, séries e canais e reproduz apenas conteúdo com licença registrada e aprovada: domínio público, Creative Commons, produções próprias e obras licenciadas por contrato. Títulos de outros serviços aparecem só como referência, com link para o provedor original."
+              "O Open Stream reúne informações sobre filmes e séries e reproduz apenas conteúdo com licença registrada e aprovada: domínio público, Creative Commons, produções próprias e obras licenciadas por contrato. Títulos de outros serviços aparecem só como referência, com link para o provedor original."
             ]
           },
           {
@@ -427,7 +375,7 @@
           {
             "title": "3. Conteúdo disponível",
             "body": [
-              "Cada vídeo ou canal só fica disponível enquanto a licença estiver válida e autorizar a exibição na região da instância. Um conteúdo pode sair do ar a qualquer momento por fim da licença, decisão do titular de direitos ou da moderação."
+              "Cada vídeo só fica disponível enquanto a licença estiver válida e autorizar a exibição na região da instância. Um conteúdo pode sair do ar a qualquer momento por fim da licença, decisão do titular de direitos ou da moderação."
             ]
           },
           {
@@ -490,7 +438,7 @@
               [
                 "Conta: e-mail, nome, idioma e senha (guardada só como resumo criptográfico, nunca em texto).",
                 "Perfis: nome, avatar, se é infantil, classificação máxima e PIN (também só como resumo).",
-                "Uso: o que cada perfil assistiu e onde parou, lista, avaliações, buscas recentes e canais favoritos.",
+                "Uso: o que cada perfil assistiu e onde parou, lista, avaliações, buscas recentes.",
                 "Acesso: endereço IP, navegador, data e hora de entrada e de cada sessão, dispositivos conectados.",
                 "Reprodução: sessões de vídeo com dados técnicos de qualidade (tempo para começar, travamentos, resolução).",
                 "Denúncias e pedidos de retirada: nome, e-mail, organização e o que foi descrito no pedido."

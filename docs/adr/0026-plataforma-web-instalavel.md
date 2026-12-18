@@ -1,6 +1,7 @@
 # ADR 0026 — Plataforma web instalável no computador (PWA), sem apps nativos
 
 - Estado: aceito (2026-12-13)
+- Atualização: na Fase 10, saíram o atalho "Ao vivo" e o modo ao vivo do player ([ADR 0034](0034-plataforma-somente-sob-demanda.md)).
 
 ## Contexto
 

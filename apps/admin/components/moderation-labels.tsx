@@ -15,7 +15,6 @@ export const KIND_LABELS: Record<string, string> = {
 
 export const ACTION_LABELS: Record<string, string> = {
   title_hidden: 'Título ocultado',
-  channel_suspended: 'Canal suspenso',
   license_suspended: 'Licença suspensa',
 };
 

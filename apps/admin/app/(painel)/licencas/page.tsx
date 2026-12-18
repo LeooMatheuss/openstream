@@ -112,10 +112,9 @@ function Licenses() {
                   <tr key={l.id} className="hover:bg-surface/60">
                     <td className="px-4 py-3">
                       <Link href={`/licencas/${l.id}`} className="font-medium hover:underline">
-                        {l.title?.name ?? l.channel?.name}
+                        {l.title.name}
                       </Link>
-                      {l.title?.year && <span className="text-muted"> ({l.title.year})</span>}
-                      {l.channel && <span className="text-muted"> · canal ao vivo</span>}
+                      {l.title.year && <span className="text-muted"> ({l.title.year})</span>}
                     </td>
                     <td className="px-4 py-3 text-muted">
                       {KIND_LABELS[l.kind] ?? l.kind}

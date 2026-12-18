@@ -21,12 +21,9 @@ function Section({ title, hint, items }: { title: string; hint: string; items: I
         {items.map((l) => (
           <li key={l.id} className="flex flex-wrap items-center gap-3 py-2">
             <Link href={`/licencas/${l.id}`} className="font-medium hover:underline">
-              {l.subject.name}
+              {l.title.name}
             </Link>
-            <span className="text-muted">
-              {l.subject.kind === 'channel' ? 'canal ao vivo · ' : ''}
-              {l.licensor}
-            </span>
+            <span className="text-muted">{l.licensor}</span>
             <LicenseStatus status={l.status} />
             <span className="text-muted">
               Vigência até {l.validUntil ? formatDay(l.validUntil) : 'sem fim'} · revisão em{' '}

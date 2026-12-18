@@ -205,8 +205,7 @@ export function LicenseForm({
           />
         ))}
         <p className="text-xs text-muted sm:col-span-2">
-          Para reproduzir vídeos é preciso streaming e hospedagem; canais ao vivo exigem só
-          streaming.
+          Para reproduzir vídeos é preciso streaming e hospedagem.
         </p>
       </fieldset>
       <div className="sm:col-span-2">

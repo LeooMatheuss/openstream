@@ -16,10 +16,6 @@ x-server-environment: &server-environment
   VALKEY_URL: redis://valkey:6379
   SEARCH_URL: http://meilisearch:7700
   SEARCH_API_KEY: ${MEILI_MASTER_KEY}
-  MEDIAMTX_API_URL: http://mediamtx:9997
-  MEDIAMTX_HLS_URL: http://mediamtx:8888
-  LIVE_INGEST_SRT_URL: srt://${OPENSTREAM_DOMAIN}:8890
-  LIVE_INGEST_RTMP_URL: rtmp://${OPENSTREAM_DOMAIN}:1935
   MEDIA_WORK_DIR: /work
   OTEL_SERVICE_NAMESPACE: openstream
 
@@ -98,18 +94,6 @@ services:
       retries: 30
     restart: unless-stopped
 
-  mediamtx:
-    image: bluenviron/mediamtx:1.22.1
-    environment:
-      MTX_AUTHHTTPADDRESS: http://api:4000/v1/internal/mediamtx/auth?secret=${MEDIAMTX_SECRET:?defina MEDIAMTX_SECRET no .env}
-    ports:
-      # Entrada do sinal dos parceiros. API de controle e HLS ficam só na rede interna.
-      - '8890:8890/udp'
-      - '1935:1935'
-    volumes:
-      - ../compose/mediamtx/mediamtx.yml:/mediamtx.yml:ro
-    restart: unless-stopped
-
   # Aplica as migrations antes de a API e o worker subirem.
   migrate:
     <<: *server
@@ -153,9 +137,8 @@ services:
       # Área de trabalho do FFmpeg: precisa de espaço para o vídeo original e as versões convertidas.
       - media-work:/work
     depends_on:
-      # O worker controla o MediaMTX, que pede autorização à API.
-      api:
-        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
       valkey:
         condition: service_healthy
       meilisearch:

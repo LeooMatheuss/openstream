@@ -24,7 +24,6 @@
     "load:clean": "pnpm --dir apps/server cli catalog:remove-fixtures",
     "test:cleanup": "pnpm --dir apps/server cli test:cleanup",
     "demo:seed": "pnpm --dir apps/server cli demo:seed",
-    "demo:live": "pnpm --dir apps/server cli demo:live",
     "demo:clean": "pnpm --dir apps/server cli demo:clean",
     "dast": "tests/dast/scan.sh"
   },
