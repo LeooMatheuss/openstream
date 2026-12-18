@@ -1945,7 +1945,7 @@
             }
           }
         },
-        "summary": "Trocar as tags editoriais do título",
+        "summary": "Definir a lista completa de tags do título (o AniList deixa de mudá-las)",
         "tags": [
           "admin"
         ]
@@ -2388,6 +2388,302 @@
           }
         },
         "summary": "Importar do TMDB os filmes da coleção que faltam no catálogo",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/catalog/anime": {
+      "get": {
+        "operationId": "AnimeAdmin_list",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25,
+              "type": "number"
+            }
+          },
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "linked",
+                "review",
+                "unmatched",
+                "pending"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnimeListDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Animes do catálogo e a situação da ligação ao AniList",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/catalog/anime/{titleId}": {
+      "get": {
+        "operationId": "AnimeAdmin_detail",
+        "parameters": [
+          {
+            "name": "titleId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnimeDetailDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Obras do AniList ligadas ao título, sugestões e obras que faltam",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/catalog/anime/{titleId}/links": {
+      "post": {
+        "operationId": "AnimeAdmin_link",
+        "parameters": [
+          {
+            "name": "titleId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LinkAnimeDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnimeDetailDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Ligar uma obra do AniList ao título",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/catalog/anime/{titleId}/links/{anilistId}": {
+      "delete": {
+        "operationId": "AnimeAdmin_unlink",
+        "parameters": [
+          {
+            "name": "titleId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "anilistId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnimeDetailDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Desligar uma obra (ela não volta na ligação automática)",
+        "tags": [
+          "admin"
+        ]
+      },
+      "patch": {
+        "operationId": "AnimeAdmin_setSeason",
+        "parameters": [
+          {
+            "name": "titleId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "anilistId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetAnimeSeasonDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnimeDetailDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Escolher a temporada de uma obra",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/catalog/anime/candidates/{id}/resolve": {
+      "post": {
+        "operationId": "AnimeAdmin_resolve",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResolveAnimeCandidateDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnimeDetailDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Aceitar (ligar) ou recusar uma sugestão do AniList",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/catalog/anime/{titleId}/refresh": {
+      "post": {
+        "operationId": "AnimeAdmin_refresh",
+        "parameters": [
+          {
+            "name": "titleId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnimeRefreshDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Ligar ou atualizar agora pelo AniList",
         "tags": [
           "admin"
         ]
@@ -5397,7 +5693,10 @@
               "tmdb",
               "imdb",
               "wikidata",
-              "internet_archive"
+              "internet_archive",
+              "anilist",
+              "mal",
+              "kitsu"
             ]
           },
           "url": {
@@ -5673,6 +5972,103 @@
           "type"
         ]
       },
+      "TitleAnimeDto": {
+        "type": "object",
+        "properties": {
+          "season": {
+            "type": "string",
+            "enum": [
+              "winter",
+              "spring",
+              "summer",
+              "fall"
+            ],
+            "nullable": true
+          },
+          "seasonYear": {
+            "type": "number",
+            "nullable": true
+          },
+          "alternativeTitles": {
+            "description": "Nomes em romaji, japonês e alternativos (até 5)",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "anilist"
+            ],
+            "description": "Fonte dos dados de anime (atribuição)"
+          },
+          "sourceUrl": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "alternativeTitles",
+          "source",
+          "sourceUrl"
+        ]
+      },
+      "VoicePersonDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "profileUrl": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ]
+      },
+      "TitleVoiceDto": {
+        "type": "object",
+        "properties": {
+          "character": {
+            "type": "string"
+          },
+          "characterNative": {
+            "type": "string",
+            "nullable": true
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "main",
+              "supporting",
+              "background"
+            ]
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "ja",
+              "pt"
+            ],
+            "description": "Idioma da voz"
+          },
+          "person": {
+            "$ref": "#/components/schemas/VoicePersonDto"
+          }
+        },
+        "required": [
+          "character",
+          "role",
+          "language",
+          "person"
+        ]
+      },
       "TitleDetailDto": {
         "type": "object",
         "properties": {
@@ -5864,6 +6260,22 @@
             "items": {
               "$ref": "#/components/schemas/TitleVideoDto"
             }
+          },
+          "anime": {
+            "nullable": true,
+            "description": "Dados do AniList",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TitleAnimeDto"
+              }
+            ]
+          },
+          "voices": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TitleVoiceDto"
+            }
           }
         },
         "required": [
@@ -5886,7 +6298,8 @@
           "originCountries",
           "spokenLanguages",
           "tags",
-          "videos"
+          "videos",
+          "voices"
         ]
       },
       "CollectionDto": {
@@ -6154,6 +6567,58 @@
           "free"
         ]
       },
+      "PersonVoiceCreditDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "movie",
+              "series"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "year": {
+            "type": "number",
+            "nullable": true
+          },
+          "posterUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "maturityRatingId": {
+            "type": "string",
+            "nullable": true
+          },
+          "free": {
+            "type": "boolean",
+            "description": "Disponível gratuitamente (acervo aberto ou serviço com anúncios)."
+          },
+          "character": {
+            "type": "string"
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "ja",
+              "pt"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "title",
+          "free",
+          "character",
+          "language"
+        ]
+      },
       "PersonDto": {
         "type": "object",
         "properties": {
@@ -6176,12 +6641,20 @@
             "items": {
               "$ref": "#/components/schemas/PersonCreditDto"
             }
+          },
+          "voiceCredits": {
+            "description": "Personagens a que deu voz (animes)",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PersonVoiceCreditDto"
+            }
           }
         },
         "required": [
           "id",
           "name",
-          "credits"
+          "credits",
+          "voiceCredits"
         ]
       },
       "SearchResultDto": {
@@ -6705,6 +7178,7 @@
               "tmdb-reference",
               "internet-archive",
               "wikidata",
+              "anilist",
               "search-reindex"
             ]
           }
@@ -7055,6 +7529,14 @@
             ],
             "nullable": true
           },
+          "attributesCurated": {
+            "type": "boolean",
+            "description": "Anime e formato decididos no painel (o AniList não muda mais)"
+          },
+          "tagsCurated": {
+            "type": "boolean",
+            "description": "Tags decididas no painel (o AniList não muda mais)"
+          },
           "collection": {
             "nullable": true,
             "type": "object",
@@ -7087,6 +7569,8 @@
           "id",
           "kind",
           "isAnime",
+          "attributesCurated",
+          "tagsCurated",
           "tags",
           "relations",
           "franchises"
@@ -7421,6 +7905,445 @@
           "imported",
           "alreadyPresent",
           "failed"
+        ]
+      },
+      "AnimeListItemDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "$ref": "#/components/schemas/AdminTitleRefDto"
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "tv",
+              "tv_short",
+              "ova",
+              "ona",
+              "special",
+              "movie",
+              "short"
+            ],
+            "nullable": true
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "linked",
+              "review",
+              "unmatched",
+              "pending"
+            ]
+          },
+          "season": {
+            "type": "string",
+            "enum": [
+              "winter",
+              "spring",
+              "summer",
+              "fall"
+            ],
+            "nullable": true
+          },
+          "seasonYear": {
+            "type": "number",
+            "nullable": true
+          },
+          "mediaCount": {
+            "type": "number"
+          },
+          "anilistUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "checkedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "title",
+          "status",
+          "mediaCount"
+        ]
+      },
+      "AnimeListDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AnimeListItemDto"
+            }
+          },
+          "total": {
+            "type": "number"
+          },
+          "page": {
+            "type": "number"
+          },
+          "pageSize": {
+            "type": "number"
+          },
+          "enabled": {
+            "type": "boolean",
+            "description": "A fonte AniList está ligada"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "page",
+          "pageSize",
+          "enabled"
+        ]
+      },
+      "AnimeMediaDto": {
+        "type": "object",
+        "properties": {
+          "anilistId": {
+            "type": "number"
+          },
+          "url": {
+            "type": "string"
+          },
+          "malId": {
+            "type": "number",
+            "nullable": true
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "TV",
+              "TV_SHORT",
+              "MOVIE",
+              "SPECIAL",
+              "OVA",
+              "ONA",
+              "MUSIC"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "nullable": true
+          },
+          "season": {
+            "type": "string",
+            "enum": [
+              "winter",
+              "spring",
+              "summer",
+              "fall"
+            ],
+            "nullable": true
+          },
+          "seasonYear": {
+            "type": "number",
+            "nullable": true
+          },
+          "startDate": {
+            "type": "string",
+            "nullable": true
+          },
+          "episodes": {
+            "type": "number",
+            "nullable": true
+          },
+          "seasonNumber": {
+            "type": "number",
+            "nullable": true
+          },
+          "isMain": {
+            "type": "boolean"
+          },
+          "linkMethod": {
+            "type": "string",
+            "enum": [
+              "admin",
+              "wikidata",
+              "search",
+              "sequel"
+            ]
+          },
+          "score": {
+            "type": "number",
+            "nullable": true
+          },
+          "name": {
+            "type": "string"
+          },
+          "nativeName": {
+            "type": "string",
+            "nullable": true
+          },
+          "fetchedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "anilistId",
+          "url",
+          "format",
+          "isMain",
+          "linkMethod",
+          "name"
+        ]
+      },
+      "AnimeCandidateDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "anilistId": {
+            "type": "number"
+          },
+          "url": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "englishName": {
+            "type": "string",
+            "nullable": true
+          },
+          "nativeName": {
+            "type": "string",
+            "nullable": true
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "TV",
+              "TV_SHORT",
+              "MOVIE",
+              "SPECIAL",
+              "OVA",
+              "ONA",
+              "MUSIC"
+            ]
+          },
+          "year": {
+            "type": "number",
+            "nullable": true
+          },
+          "episodes": {
+            "type": "number",
+            "nullable": true
+          },
+          "score": {
+            "type": "number",
+            "nullable": true
+          },
+          "conflictTitle": {
+            "nullable": true,
+            "description": "Título que já tem esta obra (possível duplicata)",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AdminTitleRefDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "anilistId",
+          "url",
+          "name",
+          "format"
+        ]
+      },
+      "AnimeMissingDto": {
+        "type": "object",
+        "properties": {
+          "anilistId": {
+            "type": "number"
+          },
+          "url": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "TV",
+              "TV_SHORT",
+              "MOVIE",
+              "SPECIAL",
+              "OVA",
+              "ONA",
+              "MUSIC"
+            ]
+          },
+          "year": {
+            "type": "number",
+            "nullable": true
+          },
+          "relation": {
+            "type": "string",
+            "enum": [
+              "SEQUEL",
+              "PREQUEL",
+              "SIDE_STORY",
+              "PARENT",
+              "SPIN_OFF",
+              "SUMMARY",
+              "ALTERNATIVE",
+              "COMPILATION"
+            ],
+            "description": "O que a obra é da obra ligada"
+          },
+          "fromAnilistId": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "anilistId",
+          "url",
+          "name",
+          "format",
+          "relation",
+          "fromAnilistId"
+        ]
+      },
+      "AnimeDetailDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "$ref": "#/components/schemas/AdminTitleRefDto"
+          },
+          "isAnime": {
+            "type": "boolean"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "checkedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "season": {
+            "type": "string",
+            "enum": [
+              "winter",
+              "spring",
+              "summer",
+              "fall"
+            ],
+            "nullable": true
+          },
+          "seasonYear": {
+            "type": "number",
+            "nullable": true
+          },
+          "seasonNumbers": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "media": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AnimeMediaDto"
+            }
+          },
+          "candidates": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AnimeCandidateDto"
+            }
+          },
+          "missing": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AnimeMissingDto"
+            }
+          }
+        },
+        "required": [
+          "title",
+          "isAnime",
+          "enabled",
+          "seasonNumbers",
+          "media",
+          "candidates",
+          "missing"
+        ]
+      },
+      "LinkAnimeDto": {
+        "type": "object",
+        "properties": {
+          "anilistId": {
+            "type": "number",
+            "description": "Id da obra no AniList (anilist.co/anime/{id})"
+          },
+          "seasonNumber": {
+            "type": "number",
+            "nullable": true,
+            "description": "Temporada (só séries)"
+          }
+        },
+        "required": [
+          "anilistId"
+        ]
+      },
+      "SetAnimeSeasonDto": {
+        "type": "object",
+        "properties": {
+          "seasonNumber": {
+            "type": "number",
+            "nullable": true
+          }
+        },
+        "required": [
+          "seasonNumber"
+        ]
+      },
+      "ResolveAnimeCandidateDto": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "accept",
+              "reject"
+            ]
+          }
+        },
+        "required": [
+          "action"
+        ]
+      },
+      "AnimeRefreshDto": {
+        "type": "object",
+        "properties": {
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "linked",
+              "updated",
+              "review",
+              "unmatched",
+              "conflict",
+              "skipped"
+            ]
+          },
+          "detail": {
+            "$ref": "#/components/schemas/AnimeDetailDto"
+          }
+        },
+        "required": [
+          "outcome",
+          "detail"
         ]
       },
       "LicenseTitleRefDto": {

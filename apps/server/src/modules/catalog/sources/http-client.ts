@@ -35,12 +35,35 @@ export class HttpJsonClient {
   }
 
   async get<T>(url: string | URL, headers: Record<string, string> = {}): Promise<T> {
+    return this.request<T>(url, { method: 'GET', headers });
+  }
+
+  /** POST com corpo JSON (ex.: consultas GraphQL). */
+  async post<T>(
+    url: string | URL,
+    body: unknown,
+    headers: Record<string, string> = {},
+  ): Promise<T> {
+    return this.request<T>(url, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', ...headers },
+      body: JSON.stringify(body),
+    });
+  }
+
+  private async request<T>(
+    url: string | URL,
+    init: { method: 'GET' | 'POST'; headers: Record<string, string>; body?: string },
+  ): Promise<T> {
+    const headers = init.headers;
     const retries = this.options.retries ?? 2;
     for (let attempt = 0; ; attempt++) {
       await this.pace();
       let response: Response;
       try {
         response = await this.fetchImpl(url, {
+          method: init.method,
+          ...(init.body === undefined ? {} : { body: init.body }),
           headers: {
             accept: 'application/json',
             'user-agent': this.options.userAgent,

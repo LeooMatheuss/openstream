@@ -1,0 +1,83 @@
+{
+  "id": 1999990006,
+  "adult": false,
+  "name": "Guardiões do Bambuzal",
+  "original_name": "竹林の守護者",
+  "original_language": "ja",
+  "overview": "Anime fictício de teste: dois irmãos protegem um bambuzal encantado.",
+  "tagline": "",
+  "first_air_date": "2023-04-05",
+  "last_air_date": "2024-10-09",
+  "status": "Ended",
+  "number_of_seasons": 2,
+  "number_of_episodes": 4,
+  "episode_run_time": [24],
+  "popularity": 40.0,
+  "vote_average": 8.4,
+  "vote_count": 80,
+  "poster_path": null,
+  "backdrop_path": null,
+  "genres": [
+    {
+      "id": 16,
+      "name": "Animação"
+    },
+    {
+      "id": 10759,
+      "name": "Action & Adventure"
+    }
+  ],
+  "created_by": [
+    {
+      "id": -61,
+      "name": "Autora Fictícia",
+      "profile_path": null
+    }
+  ],
+  "credits": {
+    "cast": [
+      {
+        "id": -62,
+        "name": "Aoi Hoshino",
+        "known_for_department": "Acting",
+        "profile_path": "/p9062.jpg",
+        "character": "Rin (voz)",
+        "order": 0
+      }
+    ],
+    "crew": []
+  },
+  "content_ratings": {
+    "results": [
+      {
+        "iso_3166_1": "BR",
+        "rating": "12"
+      }
+    ]
+  },
+  "external_ids": {
+    "imdb_id": null
+  },
+  "watch/providers": {
+    "results": {}
+  },
+  "seasons": [
+    {
+      "season_number": 1,
+      "name": "Temporada 1",
+      "overview": "",
+      "air_date": "2023-04-05",
+      "episode_count": 2,
+      "poster_path": null
+    },
+    {
+      "season_number": 2,
+      "name": "Temporada 2",
+      "overview": "",
+      "air_date": "2024-10-02",
+      "episode_count": 2,
+      "poster_path": null
+    }
+  ],
+  "origin_country": ["JP"]
+}

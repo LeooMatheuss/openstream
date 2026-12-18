@@ -33,3 +33,55 @@ export const TAG_KIND_LABELS: Record<string, string> = {
   demographic: 'Demografia',
   editorial: 'Editorial',
 };
+
+// ---------- Animes (AniList, ADR 0037) ----------
+
+export const ANILIST_FORMAT_LABELS: Record<string, string> = {
+  TV: 'Série de TV',
+  TV_SHORT: 'Série curta',
+  MOVIE: 'Filme',
+  SPECIAL: 'Especial',
+  OVA: 'OVA',
+  ONA: 'ONA',
+  MUSIC: 'Videoclipe',
+};
+
+export const ANIME_SEASON_LABELS: Record<string, string> = {
+  winter: 'Inverno',
+  spring: 'Primavera',
+  summer: 'Verão',
+  fall: 'Outono',
+};
+
+export const LINK_STATUS_LABELS = {
+  linked: { tone: 'success', label: 'Ligado' },
+  review: { tone: 'warning', label: 'Em revisão' },
+  unmatched: { tone: 'error', label: 'Sem correspondência' },
+  pending: { tone: 'info', label: 'Aguardando verificação' },
+} as const;
+
+export const LINK_METHOD_LABELS: Record<string, string> = {
+  admin: 'Confirmada no painel',
+  wikidata: 'Pelo Wikidata',
+  search: 'Pela busca',
+  sequel: 'Continuação da obra principal',
+};
+
+/** O que a obra relacionada é da obra ligada, como o AniList informa. */
+export const ANILIST_RELATION_LABELS: Record<string, string> = {
+  SEQUEL: 'Continuação',
+  PREQUEL: 'Prequela',
+  SIDE_STORY: 'História paralela',
+  PARENT: 'História principal',
+  SPIN_OFF: 'Derivado',
+  SUMMARY: 'Resumo',
+  ALTERNATIVE: 'Versão alternativa',
+  COMPILATION: 'Compilação',
+};
+
+export function animeSeasonLabel(
+  season: string | null | undefined,
+  year: number | null | undefined,
+) {
+  return season && year ? `${ANIME_SEASON_LABELS[season] ?? season} de ${year}` : null;
+}

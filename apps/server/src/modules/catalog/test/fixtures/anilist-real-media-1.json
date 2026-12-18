@@ -1,0 +1,1122 @@
+{
+  "data": {
+    "Page": {
+      "media": [
+        {
+          "id": 1,
+          "idMal": 1,
+          "type": "ANIME",
+          "format": "TV",
+          "status": "FINISHED",
+          "season": "SPRING",
+          "seasonYear": 1998,
+          "episodes": 26,
+          "duration": 24,
+          "isAdult": false,
+          "countryOfOrigin": "JP",
+          "startDate": {
+            "year": 1998,
+            "month": 4,
+            "day": 3
+          },
+          "title": {
+            "romaji": "Cowboy Bebop",
+            "english": "Cowboy Bebop",
+            "native": "カウボーイビバップ"
+          },
+          "synonyms": [
+            "카우보이 비밥",
+            "קאובוי ביבופ",
+            "คาวบอย บีบ๊อป",
+            "Ковбой Бибоп",
+            "Καουμπόηδες του Διαστήματος",
+            "Kowboj Bebop"
+          ],
+          "studios": {
+            "edges": [
+              {
+                "isMain": true,
+                "node": {
+                  "id": 14,
+                  "name": "Sunrise",
+                  "isAnimationStudio": true
+                }
+              }
+            ]
+          },
+          "tags": [
+            {
+              "name": "Space",
+              "category": "Setting-Universe",
+              "rank": 94,
+              "isGeneralSpoiler": false,
+              "isMediaSpoiler": false,
+              "isAdult": false
+            },
+            {
+              "name": "Crime",
+              "category": "Theme-Other",
+              "rank": 92,
+              "isGeneralSpoiler": false,
+              "isMediaSpoiler": false,
+              "isAdult": false
+            },
+            {
+              "name": "Episodic",
+              "category": "Technical",
+              "rank": 89,
+              "isGeneralSpoiler": false,
+              "isMediaSpoiler": false,
+              "isAdult": false
+            },
+            {
+              "name": "Primarily Adult Cast",
+              "category": "Cast-Main Cast",
+              "rank": 85,
+              "isGeneralSpoiler": false,
+              "isMediaSpoiler": false,
+              "isAdult": false
+            },
+            {
+              "name": "Ensemble Cast",
+              "category": "Cast-Main Cast",
+              "rank": 85,
+              "isGeneralSpoiler": false,
+              "isMediaSpoiler": false,
+              "isAdult": false
+            },
+            {
+              "name": "Anti-Hero",
+              "category": "Cast-Main Cast",
+              "rank": 84,
+              "isGeneralSpoiler": false,
+              "isMediaSpoiler": false,
+              "isAdult": false
+            },
+            {
+              "name": "Travel",
+              "category": "Theme-Other",
+              "rank": 83,
+              "isGeneralSpoiler": false,
+              "isMediaSpoiler": false,
+              "isAdult": false
+            },
+            {
+              "name": "Philosophy",
+              "category": "Theme-Other",
+              "rank": 83,
+              "isGeneralSpoiler": false,
+              "isMediaSpoiler": false,
+              "isAdult": false
+            },
+            {
+              "name": "Found Family",
+              "category": "Theme-Other",
+              "rank": 82,
+              "isGeneralSpoiler": false,
+              "isMediaSpoiler": false,
+              "isAdult": false
+            },
+            {
+              "name": "Tragedy",
+              "category": "Theme-Drama",
+              "rank": 82,
+              "isGeneralSpoiler": true,
+              "isMediaSpoiler": true,
+              "isAdult": false
+            },
+            {
+              "name": "Noir",
+              "category": "Theme-Other",
+              "rank": 80,
+              "isGeneralSpoiler": false,
+              "isMediaSpoiler": false,
+              "isAdult": false
+            },
+            {
+              "name": "Guns",
+              "category": "Theme-Action",
+              "rank": 79,
+              "isGeneralSpoiler": false,
+              "isMediaSpoiler": false,
+              "isAdult": false
+            },
+            {
+              "name": "Cyberpunk",
+              "category": "Theme-Sci-Fi",
+              "rank": 78,
+              "isGeneralSpoiler": false,
+              "isMediaSpoiler": false,
+              "isAdult": false
+            },
+            {
+              "name": "Male Protagonist",
+              "category": "Cast-Main Cast",
+              "rank": 78,
+              "isGeneralSpoiler": false,
+              "isMediaSpoiler": false,
+              "isAdult": false
+            },
+            {
+              "name": "Heterosexual",
+              "category": "Theme-Romance",
+              "rank": 73,
+              "isGeneralSpoiler": false,
+              "isMediaSpoiler": true,
+              "isAdult": false
+            },
+            {
+              "name": "Female Protagonist",
+              "category": "Cast-Main Cast",
+              "rank": 72,
+              "isGeneralSpoiler": false,
+              "isMediaSpoiler": false,
+              "isAdult": false
+            },
+            {
+              "name": "Terrorism",
+              "category": "Theme-Other",
+              "rank": 70,
+              "isGeneralSpoiler": false,
+              "isMediaSpoiler": false,
+              "isAdult": false
+            },
+            {
+              "name": "Cyborg",
+              "category": "Cast-Traits",
+              "rank": 67,
+              "isGeneralSpoiler": false,
+              "isMediaSpoiler": false,
+              "isAdult": false
+            },
+            {
+              "name": "Work",
+              "category": "Setting-Scene",
+              "rank": 66,
+              "isGeneralSpoiler": false,
+              "isMediaSpoiler": false,
+              "isAdult": false
+            },
+            {
+              "name": "Martial Arts",
+              "category": "Theme-Action",
+              "rank": 65,
+              "isGeneralSpoiler": false,
+              "isMediaSpoiler": false,
+              "isAdult": false
+            },
+            {
+              "name": "Cowboys",
+              "category": "Cast-Traits",
+              "rank": 64,
+              "isGeneralSpoiler": false,
+              "isMediaSpoiler": false,
+              "isAdult": false
+            },
+            {
+              "name": "Amnesia",
+              "category": "Cast-Traits",
+              "rank": 63,
+              "isGeneralSpoiler": false,
+              "isMediaSpoiler": true,
+              "isAdult": false
+            },
+            {
+              "name": "Tomboy",
+              "category": "Cast-Traits",
+              "rank": 62,
+              "isGeneralSpoiler": false,
+              "isMediaSpoiler": false,
+              "isAdult": false
+            },
+            {
+              "name": "Gambling",
+              "category": "Theme-Other",
+              "rank": 60,
+              "isGeneralSpoiler": false,
+              "isMediaSpoiler": false,
+              "isAdult": false
+            },
+            {
+              "name": "Police",
+              "category": "Theme-Other-Organisations",
+              "rank": 55,
+              "isGeneralSpoiler": false,
+              "isMediaSpoiler": false,
+              "isAdult": false
+            },
+            {
+              "name": "Yakuza",
+              "category": "Theme-Other-Organisations",
+              "rank": 52,
+              "isGeneralSpoiler": false,
+              "isMediaSpoiler": false,
+              "isAdult": false
+            },
+            {
+              "name": "Drugs",
+              "category": "Theme-Other",
+              "rank": 50,
+              "isGeneralSpoiler": false,
+              "isMediaSpoiler": false,
+              "isAdult": false
+            },
+            {
+              "name": "Cult",
+              "category": "Theme-Other-Organisations",
+              "rank": 48,
+              "isGeneralSpoiler": false,
+              "isMediaSpoiler": false,
+              "isAdult": false
+            },
+            {
+              "name": "Nudity",
+              "category": "Cast-Traits",
+              "rank": 48,
+              "isGeneralSpoiler": false,
+              "isMediaSpoiler": false,
+              "isAdult": false
+            },
+            {
+              "name": "CGI",
+              "category": "Technical",
+              "rank": 46,
+              "isGeneralSpoiler": false,
+              "isMediaSpoiler": false,
+              "isAdult": false
+            },
+            {
+              "name": "Tanned Skin",
+              "category": "Cast-Traits",
+              "rank": 42,
+              "isGeneralSpoiler": false,
+              "isMediaSpoiler": false,
+              "isAdult": false
+            },
+            {
+              "name": "Circus",
+              "category": "Setting-Scene",
+              "rank": 36,
+              "isGeneralSpoiler": false,
+              "isMediaSpoiler": false,
+              "isAdult": false
+            },
+            {
+              "name": "LGBTQ+ Themes",
+              "category": "Theme-Other",
+              "rank": 35,
+              "isGeneralSpoiler": false,
+              "isMediaSpoiler": false,
+              "isAdult": false
+            }
+          ],
+          "relations": {
+            "edges": [
+              {
+                "relationType": "SIDE_STORY",
+                "node": {
+                  "id": 5,
+                  "type": "ANIME",
+                  "format": "MOVIE",
+                  "isAdult": false,
+                  "title": {
+                    "romaji": "Cowboy Bebop: Tengoku no Tobira",
+                    "native": "カウボーイビバップ天国の扉"
+                  },
+                  "startDate": {
+                    "year": 2001,
+                    "month": 9,
+                    "day": 1
+                  }
+                }
+              },
+              {
+                "relationType": "SIDE_STORY",
+                "node": {
+                  "id": 17205,
+                  "type": "ANIME",
+                  "format": "SPECIAL",
+                  "isAdult": false,
+                  "title": {
+                    "romaji": "Cowboy Bebop: Ein no Natsuyasumi",
+                    "native": "アインのなつやすみ"
+                  },
+                  "startDate": {
+                    "year": 2012,
+                    "month": 12,
+                    "day": 21
+                  }
+                }
+              },
+              {
+                "relationType": "ADAPTATION",
+                "node": {
+                  "id": 30173,
+                  "type": "MANGA",
+                  "format": "MANGA",
+                  "isAdult": false,
+                  "title": {
+                    "romaji": "Cowboy Bebop",
+                    "native": "カウボーイビバップ"
+                  },
+                  "startDate": {
+                    "year": 1999,
+                    "month": 4,
+                    "day": 1
+                  }
+                }
+              },
+              {
+                "relationType": "ADAPTATION",
+                "node": {
+                  "id": 30174,
+                  "type": "MANGA",
+                  "format": "MANGA",
+                  "isAdult": false,
+                  "title": {
+                    "romaji": "Shooting Star Bebop: Cowboy Bebop",
+                    "native": "シューティングスタービバップ カウボーイビバップ"
+                  },
+                  "startDate": {
+                    "year": 1998,
+                    "month": 5,
+                    "day": 1
+                  }
+                }
+              },
+              {
+                "relationType": "SUMMARY",
+                "node": {
+                  "id": 4037,
+                  "type": "ANIME",
+                  "format": "SPECIAL",
+                  "isAdult": false,
+                  "title": {
+                    "romaji": "Cowboy Bebop: Yoseatsume Blues",
+                    "native": "カウボーイビバップ よせあつめブルース"
+                  },
+                  "startDate": {
+                    "year": 1998,
+                    "month": 6,
+                    "day": 26
+                  }
+                }
+              }
+            ]
+          },
+          "characters": {
+            "edges": [
+              {
+                "role": "MAIN",
+                "node": {
+                  "id": 1,
+                  "name": {
+                    "full": "Spike Spiegel",
+                    "native": "スパイク・スピーゲル"
+                  }
+                },
+                "ja": [
+                  {
+                    "id": 95011,
+                    "name": {
+                      "full": "Kouichi Yamadera",
+                      "native": "山寺宏一"
+                    }
+                  }
+                ],
+                "pt": [
+                  {
+                    "id": 96099,
+                    "name": {
+                      "full": "Guilherme Briggs",
+                      "native": "Guilherme Neves Briggs"
+                    }
+                  }
+                ]
+              },
+              {
+                "role": "MAIN",
+                "node": {
+                  "id": 2,
+                  "name": {
+                    "full": "Faye Valentine",
+                    "native": "フェイ・バレンタイン"
+                  }
+                },
+                "ja": [
+                  {
+                    "id": 95014,
+                    "name": {
+                      "full": "Megumi Hayashibara",
+                      "native": "林原めぐみ"
+                    }
+                  }
+                ],
+                "pt": [
+                  {
+                    "id": 95540,
+                    "name": {
+                      "full": "Miriam Ficher",
+                      "native": null
+                    }
+                  }
+                ]
+              },
+              {
+                "role": "MAIN",
+                "node": {
+                  "id": 3,
+                  "name": {
+                    "full": "Jet Black",
+                    "native": "ジェット・ブラック"
+                  }
+                },
+                "ja": [
+                  {
+                    "id": 95357,
+                    "name": {
+                      "full": "Unshou Ishizuka",
+                      "native": "石塚運昇"
+                    }
+                  }
+                ],
+                "pt": [
+                  {
+                    "id": 180569,
+                    "name": {
+                      "full": "Mauro Ramos",
+                      "native": null
+                    }
+                  }
+                ]
+              },
+              {
+                "role": "MAIN",
+                "node": {
+                  "id": 16,
+                  "name": {
+                    "full": "Edward Wong Hau Pepelu Tivrusky IV",
+                    "native": "エドワード・ウォン・ハウ・ペペル・チブルスキー4世"
+                  }
+                },
+                "ja": [
+                  {
+                    "id": 95658,
+                    "name": {
+                      "full": "Aoi Tada",
+                      "native": "多田葵"
+                    }
+                  }
+                ],
+                "pt": [
+                  {
+                    "id": 180473,
+                    "name": {
+                      "full": "Leticia Celini",
+                      "native": "Letícia Celini"
+                    }
+                  }
+                ]
+              },
+              {
+                "role": "SUPPORTING",
+                "node": {
+                  "id": 4,
+                  "name": {
+                    "full": "Ein",
+                    "native": "アイン"
+                  }
+                },
+                "ja": [
+                  {
+                    "id": 95011,
+                    "name": {
+                      "full": "Kouichi Yamadera",
+                      "native": "山寺宏一"
+                    }
+                  }
+                ],
+                "pt": [
+                  {
+                    "id": 231351,
+                    "name": {
+                      "full": "Jonatas Carmona",
+                      "native": null
+                    }
+                  }
+                ]
+              },
+              {
+                "role": "SUPPORTING",
+                "node": {
+                  "id": 2734,
+                  "name": {
+                    "full": "Vicious",
+                    "native": "ビシャス"
+                  }
+                },
+                "ja": [
+                  {
+                    "id": 95084,
+                    "name": {
+                      "full": "Norio Wakamoto",
+                      "native": "若本規夫"
+                    }
+                  }
+                ],
+                "pt": [
+                  {
+                    "id": 153462,
+                    "name": {
+                      "full": "William Viana",
+                      "native": null
+                    }
+                  }
+                ]
+              },
+              {
+                "role": "SUPPORTING",
+                "node": {
+                  "id": 2735,
+                  "name": {
+                    "full": "Julia",
+                    "native": "ジュリア"
+                  }
+                },
+                "ja": [
+                  {
+                    "id": 95497,
+                    "name": {
+                      "full": "Gara Takashima",
+                      "native": "高島雅羅"
+                    }
+                  }
+                ],
+                "pt": [
+                  {
+                    "id": 100136,
+                    "name": {
+                      "full": "Letícia Quinto",
+                      "native": null
+                    }
+                  }
+                ]
+              },
+              {
+                "role": "SUPPORTING",
+                "node": {
+                  "id": 2736,
+                  "name": {
+                    "full": "Grencia Mars Elijah Guo Eckener",
+                    "native": "グレン"
+                  }
+                },
+                "ja": [
+                  {
+                    "id": 95262,
+                    "name": {
+                      "full": "Kenyuu Horiuchi",
+                      "native": "堀内賢雄"
+                    }
+                  }
+                ],
+                "pt": [
+                  {
+                    "id": 96423,
+                    "name": {
+                      "full": "Marcelo Campos",
+                      "native": null
+                    }
+                  }
+                ]
+              },
+              {
+                "role": "SUPPORTING",
+                "node": {
+                  "id": 6693,
+                  "name": {
+                    "full": "Punch",
+                    "native": "パンチ"
+                  }
+                },
+                "ja": [
+                  {
+                    "id": 107112,
+                    "name": {
+                      "full": "Tsutomu Tareki",
+                      "native": "垂木勉"
+                    }
+                  }
+                ],
+                "pt": [
+                  {
+                    "id": 182675,
+                    "name": {
+                      "full": "Márcio Simões",
+                      "native": null
+                    }
+                  }
+                ]
+              },
+              {
+                "role": "SUPPORTING",
+                "node": {
+                  "id": 6694,
+                  "name": {
+                    "full": "Judy",
+                    "native": "ジュディ"
+                  }
+                },
+                "ja": [
+                  {
+                    "id": 95209,
+                    "name": {
+                      "full": "Miki Nagasawa",
+                      "native": "長沢美樹"
+                    }
+                  }
+                ],
+                "pt": [
+                  {
+                    "id": 107095,
+                    "name": {
+                      "full": "Cecília Lemes",
+                      "native": null
+                    }
+                  }
+                ]
+              },
+              {
+                "role": "SUPPORTING",
+                "node": {
+                  "id": 13249,
+                  "name": {
+                    "full": "Appledelhi Siniz Hesap Lütfen",
+                    "native": "アップルデリー・シニズ・ヘサップ・リュトフェン"
+                  }
+                },
+                "ja": [
+                  {
+                    "id": 95138,
+                    "name": {
+                      "full": "Kenji Utsumi",
+                      "native": "内海賢二"
+                    }
+                  }
+                ],
+                "pt": [
+                  {
+                    "id": 104613,
+                    "name": {
+                      "full": "Tatá Guarnieri",
+                      "native": null
+                    }
+                  }
+                ]
+              },
+              {
+                "role": "SUPPORTING",
+                "node": {
+                  "id": 15713,
+                  "name": {
+                    "full": "Coffee",
+                    "native": "コフィ"
+                  }
+                },
+                "ja": [
+                  {
+                    "id": 95100,
+                    "name": {
+                      "full": "Atsuko Tanaka",
+                      "native": "田中敦子"
+                    }
+                  }
+                ],
+                "pt": [
+                  {
+                    "id": 195050,
+                    "name": {
+                      "full": "Carol Crespo",
+                      "native": null
+                    }
+                  }
+                ]
+              },
+              {
+                "role": "SUPPORTING",
+                "node": {
+                  "id": 18441,
+                  "name": {
+                    "full": "Dr. Londez",
+                    "native": "ロンデス"
+                  }
+                },
+                "ja": [
+                  {
+                    "id": 95974,
+                    "name": {
+                      "full": "Chikao Ootsuka",
+                      "native": "大塚周夫"
+                    }
+                  }
+                ],
+                "pt": [
+                  {
+                    "id": 175188,
+                    "name": {
+                      "full": "Carlos Gesteira",
+                      "native": null
+                    }
+                  }
+                ]
+              },
+              {
+                "role": "SUPPORTING",
+                "node": {
+                  "id": 19117,
+                  "name": {
+                    "full": "Bob",
+                    "native": "ボブ"
+                  }
+                },
+                "ja": [
+                  {
+                    "id": 102260,
+                    "name": {
+                      "full": "Yutaka Nakano",
+                      "native": "仲野裕"
+                    }
+                  }
+                ],
+                "pt": [
+                  {
+                    "id": 105004,
+                    "name": {
+                      "full": "Jorge Vasconcellos",
+                      "native": null
+                    }
+                  }
+                ]
+              },
+              {
+                "role": "SUPPORTING",
+                "node": {
+                  "id": 19118,
+                  "name": {
+                    "full": "Bull",
+                    "native": "ブル"
+                  }
+                },
+                "ja": [
+                  {
+                    "id": 106923,
+                    "name": {
+                      "full": "Takehiro Koyama",
+                      "native": "小山武宏"
+                    }
+                  }
+                ],
+                "pt": [
+                  {
+                    "id": 179087,
+                    "name": {
+                      "full": "Antônio Moreno",
+                      "native": "Antonio Moreno"
+                    }
+                  },
+                  {
+                    "id": 194141,
+                    "name": {
+                      "full": "Leonardo Jose",
+                      "native": "Leonardo José"
+                    }
+                  }
+                ]
+              },
+              {
+                "role": "SUPPORTING",
+                "node": {
+                  "id": 19119,
+                  "name": {
+                    "full": "Wen",
+                    "native": "ウェン"
+                  }
+                },
+                "ja": [
+                  {
+                    "id": 95435,
+                    "name": {
+                      "full": "Yumi Touma",
+                      "native": "冬馬由美"
+                    }
+                  }
+                ],
+                "pt": [
+                  {
+                    "id": 158618,
+                    "name": {
+                      "full": "Pedro Alcântara",
+                      "native": null
+                    }
+                  }
+                ]
+              },
+              {
+                "role": "SUPPORTING",
+                "node": {
+                  "id": 23611,
+                  "name": {
+                    "full": "Udai Taxim",
+                    "native": "ウダイ"
+                  }
+                },
+                "ja": [
+                  {
+                    "id": 102321,
+                    "name": {
+                      "full": "Kousei Hirota",
+                      "native": "廣田行生"
+                    }
+                  }
+                ],
+                "pt": [
+                  {
+                    "id": 102974,
+                    "name": {
+                      "full": "Wellington Lima",
+                      "native": null
+                    }
+                  }
+                ]
+              },
+              {
+                "role": "SUPPORTING",
+                "node": {
+                  "id": 23686,
+                  "name": {
+                    "full": "Roco Bonnaro",
+                    "native": "ロコ"
+                  }
+                },
+                "ja": [
+                  {
+                    "id": 95259,
+                    "name": {
+                      "full": "Ryuusei Nakao",
+                      "native": "中尾隆聖"
+                    }
+                  }
+                ],
+                "pt": [
+                  {
+                    "id": 96830,
+                    "name": {
+                      "full": "Wendel Bezerra",
+                      "native": null
+                    }
+                  }
+                ]
+              },
+              {
+                "role": "SUPPORTING",
+                "node": {
+                  "id": 23687,
+                  "name": {
+                    "full": "Rhint Celonias",
+                    "native": "リンド"
+                  }
+                },
+                "ja": [
+                  {
+                    "id": 95067,
+                    "name": {
+                      "full": "Kappei Yamaguchi",
+                      "native": "山口勝平"
+                    }
+                  }
+                ],
+                "pt": [
+                  {
+                    "id": 185307,
+                    "name": {
+                      "full": "Lucas Gama",
+                      "native": null
+                    }
+                  }
+                ]
+              },
+              {
+                "role": "SUPPORTING",
+                "node": {
+                  "id": 23740,
+                  "name": {
+                    "full": "Andy Von de Oniyate",
+                    "native": "アンディ・フォン・デ・オニアテ"
+                  }
+                },
+                "ja": [
+                  {
+                    "id": 95179,
+                    "name": {
+                      "full": "Masashi Ebara",
+                      "native": "江原正士"
+                    }
+                  }
+                ],
+                "pt": [
+                  {
+                    "id": 191888,
+                    "name": {
+                      "full": "Marco Antônio Costa",
+                      "native": null
+                    }
+                  }
+                ]
+              },
+              {
+                "role": "SUPPORTING",
+                "node": {
+                  "id": 29313,
+                  "name": {
+                    "full": "Tongpu",
+                    "native": "東風"
+                  }
+                },
+                "ja": [
+                  {
+                    "id": 95330,
+                    "name": {
+                      "full": "Banjou Ginga",
+                      "native": "銀河万丈"
+                    }
+                  }
+                ],
+                "pt": [
+                  {
+                    "id": 185047,
+                    "name": {
+                      "full": "Elcio Romar",
+                      "native": "Élcio Romar"
+                    }
+                  }
+                ]
+              },
+              {
+                "role": "SUPPORTING",
+                "node": {
+                  "id": 29559,
+                  "name": {
+                    "full": "Abdul Hakim",
+                    "native": "ハキム"
+                  }
+                },
+                "ja": [
+                  {
+                    "id": 95836,
+                    "name": {
+                      "full": "Ryuuzaburou Ootomo",
+                      "native": "大友龍三郎"
+                    }
+                  }
+                ],
+                "pt": [
+                  {
+                    "id": 177125,
+                    "name": {
+                      "full": "Francisco Junior",
+                      "native": "Francisco Júnior"
+                    }
+                  }
+                ]
+              },
+              {
+                "role": "SUPPORTING",
+                "node": {
+                  "id": 30572,
+                  "name": {
+                    "full": "Katerina Solensan",
+                    "native": "カテリーナ"
+                  }
+                },
+                "ja": [
+                  {
+                    "id": 102001,
+                    "name": {
+                      "full": "Yurika Hino",
+                      "native": "日野由利加"
+                    }
+                  }
+                ],
+                "pt": [
+                  {
+                    "id": 180472,
+                    "name": {
+                      "full": "Carol Valença",
+                      "native": null
+                    }
+                  }
+                ]
+              },
+              {
+                "role": "SUPPORTING",
+                "node": {
+                  "id": 35870,
+                  "name": {
+                    "full": "Shin",
+                    "native": "シン"
+                  }
+                },
+                "ja": [
+                  {
+                    "id": 95257,
+                    "name": {
+                      "full": "Nobuyuki Hiyama",
+                      "native": "檜山修之"
+                    }
+                  }
+                ],
+                "pt": [
+                  {
+                    "id": 184978,
+                    "name": {
+                      "full": "André Sauer",
+                      "native": null
+                    }
+                  }
+                ]
+              },
+              {
+                "role": "SUPPORTING",
+                "node": {
+                  "id": 36364,
+                  "name": {
+                    "full": "Meifa Puzi",
+                    "native": "メイファ"
+                  }
+                },
+                "ja": [
+                  {
+                    "id": 95802,
+                    "name": {
+                      "full": "Arisa Ogasawara",
+                      "native": "小笠原亜里沙"
+                    }
+                  }
+                ],
+                "pt": [
+                  {
+                    "id": 168030,
+                    "name": {
+                      "full": "Isabella Simi",
+                      "native": null
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

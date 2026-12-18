@@ -12,6 +12,7 @@ import { AuditModule } from './modules/audit/audit.module.js';
 import { AuditService } from './modules/audit/audit.service.js';
 import { CatalogCoreModule } from './modules/catalog/catalog.module.js';
 import { CatalogSyncService } from './modules/catalog/application/catalog-sync.service.js';
+import { AnimeSyncService } from './modules/catalog/application/anime-sync.service.js';
 import {
   SearchIndexer,
   SearchIndexOutboxHandler,
@@ -214,23 +215,26 @@ export class WorkerModule {
         },
         {
           provide: JOB_HANDLERS,
-          inject: [CatalogSyncService, MediaProcessor, StatsRollup, APP_CONFIG],
+          inject: [CatalogSyncService, AnimeSyncService, MediaProcessor, StatsRollup, APP_CONFIG],
           useFactory: (
             sync: CatalogSyncService,
+            anime: AnimeSyncService,
             media: MediaProcessor,
             stats: StatsRollup,
             cfg: AppConfig,
           ): JobHandler[] => [
             ...sync.handlers(cfg.CATALOG_TMDB_LIST_PAGES, cfg.CATALOG_IA_MAX_ITEMS),
+            ...anime.handlers(),
             ...media.handlers(),
             ...stats.handlers(),
           ],
         },
         {
           provide: RECURRING_JOBS,
-          inject: [CatalogSyncService, StatsRollup],
-          useFactory: (sync: CatalogSyncService, stats: StatsRollup) => [
+          inject: [CatalogSyncService, AnimeSyncService, StatsRollup],
+          useFactory: (sync: CatalogSyncService, anime: AnimeSyncService, stats: StatsRollup) => [
             ...sync.recurring(),
+            ...anime.recurring(),
             ...stats.recurring(),
           ],
         },

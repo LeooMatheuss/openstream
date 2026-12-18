@@ -17,11 +17,16 @@ import { formatRuntime, useCatalog } from '@/lib/use-catalog';
 
 type Detail = Schemas['TitleDetailDto'];
 
+type Voice = Detail['voices'][number]['person'];
+
 const SOURCE_LABELS: Record<string, string> = {
   tmdb: 'TMDB',
   imdb: 'IMDb',
   wikidata: 'Wikidata',
   internet_archive: 'Internet Archive',
+  anilist: 'AniList',
+  mal: 'MyAnimeList',
+  kitsu: 'Kitsu',
 };
 
 export default function TitlePage() {
@@ -65,6 +70,14 @@ export default function TitlePage() {
             <div className="flex flex-wrap items-center gap-3 text-sm text-muted">
               <RatingBadge id={t.maturityRating?.id} />
               {t.isAnime && <Badge>{tr('anime')}</Badge>}
+              {t.anime?.season && t.anime.seasonYear && (
+                <span>
+                  {tr('animeSeason', {
+                    season: tr(`animeSeasons.${t.anime.season}`),
+                    year: t.anime.seasonYear,
+                  })}
+                </span>
+              )}
               {t.format && t.format !== 'movie' && t.format !== 'tv' && (
                 <span>{tr(`formats.${t.format}`)}</span>
               )}
@@ -155,6 +168,8 @@ export default function TitlePage() {
           </ul>
         </section>
       )}
+
+      {t.voices.length > 0 && <Voices voices={t.voices} />}
 
       <Details title={t} />
 
@@ -312,6 +327,7 @@ function Details({ title }: { title: Detail }) {
     },
     { key: 'countries', value: countries.map((c) => safe(region, c)).join(', ') },
     { key: 'languages', value: title.spokenLanguages.map((l) => safe(language, l)).join(', ') },
+    { key: 'alsoKnownAs', value: (title.anime?.alternativeTitles ?? []).join(' · ') },
   ].filter((r) => r.value);
   if (!rows.length && title.tags.length === 0) return null;
   return (
@@ -338,6 +354,96 @@ function Details({ title }: { title: Detail }) {
           ))}
         </ul>
       )}
+      {title.anime && (
+        <p className="text-xs text-muted">
+          {tr.rich('animeAttribution', {
+            link: (chunks) => (
+              <a
+                href={title.anime!.sourceUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="underline hover:text-fg"
+              >
+                {chunks}
+              </a>
+            ),
+          })}
+        </p>
+      )}
+    </section>
+  );
+}
+
+/** Personagens com a voz original (japonês) e a dublagem em português, quando o AniList informa. */
+function Voices({ voices }: { voices: Detail['voices'] }) {
+  const tr = useTranslations('title');
+  type Character = {
+    name: string;
+    native: string | null;
+    role: string;
+    ja?: Voice;
+    pt?: Voice;
+  };
+  const characters = new Map<string, Character>();
+  for (const v of voices) {
+    const entry: Character = characters.get(v.character) ?? {
+      name: v.character,
+      native: v.characterNative ?? null,
+      role: v.role,
+    };
+    if (v.language === 'ja' || v.language === 'pt') entry[v.language] ??= v.person;
+    characters.set(v.character, entry);
+  }
+  return (
+    <section aria-labelledby="vozes" className="space-y-3">
+      <h2 id="vozes" className="text-lg font-semibold">
+        {tr('voices')}
+      </h2>
+      <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {[...characters.values()].map((c) => (
+          <li key={c.name} className="space-y-2 rounded-card bg-surface p-3">
+            <p className="text-sm">
+              <span className="font-medium">{c.name}</span>
+              {c.native && <span className="text-muted"> · {c.native}</span>}
+              {c.role === 'main' && (
+                <span className="ml-2 text-xs text-muted">{tr('mainCharacter')}</span>
+              )}
+            </p>
+            <dl className="grid grid-cols-[max-content_1fr] items-center gap-x-3 gap-y-1 text-sm">
+              {(['ja', 'pt'] as const).map((language) =>
+                c[language] ? (
+                  <div key={language} className="contents">
+                    <dt className="text-xs text-muted">{tr(`voiceLanguages.${language}`)}</dt>
+                    <dd className="min-w-0">
+                      <Link
+                        href={`/pessoa/${c[language]!.id}`}
+                        className="flex items-center gap-2 hover:underline"
+                      >
+                        {c[language]!.profileUrl ? (
+                          <img
+                            src={c[language]!.profileUrl!}
+                            alt=""
+                            loading="lazy"
+                            className="size-8 rounded-full object-cover"
+                          />
+                        ) : (
+                          <span
+                            aria-hidden
+                            className="flex size-8 items-center justify-center rounded-full bg-surface-2 text-xs"
+                          >
+                            {c[language]!.name.slice(0, 1)}
+                          </span>
+                        )}
+                        <span className="truncate">{c[language]!.name}</span>
+                      </Link>
+                    </dd>
+                  </div>
+                ) : null,
+              )}
+            </dl>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }

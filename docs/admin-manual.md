@@ -60,20 +60,47 @@ Toda alteração é validada e auditada (`admin.setting_changed`).
 ## Curadoria (anime, tags, relações, franquias e coleções)
 
 - **Curadoria do título** (no detalhe do título): marque se é **anime** e escolha o **formato** (série de
-  TV, série curta, OVA, ONA, especial, filme ou curta). A importação sugere os dois na criação; depois,
-  a sincronização com o TMDB não muda a sua escolha.
+  TV, série curta, OVA, ONA, especial, filme ou curta). A importação e o AniList sugerem os dois; depois
+  que você salva, nenhuma sincronização muda a sua escolha.
 - **Tags**: cadastre em **Tags** (tema, demografia ou editorial, com nome em português e, se quiser, em
-  inglês) e marque-as na curadoria do título. Elas aparecem na página do título e ajudam a busca.
+  inglês) e marque-as na curadoria do título. Elas aparecem na página do título e ajudam a busca. Em
+  animes, o AniList acrescenta demografia e temas (marcados "AniList"); ao salvar as tags de um título,
+  a lista fica exatamente como você deixou e o AniList para de mexer nela.
 - **Relações**: escolha o que o outro título é deste (continuação, prequela, derivado, história principal,
   história paralela, resumo, obra completa ou versão alternativa) e busque o título. A relação aparece nos
   dois títulos, com a inversa (continuação de um é prequela do outro). Dois títulos têm uma relação só:
-  para trocar, remova a atual.
+  para trocar, remova a atual. Relações de animes também vêm do AniList; uma relação que você remover não
+  volta nas sincronizações (adicioná-la de novo pelo painel desfaz isso).
 - **Franquias**: crie em **Franquias**, adicione os títulos e numere a ordem de lançamento e a
   cronológica de 1 em diante, sem repetir. A ordem recomendada é opcional (deixe em branco o que não
   entra nela). A observação aparece para quem assiste. Excluir a franquia não tira os títulos do
   catálogo.
 - **Coleções** vêm do TMDB quando um filme de uma saga é importado. **Importar os que faltam** busca no
   TMDB os outros filmes da coleção (até 30 por vez).
+
+## Animes (AniList)
+
+A página **Animes** lista os títulos marcados como anime com a situação da ligação ao AniList: **Ligado**,
+**Em revisão** (há sugestões para conferir), **Sem correspondência** ou **Aguardando verificação**. A
+sincronização liga sozinha pelo Wikidata e por nomes iguais; o resto passa por aqui
+([ADR 0037](adr/0037-anilist-fonte-de-animes.md)).
+
+No anime:
+
+- **Obras do AniList ligadas**: no AniList, cada temporada é uma obra. Em séries, confira ou troque a
+  **temporada** de cada obra; a escolha fica marcada como "Confirmada no painel". **Desligar** tira a
+  obra do título e ela não volta sozinha; desligar a principal tira do título os dados que vieram do
+  AniList (temporada de lançamento, nomes alternativos, vozes e ids).
+- **Sugestões em revisão**: obras parecidas, com a confiança da busca. **Ligar** ou **Recusar**. Uma
+  sugestão que já está em outro título mostra qual: é sinal de título repetido no catálogo; resolva lá
+  antes.
+- **Ligar por id do AniList**: cole o id ou o endereço (`https://anilist.co/anime/…`).
+- **Obras relacionadas que não estão no catálogo**: continuações, filmes ou OVAs que o AniList conhece e o
+  catálogo não. Importe pelo TMDB, se existirem lá; o AniList não cria títulos.
+- **Atualizar agora** busca os dados na hora (estúdio, vozes, temporada, tags e relações).
+
+As decisões ficam na auditoria (`catalog.anime_linked`, `catalog.anime_unlinked`,
+`catalog.anime_season_changed`, `catalog.anime_match_rejected`, `catalog.anime_refreshed`).
 
 ## Revisão do acervo
 
@@ -90,9 +117,10 @@ plataforma antes da revisão de licença (Fase 3). Decisões ficam na auditoria 
 ## Sincronização
 
 O worker executa sozinho: listas e alterações do TMDB e listas de referência diariamente, Wikidata
-diariamente e Internet Archive semanalmente. "Executar agora" enfileira uma execução extra (cada tipo no
+diariamente, Internet Archive semanalmente e AniList a cada 6 horas (até 25 animes novos e 30
+atualizações por vez, por causa do limite de 30 consultas por minuto do AniList). "Executar agora" enfileira uma execução extra (cada tipo no
 máximo uma vez por minuto). A página mostra a fila, as execuções recentes com estatísticas e as falhas
-com a mensagem de erro. Sem `TMDB_API_TOKEN`, as sincronizações do TMDB ficam desligadas.
+com a mensagem de erro. Sem `TMDB_API_TOKEN`, as sincronizações do TMDB ficam desligadas; com `ANILIST_ENABLED=false`, a do AniList.
 
 ## Licenças
 

@@ -43,6 +43,7 @@ curl http://127.0.0.1:4100/health/live        # worker
 | `LOG_LEVEL`, `API_PORT`, `WORKER_HEALTH_PORT`, `DATABASE_POOL_MAX` | não         | Ajustes                                                    |
 | `SEARCH_URL`, `SEARCH_API_KEY`                                     | sim         | Meilisearch (chave mestra ≥ 16 caracteres)                 |
 | `TMDB_API_TOKEN`                                                   | não         | Token de leitura do TMDB; vazio desliga o TMDB             |
+| `ANILIST_ENABLED`, `ANILIST_API_URL`                               | não         | AniList para animes (padrão ligado; só uso não comercial)  |
 | `CATALOG_REGION`, `CATALOG_LANGUAGE`                               | não         | Padrão `BR` e `pt-BR`                                      |
 | `CATALOG_TMDB_LIST_PAGES`, `CATALOG_IA_MAX_ITEMS`                  | não         | Volume de cada sincronização                               |
 | `CATALOG_USER_AGENT`                                               | não         | Identificação nas chamadas às fontes                       |

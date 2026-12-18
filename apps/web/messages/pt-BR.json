@@ -173,6 +173,12 @@
       "Writing": "Roteiro",
       "Production": "Produção",
       "Sound": "Som"
+    },
+    "voices": "Vozes em animes",
+    "voiceAs": "Voz de {character} ({language})",
+    "voiceLanguages": {
+      "ja": "japonês",
+      "pt": "português"
     }
   },
   "home": {
@@ -308,7 +314,22 @@
     "studios": "Estúdio de animação",
     "countries": "Países",
     "languages": "Idiomas",
-    "tags": "Tags"
+    "tags": "Tags",
+    "animeSeason": "{season} de {year}",
+    "animeSeasons": {
+      "winter": "Inverno",
+      "spring": "Primavera",
+      "summer": "Verão",
+      "fall": "Outono"
+    },
+    "voices": "Vozes",
+    "mainCharacter": "principal",
+    "voiceLanguages": {
+      "ja": "Japonês",
+      "pt": "Português"
+    },
+    "alsoKnownAs": "Também conhecido como",
+    "animeAttribution": "Temporada, estúdio, vozes e nomes alternativos: <link>AniList</link>."
   },
   "myList": {
     "title": "Minha lista",

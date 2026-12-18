@@ -70,7 +70,9 @@ export class CatalogCurationController {
 
   @Put('titles/:id/tags')
   @RequirePermissions('admin.access', 'catalog.manage')
-  @ApiOperation({ summary: 'Trocar as tags editoriais do título' })
+  @ApiOperation({
+    summary: 'Definir a lista completa de tags do título (o AniList deixa de mudá-las)',
+  })
   @ApiOkResponse({ type: TitleCurationDto })
   setTags(
     @CurrentAuth() auth: AuthContext,

@@ -44,6 +44,9 @@ export const configSchema = z.object({
   TMDB_IMAGE_URL: z.url().default('https://image.tmdb.org/t/p'),
   WIKIDATA_SPARQL_URL: z.url().default('https://query.wikidata.org/sparql'),
   INTERNET_ARCHIVE_URL: z.url().default('https://archive.org'),
+  /** AniList (animes, ADR 0037): GraphQL público, uso não comercial. `false` desliga a fonte. */
+  ANILIST_ENABLED: booleanString.default(true),
+  ANILIST_API_URL: z.url().default('https://graphql.anilist.co'),
   /** Identificação nas APIs externas (a política do Wikimedia exige um User-Agent descritivo). */
   CATALOG_USER_AGENT: z.string().min(3).default('OpenStream/0.2 (open source streaming platform)'),
   CATALOG_REGION: z

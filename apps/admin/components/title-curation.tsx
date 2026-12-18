@@ -53,8 +53,8 @@ export function TitleCuration({ titleId, manage }: { titleId: string; manage: bo
     <Card>
       <h2 className="font-semibold">Curadoria</h2>
       <p className="mt-1 text-sm text-muted">
-        Anime, formato, tags e relações são decididos aqui; a sincronização com o TMDB não muda
-        essas escolhas.
+        Anime, formato, tags e relações são decididos aqui; a sincronização com o TMDB e o AniList
+        não muda essas escolhas.
       </p>
       {message && (
         <div className="mt-3">
@@ -236,6 +236,16 @@ function Attributes({
           Salvar anime e formato
         </Button>
       )}
+      {curation.isAnime && (
+        <Link href={`/animes/${curation.id}`} className="text-sm underline">
+          Ligação ao AniList
+        </Link>
+      )}
+      <p className="w-full text-xs text-muted">
+        {curation.attributesCurated
+          ? 'Decidido no painel: a importação e o AniList não mudam mais anime e formato.'
+          : 'Sugerido pela importação e pelo AniList até você salvar aqui.'}
+      </p>
     </section>
   );
 }
@@ -253,32 +263,35 @@ function TagsEditor({
   busy: boolean;
   onSave: (tagIds: string[]) => void;
 }) {
-  const editorial = curation.tags.filter((t) => t.source === 'admin').map((t) => t.id);
-  const [selected, setSelected] = useState<string[]>(editorial);
-  useEffect(() => setSelected(editorial), [curation.tags]);
-  const fromAnilist = curation.tags.filter((t) => t.source !== 'admin');
+  const current = curation.tags.map((t) => t.id);
+  const [selected, setSelected] = useState<string[]>(current);
+  useEffect(() => setSelected(curation.tags.map((t) => t.id)), [curation.tags]);
   const changed =
-    selected.length !== editorial.length || selected.some((id) => !editorial.includes(id));
+    selected.length !== current.length || selected.some((id) => !current.includes(id));
+  // Tags mostradas: as do título e as escolhidas agora (a lista completa fica no seletor).
+  const shown = [
+    ...curation.tags.map((t) => ({ id: t.id, name: t.name, kind: t.kind, source: t.source })),
+    ...allTags
+      .filter((t) => selected.includes(t.id) && !current.includes(t.id))
+      .map((t) => ({ id: t.id, name: t.namePt, kind: t.kind, source: 'admin' })),
+  ];
+  const available = allTags.filter((t) => !selected.includes(t.id));
+  const fromAnilist = curation.tags.some((t) => t.source === 'anilist');
 
   return (
     <section className="mt-6 space-y-2" aria-labelledby="tags">
       <h3 id="tags" className="font-medium">
         Tags
       </h3>
-      {allTags.length === 0 ? (
-        <p className="text-sm text-muted">
-          Nenhuma tag cadastrada.{' '}
-          <Link href="/tags" className="underline">
-            Criar tags
-          </Link>
-        </p>
+      {shown.length === 0 ? (
+        <p className="text-sm text-muted">Nenhuma tag.</p>
       ) : (
         <fieldset className="flex flex-wrap gap-x-5 gap-y-2" disabled={!manage}>
           <legend className="sr-only">Tags do título</legend>
-          {allTags.map((tag) => (
+          {shown.map((tag) => (
             <Checkbox
               key={tag.id}
-              label={`${tag.namePt} (${TAG_KIND_LABELS[tag.kind] ?? tag.kind})`}
+              label={`${tag.name} (${TAG_KIND_LABELS[tag.kind] ?? tag.kind}${tag.source === 'anilist' ? ', AniList' : ''})`}
               checked={selected.includes(tag.id)}
               onChange={(e) =>
                 setSelected((s) =>
@@ -289,16 +302,45 @@ function TagsEditor({
           ))}
         </fieldset>
       )}
-      {fromAnilist.length > 0 && (
-        <p className="text-xs text-muted">
-          Do AniList: {fromAnilist.map((t) => t.name).join(', ')}
-        </p>
+      {manage && (
+        <div className="flex flex-wrap items-end gap-3">
+          {available.length > 0 ? (
+            <div className="w-72">
+              <SelectField
+                label="Acrescentar tag"
+                value=""
+                onChange={(e) => e.target.value && setSelected((s) => [...s, e.target.value])}
+              >
+                <option value="">Escolha…</option>
+                {available.map((t) => (
+                  <option key={t.id} value={t.id}>
+                    {t.namePt} ({TAG_KIND_LABELS[t.kind] ?? t.kind})
+                  </option>
+                ))}
+              </SelectField>
+            </div>
+          ) : (
+            allTags.length === 0 && (
+              <p className="text-sm text-muted">
+                Nenhuma tag cadastrada.{' '}
+                <Link href="/tags" className="underline">
+                  Criar tags
+                </Link>
+              </p>
+            )
+          )}
+          <Button variant="secondary" disabled={busy || !changed} onClick={() => onSave(selected)}>
+            Salvar tags
+          </Button>
+        </div>
       )}
-      {manage && allTags.length > 0 && (
-        <Button variant="secondary" disabled={busy || !changed} onClick={() => onSave(selected)}>
-          Salvar tags
-        </Button>
-      )}
+      <p className="text-xs text-muted">
+        {curation.tagsCurated
+          ? 'Tags decididas no painel: o AniList não acrescenta nem tira tags deste título.'
+          : fromAnilist
+            ? 'As tags do AniList são atualizadas sozinhas até você salvar as tags deste título.'
+            : 'Ao salvar, as tags deste título passam a ser só as escolhidas aqui.'}
+      </p>
     </section>
   );
 }

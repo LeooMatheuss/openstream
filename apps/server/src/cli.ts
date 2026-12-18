@@ -8,14 +8,16 @@ import { NestFactory } from '@nestjs/core';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { ApiModule } from './api.module.js';
 import { CatalogCliModule } from './modules/catalog/catalog-cli.module.js';
+import { ANIME_JOBS } from './modules/catalog/application/anime-jobs.js';
+import { AnimeSyncService } from './modules/catalog/application/anime-sync.service.js';
 import { CatalogSyncService } from './modules/catalog/application/catalog-sync.service.js';
 import { SearchIndexer } from './modules/catalog/application/search-indexer.service.js';
 import { createFixtureFetch } from './modules/catalog/sources/fixture-fetch.js';
 import type { AppConfig } from './platform/config/config.js';
 import { buildOpenApi, configureApp } from './app.setup.js';
 import { loadEnvFile, parseConfig } from './platform/config/config.js';
-import type { Kysely } from 'kysely';
-import { createDatabase } from './platform/database/database.js';
+import { sql, type Kysely } from 'kysely';
+import { createDatabase, KYSELY, type Db } from './platform/database/database.js';
 import { ObjectStorage } from './platform/storage/object-storage.js';
 import { assertMigrationResult, createMigrator } from './platform/database/migrator.js';
 import { assertStrongPassword } from './modules/identity/application/auth.service.js';
@@ -202,13 +204,30 @@ switch (command) {
       seeding ? createFixtureFetch(args[0]!) : undefined,
       async (app) => {
         const sync = app.get(CatalogSyncService);
+        const imported: string[] = [];
         for (const id of ids) {
           const result = await sync.importFromTmdb(id);
+          if (result) imported.push(result.titleId);
           console.log(
             result
               ? `${id}: ${result.created ? 'criado' : 'atualizado'} (${result.titleId})`
               : `${id}: ignorado`,
           );
+        }
+        if (seeding) {
+          // Animes fictícios: liga ao AniList com as fixtures e tira da fila as tarefas que o
+          // worker faria contra o AniList real.
+          const anime = app.get(AnimeSyncService);
+          for (const titleId of imported) {
+            const outcome = await anime.processTitle(titleId);
+            if (outcome !== 'skipped') console.log(`AniList ${titleId}: ${outcome}`);
+          }
+          await app
+            .get<Db>(KYSELY)
+            .deleteFrom('jobs')
+            .where('type', '=', ANIME_JOBS.title)
+            .where(sql<string>`payload->>'titleId'`, 'in', imported.length ? imported : [''])
+            .execute();
         }
       },
     );

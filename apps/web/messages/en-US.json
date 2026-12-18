@@ -204,6 +204,12 @@
       "Writing": "Writing",
       "Production": "Production",
       "Sound": "Sound"
+    },
+    "voices": "Anime voice roles",
+    "voiceAs": "Voice of {character} ({language})",
+    "voiceLanguages": {
+      "ja": "Japanese",
+      "pt": "Portuguese"
     }
   },
   "home": {
@@ -367,7 +373,22 @@
     "studios": "Animation studio",
     "countries": "Countries",
     "languages": "Languages",
-    "tags": "Tags"
+    "tags": "Tags",
+    "animeSeason": "{season} {year}",
+    "animeSeasons": {
+      "winter": "Winter",
+      "spring": "Spring",
+      "summer": "Summer",
+      "fall": "Fall"
+    },
+    "voices": "Voices",
+    "mainCharacter": "main",
+    "voiceLanguages": {
+      "ja": "Japanese",
+      "pt": "Portuguese"
+    },
+    "alsoKnownAs": "Also known as",
+    "animeAttribution": "Season, studio, voices and alternative titles: <link>AniList</link>."
   },
   "myList": {
     "title": "My list",

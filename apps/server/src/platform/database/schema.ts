@@ -163,7 +163,8 @@ export type TitleKind = 'movie' | 'series';
 export type TitleStatus = 'published' | 'hidden';
 /** Formato da obra (ADR 0035). Séries: tv, tv_short, ova, ona, special; filmes: movie, short, ova, ona, special. */
 export type TitleFormat = 'tv' | 'tv_short' | 'ova' | 'ona' | 'special' | 'movie' | 'short';
-export type ExternalSource = 'tmdb' | 'imdb' | 'wikidata' | 'internet_archive';
+export type ExternalSource =
+  'tmdb' | 'imdb' | 'wikidata' | 'internet_archive' | 'anilist' | 'mal' | 'kitsu';
 export type OfferType = 'flatrate' | 'free' | 'ads' | 'rent' | 'buy';
 export type CreditKind = 'cast' | 'crew';
 export type SyncRunStatus = 'running' | 'succeeded' | 'failed';
@@ -214,6 +215,15 @@ export interface TitlesTable {
   format: TitleFormat | null;
   collection_id: string | null;
   keywords: Generated<string[]>;
+  // Fase 12 (ADR 0037)
+  anime_season: AnimeSeason | null;
+  anime_season_year: number | null;
+  alternative_titles: Generated<string[]>;
+  anilist_checked_at: Date | null;
+  /** Anime e formato decididos no painel: o AniList não muda mais. */
+  attributes_curated: Generated<boolean>;
+  /** Tags decididas no painel: o AniList não acrescenta nem tira tags deste título. */
+  tags_curated: Generated<boolean>;
   last_synced_at: Date | null;
   wikidata_checked_at: Date | null;
   created_at: CreatedAt;
@@ -267,6 +277,7 @@ export interface EpisodesTable {
 export interface PeopleTable {
   id: Generated<string>;
   tmdb_id: number | null;
+  anilist_id: number | null;
   name: string;
   known_for_department: string | null;
   profile_ref: string | null;
@@ -314,7 +325,7 @@ export interface SyncRunsTable {
 
 export interface MatchCandidatesTable {
   id: Generated<string>;
-  source: 'internet_archive';
+  source: 'internet_archive' | 'anilist';
   external_id: string;
   source_data: ColumnType<Record<string, unknown>, string, string>;
   suggested_title_id: string | null;
@@ -548,6 +559,7 @@ export interface CollectionLocalizationsTable {
 export interface CompaniesTable {
   id: Generated<string>;
   tmdb_id: number | null;
+  anilist_id: number | null;
   name: string;
   logo_ref: string | null;
   origin_country: string | null;
@@ -632,6 +644,74 @@ export interface FranchiseTitlesTable {
   note: string | null;
 }
 
+// ---------- Fase 12: animes com o AniList (ADR 0037) ----------
+
+export type AnimeSeason = 'winter' | 'spring' | 'summer' | 'fall';
+export type AnilistFormat = 'TV' | 'TV_SHORT' | 'MOVIE' | 'SPECIAL' | 'OVA' | 'ONA' | 'MUSIC';
+export type AnilistStatus = 'FINISHED' | 'RELEASING' | 'NOT_YET_RELEASED' | 'CANCELLED' | 'HIATUS';
+export type AnilistRelation =
+  | 'SEQUEL'
+  | 'PREQUEL'
+  | 'SIDE_STORY'
+  | 'PARENT'
+  | 'SPIN_OFF'
+  | 'SUMMARY'
+  | 'ALTERNATIVE'
+  | 'COMPILATION';
+/** Como a obra foi ligada ao título, da mais forte para a mais fraca. */
+export type AnimeLinkMethod = 'admin' | 'wikidata' | 'search' | 'sequel';
+export type VoiceLanguage = 'ja' | 'pt';
+export type CharacterRole = 'main' | 'supporting' | 'background';
+
+export interface AnimeMediaTable {
+  anilist_id: number;
+  title_id: string;
+  season_number: number | null;
+  is_main: Generated<boolean>;
+  mal_id: number | null;
+  format: AnilistFormat;
+  status: AnilistStatus | null;
+  season: AnimeSeason | null;
+  season_year: number | null;
+  start_date: DateOnly | null;
+  episodes: number | null;
+  title_romaji: string | null;
+  title_english: string | null;
+  title_native: string | null;
+  link_method: AnimeLinkMethod;
+  score: number | null;
+  linked_by: string | null;
+  linked_at: Generated<Date>;
+  fetched_at: Date | null;
+}
+
+export interface AnimeMediaRelationsTable {
+  anilist_id: number;
+  related_anilist_id: number;
+  relation: AnilistRelation;
+  related_format: AnilistFormat;
+  related_title: string;
+  related_year: number | null;
+}
+
+export interface TitleVoiceCreditsTable {
+  id: Generated<string>;
+  title_id: string;
+  person_id: string;
+  language: VoiceLanguage;
+  character_name: string;
+  character_native: string | null;
+  character_role: CharacterRole;
+  sort_order: Generated<number>;
+}
+
+export interface TitleRelationDismissalsTable {
+  title_a: string;
+  title_b: string;
+  dismissed_by: string | null;
+  created_at: CreatedAt;
+}
+
 export interface Database {
   users: UsersTable;
   maturity_ratings: MaturityRatingsTable;
@@ -689,6 +769,10 @@ export interface Database {
   title_relations: TitleRelationsTable;
   franchises: FranchisesTable;
   franchise_titles: FranchiseTitlesTable;
+  anime_media: AnimeMediaTable;
+  anime_media_relations: AnimeMediaRelationsTable;
+  title_voice_credits: TitleVoiceCreditsTable;
+  title_relation_dismissals: TitleRelationDismissalsTable;
 }
 
 export type User = Selectable<UsersTable>;

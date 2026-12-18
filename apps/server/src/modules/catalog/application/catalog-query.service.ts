@@ -257,6 +257,22 @@ export class CatalogQueryService {
       }));
 
     const extra = await this.enrichment(viewer, t.id, t.collection_id);
+    const voices = await this.db
+      .selectFrom('title_voice_credits as v')
+      .innerJoin('people as p', 'p.id', 'v.person_id')
+      .select([
+        'v.character_name',
+        'v.character_native',
+        'v.character_role',
+        'v.language',
+        'p.id',
+        'p.name',
+        'p.profile_ref',
+      ])
+      .where('v.title_id', '=', id)
+      .orderBy('v.sort_order')
+      .execute();
+    const anilistId = externalIds.find((e) => e.source === 'anilist')?.external_id;
 
     return {
       id: t.id,
@@ -316,6 +332,22 @@ export class CatalogQueryService {
         return url ? [{ source: e.source, url }] : [];
       }),
       ...extra,
+      anime: anilistId
+        ? {
+            season: t.anime_season,
+            seasonYear: t.anime_season_year,
+            alternativeTitles: t.alternative_titles.slice(0, 5),
+            source: 'anilist',
+            sourceUrl: externalUrl('anilist', anilistId)!,
+          }
+        : null,
+      voices: voices.map((v) => ({
+        character: v.character_name,
+        characterNative: v.character_native,
+        role: v.character_role,
+        language: v.language,
+        person: { id: v.id, name: v.name, profileUrl: img(v.profile_ref, 'profile') },
+      })),
     };
   }
 
@@ -596,7 +628,14 @@ export class CatalogQueryService {
       .orderBy('t.popularity', 'desc')
       .limit(100)
       .execute();
-    const cards = await this.cards(credits, viewer);
+    const voiceCredits = await this.visible(viewer)
+      .innerJoin('title_voice_credits as v', 'v.title_id', 't.id')
+      .select(['v.character_name', 'v.language', 't.popularity'])
+      .where('v.person_id', '=', id)
+      .orderBy('t.popularity', 'desc')
+      .limit(100)
+      .execute();
+    const cards = await this.cards([...credits, ...voiceCredits], viewer);
     const byId = new Map(cards.map((c) => [c.id, c]));
     return {
       id: person.id,
@@ -606,6 +645,10 @@ export class CatalogQueryService {
       credits: credits.flatMap((c) => {
         const card = byId.get(c.id);
         return card ? [{ ...card, character: c.character, job: c.job }] : [];
+      }),
+      voiceCredits: voiceCredits.flatMap((v) => {
+        const card = byId.get(v.id);
+        return card ? [{ ...card, character: v.character_name, language: v.language }] : [];
       }),
     };
   }
@@ -738,6 +781,12 @@ export function externalUrl(source: string, id: string): string | null {
       return /^Q\d+$/.test(id) ? `https://www.wikidata.org/wiki/${id}` : null;
     case 'internet_archive':
       return `https://archive.org/details/${encodeURIComponent(id)}`;
+    case 'anilist':
+      return /^\d+$/.test(id) ? `https://anilist.co/anime/${id}` : null;
+    case 'mal':
+      return /^\d+$/.test(id) ? `https://myanimelist.net/anime/${id}` : null;
+    case 'kitsu':
+      return /^\d+$/.test(id) ? `https://kitsu.app/anime/${id}` : null;
     default:
       return null;
   }
