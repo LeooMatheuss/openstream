@@ -11,13 +11,17 @@ import {
   TextField,
   cx,
 } from '@openstream/ui';
-import { useTranslations } from 'next-intl';
-import { useState, type FormEvent } from 'react';
+import { useLocale, useTranslations } from 'next-intl';
+import { useMemo, useState, type FormEvent } from 'react';
 import { api } from '@/lib/api';
 import { LOCALE_NAMES, LOCALES } from '@/lib/locale';
 import { useErrorMessage } from '@/lib/use-error-message';
 
 type Profile = Schemas['ProfileDto'];
+type SubtitleMode = Schemas['PlaybackPreferencesDto']['subtitleMode'];
+
+/** Idiomas oferecidos para áudio e legenda (os mais comuns nos vídeos). */
+const MEDIA_LANGUAGES = ['pt', 'en', 'es', 'ja', 'fr', 'de', 'it', 'ko', 'zh'] as const;
 type Rating = Schemas['MaturityRatingDto'];
 
 interface Props {
@@ -45,6 +49,27 @@ export function ProfileEditor({
   const [avatar, setAvatar] = useState(profile?.avatar ?? AVATARS[0]!);
   const [isKids, setIsKids] = useState(profile?.isKids ?? false);
   const [rating, setRating] = useState(profile?.maxMaturityRatingId ?? '');
+  const uiLocale = useLocale();
+  const [audioLanguage, setAudioLanguage] = useState(profile?.playback.audioLanguage ?? '');
+  const [subtitleMode, setSubtitleMode] = useState<SubtitleMode>(
+    profile?.playback.subtitleMode ?? 'auto',
+  );
+  const [subtitleLanguage, setSubtitleLanguage] = useState(
+    profile?.playback.subtitleLanguage ?? '',
+  );
+  const [autoplayNext, setAutoplayNext] = useState(profile?.playback.autoplayNext ?? true);
+  const languageName = useMemo(() => {
+    let names: Intl.DisplayNames | null = null;
+    try {
+      names = new Intl.DisplayNames([uiLocale], { type: 'language' });
+    } catch {
+      names = null;
+    }
+    return (code: string) => {
+      const name = names?.of(code) ?? code;
+      return name.charAt(0).toLocaleUpperCase(uiLocale) + name.slice(1);
+    };
+  }, [uiLocale]);
   const [pinMode, setPinMode] = useState<'keep' | 'set' | 'remove'>('keep');
   const [pin, setPin] = useState('');
   const [busy, setBusy] = useState(false);
@@ -62,6 +87,10 @@ export function ProfileEditor({
       isKids,
       maxMaturityRatingId: rating || null,
       preferredLocale: locale || null,
+      audioLanguage: audioLanguage || null,
+      subtitleMode,
+      subtitleLanguage: subtitleLanguage || null,
+      autoplayNext,
       ...(pinMode === 'set' ? { pin } : pinMode === 'remove' ? { pin: null } : {}),
     };
     try {
@@ -158,6 +187,52 @@ export function ProfileEditor({
           </option>
         ))}
       </SelectField>
+
+      <fieldset className="flex flex-col gap-4">
+        <legend className="mb-1 text-sm font-medium">{t('playback')}</legend>
+        <SelectField
+          label={t('audioLanguage')}
+          value={audioLanguage}
+          onChange={(e) => setAudioLanguage(e.target.value)}
+          hint={t('audioHint')}
+        >
+          <option value="">{t('originalAudio')}</option>
+          {MEDIA_LANGUAGES.map((l) => (
+            <option key={l} value={l}>
+              {languageName(l)}
+            </option>
+          ))}
+        </SelectField>
+        <SelectField
+          label={t('subtitles')}
+          value={subtitleMode}
+          onChange={(e) => setSubtitleMode(e.target.value as SubtitleMode)}
+          hint={t(`subtitleHints.${subtitleMode}`)}
+        >
+          <option value="auto">{t('subtitleModes.auto')}</option>
+          <option value="always">{t('subtitleModes.always')}</option>
+          <option value="off">{t('subtitleModes.off')}</option>
+        </SelectField>
+        {subtitleMode !== 'off' && (
+          <SelectField
+            label={t('subtitleLanguage')}
+            value={subtitleLanguage}
+            onChange={(e) => setSubtitleLanguage(e.target.value)}
+          >
+            <option value="">{t('profileLanguage')}</option>
+            {MEDIA_LANGUAGES.map((l) => (
+              <option key={l} value={l}>
+                {languageName(l)}
+              </option>
+            ))}
+          </SelectField>
+        )}
+        <Checkbox
+          label={t('autoplayNext')}
+          checked={autoplayNext}
+          onChange={(e) => setAutoplayNext(e.target.checked)}
+        />
+      </fieldset>
 
       <fieldset className="flex flex-col gap-2">
         <legend className="mb-1 text-sm font-medium">{t('pin')}</legend>

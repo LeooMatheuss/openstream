@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { createWriteStream } from 'node:fs';
-import { mkdir, mkdtemp, readdir, rm } from 'node:fs/promises';
+import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Transform } from 'node:stream';
@@ -14,6 +14,7 @@ import { PermanentJobError, type JobHandler } from '../../../platform/jobs/job.r
 import { JobsService } from '../../../platform/jobs/jobs.service.js';
 import { ObjectStorage } from '../../../platform/storage/object-storage.js';
 import { pickArchiveVideo, type ArchiveFile } from '../domain/archive-files.js';
+import { rewriteHlsAudio, rewriteMpdAudio, type AudioTrack } from '../domain/audio.js';
 import {
   contentTypeOf,
   PACKAGE_FILE,
@@ -119,7 +120,7 @@ export class MediaProcessor {
           input,
           outputDir,
           renditions,
-          hasAudio: probe.hasAudio,
+          audioTracks: probe.audioTracks,
           preset: this.config.MEDIA_X264_PRESET,
         }),
         {
@@ -147,6 +148,11 @@ export class MediaProcessor {
       if (!files.includes('manifest.mpd') || !files.includes('master.m3u8')) {
         throw new FfmpegError('O empacotamento não gerou os manifestos DASH e HLS.');
       }
+      // Idioma, rótulo e faixa principal nos dois manifestos (o FFmpeg não escreve tudo no HLS).
+      const mpdPath = join(outputDir, 'manifest.mpd');
+      const hlsPath = join(outputDir, 'master.m3u8');
+      await writeFile(mpdPath, rewriteMpdAudio(await readFile(mpdPath, 'utf8'), probe.audioTracks));
+      await writeFile(hlsPath, rewriteHlsAudio(await readFile(hlsPath, 'utf8'), probe.audioTracks));
       await this.jobs.extendLease(job.id, LEASE_SECONDS);
       await mapLimit(files, UPLOAD_CONCURRENCY, (file) =>
         this.storage.putFile(`${prefix}${file}`, join(outputDir, file), contentTypeOf(file)),
@@ -158,6 +164,7 @@ export class MediaProcessor {
         renditions,
         prefix,
         durationSeconds: probe.durationSeconds,
+        audioTracks: probe.audioTracks,
       });
       this.logger.log(
         `Vídeo ${assetId} pronto: ${renditions.map((r) => `${r.height}p`).join(', ')}`,
@@ -177,9 +184,26 @@ export class MediaProcessor {
       renditions: ReturnType<typeof selectRenditions>;
       prefix: string;
       durationSeconds: number;
+      audioTracks: AudioTrack[];
     },
   ): Promise<void> {
     await this.db.transaction().execute(async (trx) => {
+      await trx.deleteFrom('media_audio_tracks').where('media_asset_id', '=', asset.id).execute();
+      if (result.audioTracks.length) {
+        await trx
+          .insertInto('media_audio_tracks')
+          .values(
+            result.audioTracks.map((t) => ({
+              media_asset_id: asset.id,
+              position: t.position,
+              language: t.language,
+              label: t.label,
+              channels: t.channels,
+              is_default: t.isDefault,
+            })),
+          )
+          .execute();
+      }
       await trx
         .updateTable('media_assets')
         .set({ status: 'archived', archived_at: new Date() })
@@ -211,6 +235,18 @@ export class MediaProcessor {
    * mais de `ARCHIVED_GRACE_HOURS` sai mesmo com sessão aberta: o player pausado não segura o
    * armazenamento para sempre. Retorna quantos vídeos tiveram os arquivos apagados.
    */
+  /** O original é usado por outro vídeo cujos arquivos ainda existem? */
+  async masterInUse(masterKey: string, exceptId: string): Promise<boolean> {
+    const other = await this.db
+      .selectFrom('media_assets')
+      .select('id')
+      .where('master_key', '=', masterKey)
+      .where('id', '<>', exceptId)
+      .where('files_removed_at', 'is', null)
+      .executeTakeFirst();
+    return Boolean(other);
+  }
+
   async removeArchivedFiles(): Promise<number> {
     const assets = await this.db
       .selectFrom('media_assets as a')
@@ -244,7 +280,10 @@ export class MediaProcessor {
     let removed = 0;
     for (const asset of assets) {
       try {
-        await this.storage.deletePrefix(asset.master_key.replace(/[^/]+$/, ''));
+        // Um vídeo reprocessado divide o original com o novo: só apaga quando ninguém mais usa.
+        if (!(await this.masterInUse(asset.master_key, asset.id))) {
+          await this.storage.deletePrefix(asset.master_key.replace(/[^/]+$/, ''));
+        }
         await this.storage.deletePrefix(asset.package_prefix ?? `packages/${asset.id}/`);
         await this.db
           .updateTable('media_assets')

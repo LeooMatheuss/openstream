@@ -1,4 +1,5 @@
 import type { MediaRendition } from '../../../platform/database/schema.js';
+import { audioTracksFromProbe, type AudioTrack, type ProbeAudioStream } from './audio.js';
 
 /** Escada de qualidades (H.264 + AAC). Nunca aumenta a resolução do original. */
 export const LADDER = [
@@ -33,19 +34,21 @@ export interface ProbeResult {
   width: number;
   height: number;
   hasAudio: boolean;
+  /** Faixas de áudio que entram no pacote (até 8), na ordem do arquivo. */
+  audioTracks: AudioTrack[];
   videoCodec: string;
 }
 
 interface FfprobeJson {
   format?: { duration?: string; format_name?: string };
-  streams?: {
+  streams?: (ProbeAudioStream & {
     codec_type?: string;
     codec_name?: string;
     width?: number;
     height?: number;
     duration?: string;
-    disposition?: { attached_pic?: number };
-  }[];
+    disposition?: { attached_pic?: number; default?: number };
+  })[];
 }
 
 /** Interpreta a saída JSON do ffprobe. Lança erro legível se o arquivo não é um vídeo utilizável. */
@@ -65,6 +68,7 @@ export function parseProbe(json: FfprobeJson): ProbeResult {
     width: video.width,
     height: video.height,
     hasAudio: Boolean(json.streams?.some((s) => s.codec_type === 'audio')),
+    audioTracks: audioTracksFromProbe(json.streams),
     videoCodec: video.codec_name ?? 'desconhecido',
   };
 }
@@ -78,7 +82,8 @@ export function packagingArgs(options: {
   input: string;
   outputDir: string;
   renditions: MediaRendition[];
-  hasAudio: boolean;
+  /** Faixas de áudio do arquivo; cada uma vira um conjunto de adaptação (DASH) e um grupo (HLS). */
+  audioTracks: AudioTrack[];
   preset: string;
 }): string[] {
   const { renditions } = options;
@@ -118,9 +123,11 @@ export function packagingArgs(options: {
     '-force_key_frames',
     `expr:gte(t,n_forced*${SEGMENT_SECONDS})`,
   );
-  if (options.hasAudio) {
-    args.push('-map', '0:a:0', '-c:a', 'aac', '-b:a', String(AUDIO_BITRATE), '-ac', '2');
-  }
+  const audio = options.audioTracks;
+  for (const track of audio) args.push('-map', `0:a:${track.sourceIndex}`);
+  if (audio.length) args.push('-c:a', 'aac', '-b:a', String(AUDIO_BITRATE), '-ac', '2');
+  // Um conjunto de adaptação por idioma: faixas de idiomas diferentes não são qualidades da mesma.
+  const audioSets = audio.map((_, i) => `id=${i + 1},streams=${renditions.length + i}`);
   args.push(
     '-dn',
     '-sn',
@@ -141,7 +148,7 @@ export function packagingArgs(options: {
     '-hls_master_name',
     'master.m3u8',
     '-adaptation_sets',
-    options.hasAudio ? 'id=0,streams=v id=1,streams=a' : 'id=0,streams=v',
+    ['id=0,streams=v', ...audioSets].join(' '),
     '-init_seg_name',
     'init-$RepresentationID$.m4s',
     '-media_seg_name',

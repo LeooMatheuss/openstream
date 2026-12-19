@@ -46,6 +46,16 @@ describe('parseProbe', () => {
       width: 1280,
       height: 720,
       hasAudio: true,
+      audioTracks: [
+        {
+          position: 0,
+          sourceIndex: 0,
+          language: 'und',
+          label: null,
+          channels: null,
+          isDefault: true,
+        },
+      ],
       videoCodec: 'h264',
     });
   });
@@ -74,14 +84,19 @@ describe('packagingArgs', () => {
       input: '/tmp/in.mp4',
       outputDir: '/tmp/out',
       renditions: selectRenditions(1280, 720),
-      hasAudio: true,
+      audioTracks: [
+        { position: 0, sourceIndex: 0, language: 'pt', label: null, channels: 2, isDefault: true },
+        { position: 1, sourceIndex: 1, language: 'ja', label: null, channels: 2, isDefault: false },
+      ],
       preset: 'veryfast',
     });
     const joined = args.join(' ');
     expect(joined).toContain('split=3[s0][s1][s2]');
     expect(joined).toContain('-hls_playlist 1');
     expect(joined).toContain('-force_key_frames expr:gte(t,n_forced*4)');
-    expect(joined).toContain('-map 0:a:0');
+    expect(joined).toContain('-map 0:a:0 -map 0:a:1');
+    // Um conjunto de adaptação por faixa de áudio, depois das 3 qualidades de vídeo.
+    expect(joined).toContain('id=0,streams=v id=1,streams=3 id=2,streams=4');
     expect(args.at(-1)).toBe('/tmp/out/manifest.mpd');
   });
 
@@ -90,7 +105,7 @@ describe('packagingArgs', () => {
       input: 'in',
       outputDir: 'out',
       renditions: selectRenditions(640, 360),
-      hasAudio: false,
+      audioTracks: [],
       preset: 'veryfast',
     });
     expect(args).not.toContain('0:a:0');

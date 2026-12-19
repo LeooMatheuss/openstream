@@ -3797,6 +3797,119 @@
         ]
       }
     },
+    "/v1/admin/media/{id}/audio-tracks": {
+      "put": {
+        "operationId": "MediaAdmin_updateAudioTracks",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateAudioTracksDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MediaAssetDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Corrigir idioma, rótulo e faixa principal dos áudios (reescreve os manifestos)",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/media/{id}/markers": {
+      "put": {
+        "operationId": "MediaAdmin_setMarkers",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateMarkersDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MediaAssetDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Definir abertura, recapitulação e créditos (lista completa)",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/media/{id}/reprocess": {
+      "post": {
+        "operationId": "MediaAdmin_reprocess",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MediaAssetDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Processar de novo a partir do original (gera uma versão nova)",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
     "/v1/reports": {
       "post": {
         "description": "Erros: NOT_FOUND.",
@@ -5288,6 +5401,38 @@
           "devicePlatform"
         ]
       },
+      "PlaybackPreferencesDto": {
+        "type": "object",
+        "properties": {
+          "audioLanguage": {
+            "type": "string",
+            "nullable": true,
+            "example": "pt",
+            "description": "Áudio preferido (ISO 639-1); null = idioma original do título"
+          },
+          "subtitleMode": {
+            "type": "string",
+            "enum": [
+              "off",
+              "auto",
+              "always"
+            ],
+            "description": "off: desligada; auto: liga quando o áudio não está no idioma da legenda; always: sempre"
+          },
+          "subtitleLanguage": {
+            "type": "string",
+            "nullable": true,
+            "description": "Idioma da legenda; null = o idioma do perfil"
+          },
+          "autoplayNext": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "subtitleMode",
+          "autoplayNext"
+        ]
+      },
       "ProfileDto": {
         "type": "object",
         "properties": {
@@ -5313,6 +5458,9 @@
             "type": "string",
             "nullable": true
           },
+          "playback": {
+            "$ref": "#/components/schemas/PlaybackPreferencesDto"
+          },
           "hasPin": {
             "type": "boolean"
           },
@@ -5326,6 +5474,7 @@
           "name",
           "avatar",
           "isKids",
+          "playback",
           "hasPin",
           "createdAt"
         ]
@@ -5348,6 +5497,27 @@
           "preferredLocale": {
             "type": "string",
             "nullable": true
+          },
+          "audioLanguage": {
+            "type": "string",
+            "nullable": true,
+            "description": "null = idioma original"
+          },
+          "subtitleMode": {
+            "type": "string",
+            "enum": [
+              "off",
+              "auto",
+              "always"
+            ]
+          },
+          "subtitleLanguage": {
+            "type": "string",
+            "nullable": true,
+            "description": "null = idioma do perfil"
+          },
+          "autoplayNext": {
+            "type": "boolean"
           },
           "pin": {
             "type": "string",
@@ -5381,6 +5551,27 @@
           "preferredLocale": {
             "type": "string",
             "nullable": true
+          },
+          "audioLanguage": {
+            "type": "string",
+            "nullable": true,
+            "description": "null = idioma original"
+          },
+          "subtitleMode": {
+            "type": "string",
+            "enum": [
+              "off",
+              "auto",
+              "always"
+            ]
+          },
+          "subtitleLanguage": {
+            "type": "string",
+            "nullable": true,
+            "description": "null = idioma do perfil"
+          },
+          "autoplayNext": {
+            "type": "boolean"
           },
           "pin": {
             "type": "string",
@@ -9832,6 +10023,60 @@
           "label"
         ]
       },
+      "AudioTrackDto": {
+        "type": "object",
+        "properties": {
+          "position": {
+            "type": "number",
+            "description": "Ordem no manifesto (0 = primeira)"
+          },
+          "language": {
+            "type": "string",
+            "example": "pt",
+            "description": "ISO 639-1/2, ou `und` quando o arquivo não informou"
+          },
+          "label": {
+            "type": "string",
+            "nullable": true
+          },
+          "channels": {
+            "type": "number",
+            "nullable": true
+          },
+          "isDefault": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "position",
+          "language",
+          "isDefault"
+        ]
+      },
+      "MarkerDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "intro",
+              "recap",
+              "credits"
+            ]
+          },
+          "startSeconds": {
+            "type": "number"
+          },
+          "endSeconds": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "kind",
+          "startSeconds",
+          "endSeconds"
+        ]
+      },
       "MediaAssetDto": {
         "type": "object",
         "properties": {
@@ -9925,6 +10170,22 @@
               "$ref": "#/components/schemas/TextTrackDto"
             }
           },
+          "audioTracks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AudioTrackDto"
+            }
+          },
+          "markers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MarkerDto"
+            }
+          },
+          "canReprocess": {
+            "type": "boolean",
+            "description": "Pode ser reprocessado a partir do original guardado"
+          },
           "createdAt": {
             "format": "date-time",
             "type": "string"
@@ -9950,6 +10211,9 @@
           "progress",
           "hasPoster",
           "textTracks",
+          "audioTracks",
+          "markers",
+          "canReprocess",
           "createdAt",
           "updatedAt"
         ]
@@ -10043,6 +10307,83 @@
         "required": [
           "titleId",
           "identifier"
+        ]
+      },
+      "AudioTrackUpdateDto": {
+        "type": "object",
+        "properties": {
+          "position": {
+            "type": "number"
+          },
+          "language": {
+            "type": "string",
+            "example": "ja"
+          },
+          "label": {
+            "type": "string",
+            "nullable": true
+          },
+          "isDefault": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "position",
+          "language",
+          "isDefault"
+        ]
+      },
+      "UpdateAudioTracksDto": {
+        "type": "object",
+        "properties": {
+          "tracks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AudioTrackUpdateDto"
+            }
+          }
+        },
+        "required": [
+          "tracks"
+        ]
+      },
+      "MarkerInputDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "intro",
+              "recap",
+              "credits"
+            ]
+          },
+          "startSeconds": {
+            "type": "number"
+          },
+          "endSeconds": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "kind",
+          "startSeconds",
+          "endSeconds"
+        ]
+      },
+      "UpdateMarkersDto": {
+        "type": "object",
+        "properties": {
+          "markers": {
+            "description": "Lista completa (substitui as marcações)",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MarkerInputDto"
+            }
+          }
+        },
+        "required": [
+          "markers"
         ]
       },
       "CreateReportDto": {
@@ -10997,6 +11338,99 @@
           "url"
         ]
       },
+      "PlaybackAudioTrackDto": {
+        "type": "object",
+        "properties": {
+          "language": {
+            "type": "string",
+            "description": "ISO 639-1/2 ou `und`"
+          },
+          "label": {
+            "type": "string",
+            "nullable": true
+          },
+          "isDefault": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "language",
+          "isDefault"
+        ]
+      },
+      "PlaybackMarkerDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "intro",
+              "recap",
+              "credits"
+            ]
+          },
+          "startSeconds": {
+            "type": "number"
+          },
+          "endSeconds": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "kind",
+          "startSeconds",
+          "endSeconds"
+        ]
+      },
+      "PlaybackPreferencesResolvedDto": {
+        "type": "object",
+        "properties": {
+          "audioLanguage": {
+            "type": "string",
+            "nullable": true,
+            "description": "Idioma de áudio a escolher (o do perfil ou o original do título)"
+          },
+          "subtitleMode": {
+            "type": "string",
+            "enum": [
+              "off",
+              "auto",
+              "always"
+            ]
+          },
+          "subtitleLanguage": {
+            "type": "string",
+            "description": "Idioma da legenda (o do perfil, quando não escolhido)"
+          },
+          "autoplayNext": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "subtitleMode",
+          "subtitleLanguage",
+          "autoplayNext"
+        ]
+      },
+      "NextEpisodeDto": {
+        "type": "object",
+        "properties": {
+          "seasonNumber": {
+            "type": "number"
+          },
+          "episodeNumber": {
+            "type": "number"
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "seasonNumber",
+          "episodeNumber"
+        ]
+      },
       "PlaybackTitleDto": {
         "type": "object",
         "properties": {
@@ -11083,6 +11517,31 @@
               "$ref": "#/components/schemas/PlaybackTextTrackDto"
             }
           },
+          "audioTracks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlaybackAudioTrackDto"
+            }
+          },
+          "markers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlaybackMarkerDto"
+            }
+          },
+          "preferences": {
+            "$ref": "#/components/schemas/PlaybackPreferencesResolvedDto"
+          },
+          "nextEpisode": {
+            "nullable": true,
+            "description": "Próximo episódio com vídeo (séries); null no último ou em filmes",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/NextEpisodeDto"
+              }
+            ]
+          },
           "title": {
             "$ref": "#/components/schemas/PlaybackTitleDto"
           },
@@ -11099,6 +11558,9 @@
           "durationSeconds",
           "startPositionSeconds",
           "textTracks",
+          "audioTracks",
+          "markers",
+          "preferences",
           "title",
           "license"
         ]

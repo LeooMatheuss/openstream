@@ -35,6 +35,7 @@ import {
   type AuthContext,
 } from '../../identity/http/auth.decorators.js';
 import { PART_SIZE } from '../application/media-fetch.js';
+import { MediaTracksService } from '../application/media-tracks.service.js';
 import { MediaService } from '../application/media.service.js';
 import { MAX_SUBTITLE_BYTES } from '../domain/subtitles.js';
 import {
@@ -43,6 +44,8 @@ import {
   MediaAssetDto,
   MediaListQueryDto,
   TextTrackQueryDto,
+  UpdateAudioTracksDto,
+  UpdateMarkersDto,
   UploadPartResultDto,
   UploadSessionDto,
 } from './dto/media.dto.js';
@@ -53,7 +56,10 @@ const binaryBody = () => ApiBody({ schema: { type: 'string', format: 'binary' } 
 @Controller('admin/media')
 @RequirePermissions('admin.access', 'catalog.read')
 export class MediaAdminController {
-  constructor(private readonly media: MediaService) {}
+  constructor(
+    private readonly media: MediaService,
+    private readonly tracks: MediaTracksService,
+  ) {}
 
   @Get()
   @ApiOperation({ summary: 'Vídeos de um título (todas as versões e episódios)' })
@@ -182,5 +188,46 @@ export class MediaAdminController {
     @ReqMeta() meta: RequestMeta,
   ): Promise<MediaAssetDto> {
     return this.media.removeTextTrack(auth.userId, id, trackId, meta);
+  }
+
+  @Put(':id/audio-tracks')
+  @RequirePermissions('admin.access', 'media.manage')
+  @ApiOperation({
+    summary: 'Corrigir idioma, rótulo e faixa principal dos áudios (reescreve os manifestos)',
+  })
+  @ApiOkResponse({ type: MediaAssetDto })
+  updateAudioTracks(
+    @CurrentAuth() auth: AuthContext,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() body: UpdateAudioTracksDto,
+    @ReqMeta() meta: RequestMeta,
+  ): Promise<MediaAssetDto> {
+    return this.tracks.updateAudioTracks(auth.userId, id, body.tracks, meta);
+  }
+
+  @Put(':id/markers')
+  @RequirePermissions('admin.access', 'media.manage')
+  @ApiOperation({ summary: 'Definir abertura, recapitulação e créditos (lista completa)' })
+  @ApiOkResponse({ type: MediaAssetDto })
+  setMarkers(
+    @CurrentAuth() auth: AuthContext,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() body: UpdateMarkersDto,
+    @ReqMeta() meta: RequestMeta,
+  ): Promise<MediaAssetDto> {
+    return this.tracks.setMarkers(auth.userId, id, body.markers, meta);
+  }
+
+  @Post(':id/reprocess')
+  @RequirePermissions('admin.access', 'media.manage')
+  @RateLimit({ name: 'media.reprocess', limit: 10, windowSeconds: 60 })
+  @ApiOperation({ summary: 'Processar de novo a partir do original (gera uma versão nova)' })
+  @ApiCreatedResponse({ type: MediaAssetDto })
+  reprocess(
+    @CurrentAuth() auth: AuthContext,
+    @Param('id', ParseUUIDPipe) id: string,
+    @ReqMeta() meta: RequestMeta,
+  ): Promise<MediaAssetDto> {
+    return this.tracks.reprocess(auth.userId, id, meta);
   }
 }

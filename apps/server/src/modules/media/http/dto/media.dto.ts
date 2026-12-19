@@ -1,6 +1,11 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import {
+  ArrayMaxSize,
+  IsBoolean,
+  IsIn,
+  IsNumber,
+  ValidateNested,
   IsInt,
   IsOptional,
   IsString,
@@ -78,6 +83,65 @@ export class TextTrackDto {
   @ApiProperty() label: string;
 }
 
+export const MARKER_KINDS = ['intro', 'recap', 'credits'] as const;
+
+export class AudioTrackDto {
+  @ApiProperty({ description: 'Ordem no manifesto (0 = primeira)' }) position: number;
+  @ApiProperty({
+    example: 'pt',
+    description: 'ISO 639-1/2, ou `und` quando o arquivo não informou',
+  })
+  language: string;
+  @ApiPropertyOptional({ nullable: true, type: String }) label: string | null;
+  @ApiPropertyOptional({ nullable: true, type: Number }) channels: number | null;
+  @ApiProperty() isDefault: boolean;
+}
+
+export class MarkerDto {
+  @ApiProperty({ enum: MARKER_KINDS }) kind: (typeof MARKER_KINDS)[number];
+  @ApiProperty() startSeconds: number;
+  @ApiProperty() endSeconds: number;
+}
+
+export class AudioTrackUpdateDto {
+  @ApiProperty() @IsInt() @Min(0) @Max(7) position: number;
+
+  @ApiProperty({ example: 'ja' })
+  @Matches(/^([a-z]{2,3}|und)$/)
+  language: string;
+
+  @ApiPropertyOptional({ nullable: true, type: String })
+  @IsOptional()
+  @IsString()
+  @MinLength(1)
+  @MaxLength(60)
+  label?: string | null;
+
+  @ApiProperty() @IsBoolean() isDefault: boolean;
+}
+
+export class UpdateAudioTracksDto {
+  @ApiProperty({ type: [AudioTrackUpdateDto] })
+  @ValidateNested({ each: true })
+  @Type(() => AudioTrackUpdateDto)
+  @ArrayMaxSize(8)
+  tracks: AudioTrackUpdateDto[];
+}
+
+export class MarkerInputDto {
+  @ApiProperty({ enum: MARKER_KINDS }) @IsIn(MARKER_KINDS) kind: (typeof MARKER_KINDS)[number];
+  @ApiProperty() @IsNumber({ maxDecimalPlaces: 3 }) @Min(0) startSeconds: number;
+  @ApiProperty() @IsNumber({ maxDecimalPlaces: 3 }) @Min(0) endSeconds: number;
+}
+
+export class UpdateMarkersDto {
+  @ApiProperty({ type: [MarkerInputDto], description: 'Lista completa (substitui as marcações)' })
+  @ValidateNested({ each: true })
+  @Type(() => MarkerInputDto)
+  @ArrayMaxSize(3)
+  markers: MarkerInputDto[];
+}
+
 export class MediaAssetDto {
   @ApiProperty() id: string;
   @ApiProperty() titleId: string;
@@ -99,6 +163,10 @@ export class MediaAssetDto {
   @ApiPropertyOptional({ nullable: true, type: String }) error: string | null;
   @ApiProperty() hasPoster: boolean;
   @ApiProperty({ type: [TextTrackDto] }) textTracks: TextTrackDto[];
+  @ApiProperty({ type: [AudioTrackDto] }) audioTracks: AudioTrackDto[];
+  @ApiProperty({ type: [MarkerDto] }) markers: MarkerDto[];
+  @ApiProperty({ description: 'Pode ser reprocessado a partir do original guardado' })
+  canReprocess: boolean;
   @ApiProperty() createdAt: Date;
   @ApiProperty() updatedAt: Date;
   @ApiPropertyOptional({ nullable: true, type: Date }) readyAt: Date | null;

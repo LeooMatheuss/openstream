@@ -70,6 +70,7 @@ export class PlaybackService {
         't.id',
         't.kind',
         't.status',
+        't.original_language',
         'm.min_age',
         sql<string>`coalesce((
           SELECT l.title FROM title_localizations l WHERE l.title_id = t.id AND l.locale = ${this.locale}
@@ -120,7 +121,7 @@ export class PlaybackService {
       episode_number: episode,
     });
 
-    const [progress, tracks, episodeRow] = await Promise.all([
+    const [progress, tracks, episodeRow, audioTracks, markers, prefs, next] = await Promise.all([
       this.db
         .selectFrom('playback_progress')
         .select(['position_seconds', 'duration_seconds', 'completed'])
@@ -145,6 +146,24 @@ export class PlaybackService {
             .where('s.season_number', '=', season)
             .where('e.episode_number', '=', episode!)
             .executeTakeFirst(),
+      this.db
+        .selectFrom('media_audio_tracks')
+        .select(['language', 'label', 'is_default'])
+        .where('media_asset_id', '=', asset.id)
+        .orderBy('position')
+        .execute(),
+      this.db
+        .selectFrom('media_markers')
+        .select(['kind', 'start_seconds', 'end_seconds'])
+        .where('media_asset_id', '=', asset.id)
+        .orderBy('start_seconds')
+        .execute(),
+      this.db
+        .selectFrom('profiles')
+        .select(['audio_language', 'subtitle_mode', 'subtitle_language', 'autoplay_next'])
+        .where('id', '=', viewer.profileId)
+        .executeTakeFirstOrThrow(),
+      season === null ? null : this.nextEpisode(title.id, season, episode!),
     ]);
 
     const { token, expiresAt } = this.token(sessionId, asset.id);
@@ -171,6 +190,24 @@ export class PlaybackService {
         label: t.label,
         url: `${base}/${t.storage_key.split('/').pop()}`,
       })),
+      audioTracks: audioTracks.map((t) => ({
+        language: t.language,
+        label: t.label,
+        isDefault: t.is_default,
+      })),
+      markers: markers.map((m) => ({
+        kind: m.kind,
+        startSeconds: Number(m.start_seconds),
+        endSeconds: Number(m.end_seconds),
+      })),
+      // Preferências já resolvidas: o player só aplica (ADR 0039).
+      preferences: {
+        audioLanguage: prefs.audio_language ?? title.original_language ?? null,
+        subtitleMode: prefs.subtitle_mode,
+        subtitleLanguage: prefs.subtitle_language ?? viewer.locale.split('-')[0]!,
+        autoplayNext: prefs.autoplay_next,
+      },
+      nextEpisode: next,
       title: {
         id: title.id,
         name: title.name,
@@ -185,6 +222,33 @@ export class PlaybackService {
         sourceUrl: license.source_url,
       },
     };
+  }
+
+  /**
+   * Próximo episódio com vídeo pronto, na ordem de temporada e episódio (pula episódios sem vídeo e
+   * vira a temporada). Especiais (temporada 0) só seguem outros especiais.
+   */
+  private async nextEpisode(titleId: string, season: number, episode: number) {
+    const row = await this.db
+      .selectFrom('media_assets as a')
+      .leftJoin('seasons as s', (j) =>
+        j.onRef('s.title_id', '=', 'a.title_id').onRef('s.season_number', '=', 'a.season_number'),
+      )
+      .leftJoin('episodes as e', (j) =>
+        j.onRef('e.season_id', '=', 's.id').onRef('e.episode_number', '=', 'a.episode_number'),
+      )
+      .select(['a.season_number', 'a.episode_number', 'e.name'])
+      .where('a.title_id', '=', titleId)
+      .where('a.status', '=', 'ready')
+      .where(sql<boolean>`(a.season_number, a.episode_number) > (${season}, ${episode})`)
+      .where((eb) => (season === 0 ? eb('a.season_number', '=', 0) : eb('a.season_number', '>', 0)))
+      .orderBy('a.season_number')
+      .orderBy('a.episode_number')
+      .limit(1)
+      .executeTakeFirst();
+    return row
+      ? { seasonNumber: row.season_number!, episodeNumber: row.episode_number!, name: row.name }
+      : null;
   }
 
   async heartbeat(

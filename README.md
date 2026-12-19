@@ -4,7 +4,7 @@ Plataforma **open source** de streaming **sob demanda**: filmes, séries e, em b
 com links para o provedor original, e reproduz conteúdos próprios, de domínio público, Creative Commons
 ou devidamente licenciados.
 
-> **Estado atual: Fase 13 (disponibilidade e navegação) concluída.** Além da fundação (contas, perfis com controle parental,
+> **Estado atual: Fase 14 (player avançado) concluída.** Além da fundação (contas, perfis com controle parental,
 > funções, auditoria), do catálogo (TMDB, Wikidata, Internet Archive, busca, "onde assistir"), da reprodução
 > própria licenciada (revisão em quatro olhos, FFmpeg DASH/HLS, player Shaka, limite de telas) e da
 > experiência por perfil (continuar assistindo, Minha lista, recomendações, português e inglês), há
@@ -17,7 +17,9 @@ ou devidamente licenciados.
 > lançamento, estúdio, vozes japonesas e brasileiras, demografia e relações, com revisão no painel
 > ([ADR 0037](docs/adr/0037-anilist-fonte-de-animes.md)). "Onde assistir" mostra se a oferta está confirmada, quando
 > foi verificada e de onde o título saiu, com menus Filmes, Séries, Animes, Documentários e Gêneros e filtros por
-> país, idioma e temporada ([ADR 0038](docs/adr/0038-disponibilidade-e-navegacao.md)). Para produção: imagens
+> país, idioma e temporada ([ADR 0038](docs/adr/0038-disponibilidade-e-navegacao.md)). O player escolhe áudio e
+> legenda pelas preferências do perfil, pula abertura e recapitulação e emenda o próximo episódio
+> ([ADR 0039](docs/adr/0039-player-avancado.md)). Para produção: imagens
 > Docker e Compose com HTTPS automático, CSP com nonce, scan DAST no CI, testes de carga, OpenTelemetry,
 > backup com teste de restauração e políticas públicas (termos, privacidade e cookies, cópia dos dados pela
 > LGPD). Uma instância de demonstração, com curtas em domínio público, sobe com `pnpm demo:seed`. Veja o

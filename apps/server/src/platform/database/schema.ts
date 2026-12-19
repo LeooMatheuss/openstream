@@ -45,6 +45,12 @@ export interface ProfilesTable {
   max_maturity_rating_id: string | null;
   preferred_locale: string | null;
   pin_hash: string | null;
+  /** Idioma de áudio preferido (ISO 639-1); `null` = idioma original do título. */
+  audio_language: string | null;
+  subtitle_mode: Generated<SubtitleMode>;
+  /** Idioma da legenda; `null` = o idioma do perfil. */
+  subtitle_language: string | null;
+  autoplay_next: Generated<boolean>;
   created_at: CreatedAt;
   updated_at: Generated<Date>;
 }
@@ -473,6 +479,31 @@ export interface MediaUploadPartsTable {
   size_bytes: number;
 }
 
+export type SubtitleMode = 'off' | 'auto' | 'always';
+export type MediaMarkerKind = 'intro' | 'recap' | 'credits';
+
+/** Faixas de áudio do vídeo empacotado, na ordem em que estão no manifesto (ADR 0039). */
+export interface MediaAudioTracksTable {
+  id: Generated<string>;
+  media_asset_id: string;
+  position: number;
+  /** ISO 639-1/2 ou `und` (o arquivo não informou). */
+  language: string;
+  label: string | null;
+  channels: number | null;
+  is_default: Generated<boolean>;
+  updated_at: Generated<Date>;
+}
+
+export interface MediaMarkersTable {
+  media_asset_id: string;
+  kind: MediaMarkerKind;
+  start_seconds: Numeric;
+  end_seconds: Numeric;
+  updated_by: string | null;
+  updated_at: Generated<Date>;
+}
+
 export interface TextTracksTable {
   id: Generated<string>;
   media_asset_id: string;
@@ -739,6 +770,8 @@ export interface Database {
   users: UsersTable;
   maturity_ratings: MaturityRatingsTable;
   profiles: ProfilesTable;
+  media_audio_tracks: MediaAudioTracksTable;
+  media_markers: MediaMarkersTable;
   devices: DevicesTable;
   sessions: SessionsTable;
   refresh_tokens: RefreshTokensTable;
