@@ -88,12 +88,16 @@ export class SearchIndexer {
     await this.search.ensureIndex(TITLES_INDEX, 'id', TITLES_INDEX_SETTINGS);
   }
 
-  /** Atualiza um título no índice; títulos ocultos ou removidos saem do índice. */
+  /**
+   * Atualiza um título no índice; títulos ocultos ou removidos saem do índice. Espera o Meilisearch
+   * aplicar a mudança: o evento da outbox só conta como entregue (e repete se falhar) depois disso.
+   */
   async indexTitle(titleId: string): Promise<void> {
     const [doc] = await this.buildDocuments([titleId]);
-    if (doc)
-      await this.search.addDocuments(TITLES_INDEX, [doc as unknown as Record<string, unknown>]);
-    else await this.search.deleteDocument(TITLES_INDEX, titleId);
+    const task = doc
+      ? await this.search.addDocuments(TITLES_INDEX, [doc as unknown as Record<string, unknown>])
+      : await this.search.deleteDocument(TITLES_INDEX, titleId);
+    await this.search.waitForTask(task.taskUid);
   }
 
   /** Recria o índice inteiro a partir do banco. Retorna quantos títulos foram indexados. */
