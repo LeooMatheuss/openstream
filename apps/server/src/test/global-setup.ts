@@ -16,6 +16,7 @@ declare module 'vitest' {
     searchUrl: string;
     s3Endpoint: string;
     clipPath: string;
+    dualAudioClipPath: string;
   }
 }
 
@@ -78,11 +79,64 @@ function generateClip(): string {
 }
 
 /**
+ * Clipe com duas faixas de áudio (Fase 14): a primeira sem idioma (como muitos arquivos chegam) e a
+ * segunda em japonês, com título, para testar as faixas no pacote.
+ */
+function generateDualAudioClip(): string {
+  const path = join(clipDir, 'clipe-dois-audios.mp4');
+  execFileSync('ffmpeg', [
+    '-hide_banner',
+    '-loglevel',
+    'error',
+    '-y',
+    '-f',
+    'lavfi',
+    '-i',
+    'testsrc2=size=640x360:rate=24',
+    '-f',
+    'lavfi',
+    '-i',
+    'sine=frequency=440:sample_rate=48000',
+    '-f',
+    'lavfi',
+    '-i',
+    'sine=frequency=660:sample_rate=48000',
+    '-t',
+    '6',
+    '-map',
+    '0:v',
+    '-map',
+    '1:a',
+    '-map',
+    '2:a',
+    '-c:v',
+    'libx264',
+    '-preset',
+    'ultrafast',
+    '-pix_fmt',
+    'yuv420p',
+    '-c:a',
+    'aac',
+    '-metadata:s:a:0',
+    'language=und',
+    '-metadata:s:a:1',
+    'language=jpn',
+    // No MP4, o nome da faixa fica em handler_name.
+    '-metadata:s:a:1',
+    'handler_name=Original',
+    '-shortest',
+    path,
+  ]);
+  return path;
+}
+
+/**
  * Sobe PostgreSQL 18, Valkey, Meilisearch e SeaweedFS reais (Testcontainers) e aplica as
  * migrations.
  */
 export async function setup(project: TestProject) {
   const clipPath = generateClip();
+  const dualAudioClipPath = generateDualAudioClip();
   [postgres, valkey, meili, seaweed] = await Promise.all([
     new PostgreSqlContainer('postgres:18-alpine').start(),
     new GenericContainer('valkey/valkey:8-alpine')
@@ -119,6 +173,7 @@ export async function setup(project: TestProject) {
   project.provide('searchUrl', `http://${meili.getHost()}:${meili.getMappedPort(7700)}`);
   project.provide('s3Endpoint', `http://${seaweed.getHost()}:${seaweed.getMappedPort(8333)}`);
   project.provide('clipPath', clipPath);
+  project.provide('dualAudioClipPath', dualAudioClipPath);
 }
 
 export async function teardown() {

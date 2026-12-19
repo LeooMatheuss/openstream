@@ -162,7 +162,25 @@
     "newPin": "New PIN (4 to 6 digits)",
     "save": "Save",
     "cancel": "Cancel",
-    "delete": "Delete profile"
+    "delete": "Delete profile",
+    "playback": "Playback",
+    "audioLanguage": "Audio",
+    "audioHint": "Used when the video has more than one audio track.",
+    "originalAudio": "Original language",
+    "subtitles": "Subtitles",
+    "subtitleModes": {
+      "auto": "Automatic",
+      "always": "Always on",
+      "off": "Off"
+    },
+    "subtitleHints": {
+      "auto": "Turn on when the audio is in another language.",
+      "always": "Turn on whenever there are subtitles in the chosen language.",
+      "off": "You can still turn them on in the player."
+    },
+    "subtitleLanguage": "Subtitle language",
+    "profileLanguage": "The profile language",
+    "autoplayNext": "Play the next episode automatically"
   },
   "account": {
     "title": "Account",
@@ -304,7 +322,17 @@
     "ended": "This playback ended, perhaps because it was opened on another screen.",
     "unsupported": "This browser cannot play the video. Update it or use another one.",
     "loadFailed": "The video could not be loaded. Try again shortly.",
-    "shortcuts": "Shortcuts: Space or K play/pause · F fullscreen · M mute · ← → back and forward 10 s"
+    "shortcuts": "Shortcuts: Space or K play/pause · F fullscreen · M mute · ← → back and forward 10 s",
+    "skipIntro": "Skip intro",
+    "skipRecap": "Skip recap",
+    "nextEpisode": "Next episode",
+    "nextIn": "Next episode in {seconds, plural, one {# second} other {# seconds}}",
+    "playNow": "Play now",
+    "cancel": "Cancel",
+    "stillWatching": "Are you still watching?",
+    "keepWatching": "Continue",
+    "stopWatching": "Stop",
+    "nextLabel": "S{season} E{episode}{name, select, none {} other { · {name}}}"
   },
   "license": {
     "source": "Source of the work",

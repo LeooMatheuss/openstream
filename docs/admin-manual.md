@@ -171,9 +171,19 @@ No título (Catálogo), **Vídeo** abre a mídia do título:
 - O worker confere o arquivo, converte para 360p–1080p e gera pôster. A página acompanha o progresso.
 - **Legendas**: em um vídeo pronto, envie `.srt` ou `.vtt` e escolha o idioma.
 - Enviar outro vídeo para o mesmo título ou episódio substitui o anterior quando o novo fica pronto.
+- **Áudio**: todas as faixas de áudio do arquivo (até 8) entram no vídeo. Quando o arquivo não informa o
+  idioma de uma faixa, o cartão avisa: escolha o idioma, dê um rótulo (ex.: "Dublado") e marque a
+  principal. Salvar não converte o vídeo de novo.
+- **Marcações**: início e fim da abertura, da recapitulação e dos créditos, em minutos:segundos. O
+  player mostra "Pular abertura" e "Pular recapitulação" nesses trechos e o próximo episódio no início
+  dos créditos. Um vídeo novo para o mesmo episódio não herda as marcações.
+- **Reprocessar**: gera uma versão nova a partir do original guardado (por exemplo, um vídeo de antes
+  da Fase 14, que tinha só um áudio), com as mesmas legendas e marcações. Ela substitui a atual quando
+  fica pronta.
 
 Ações auditadas: `media.upload_started`, `media.uploaded`, `media.archive_import_started`, `media.deleted`,
-`media.subtitle_added`, `media.subtitle_removed`.
+`media.subtitle_added`, `media.subtitle_removed`, `media.audio_tracks_updated`, `media.markers_updated`,
+`media.reprocessed`.
 
 ## Moderação
 

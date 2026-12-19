@@ -178,6 +178,30 @@ Painel (`catalog.read` para ler, `catalog.manage` para mudar; [ADR 0037](adr/003
   `attributesCurated`. Relação removida pelo painel não volta pelo AniList.
 - `admin/catalog/sync` (POST `{ kind: "anilist" }`) roda a sincronização do AniList.
 
+## Endpoints da Fase 14 (player avançado)
+
+Quem assiste ([ADR 0039](adr/0039-player-avancado.md)):
+
+- `playback/sessions` (POST) responde também `audioTracks` (`language` ISO 639 ou `und`, `label`,
+  `isDefault`), `markers` (`intro|recap|credits` com `startSeconds` e `endSeconds`), `preferences` já
+  resolvidas (`audioLanguage`: a do perfil ou o idioma original; `subtitleMode`: `off|auto|always`;
+  `subtitleLanguage`: a do perfil ou o idioma dele; `autoplayNext`) e `nextEpisode`
+  (`seasonNumber`, `episodeNumber`, `name`; `null` em filmes e no último episódio com vídeo).
+- `me/profiles` (POST e PATCH) aceita `audioLanguage` (`pt`, ou `null` para o original),
+  `subtitleMode`, `subtitleLanguage` (`null` para o idioma do perfil) e `autoplayNext`; o perfil
+  responde `playback` com esses campos. Entram na cópia dos dados (`me/data-export`).
+
+Painel (`media.manage`):
+
+- `admin/media/:id` traz `audioTracks` (com `position` e `channels`), `markers` e `canReprocess`.
+- `admin/media/:id/audio-tracks` (PUT `{ tracks: [{ position, language, label?, isDefault }] }`, todas as
+  faixas e uma principal; `AUDIO_TRACKS_MISMATCH` e `AUDIO_DEFAULT_REQUIRED`, 400; vídeo não pronto,
+  `MEDIA_NOT_READY`, 409). Reescreve os manifestos.
+- `admin/media/:id/markers` (PUT `{ markers: [{ kind, startSeconds, endSeconds }] }`, lista completa;
+  `MARKERS_INVALID`, 400).
+- `admin/media/:id/reprocess` (POST, 10 por minuto): cria uma versão nova a partir do original
+  (`MEDIA_BUSY`, 409, se já há uma na fila).
+
 ## Endpoints da Fase 13 (disponibilidade e navegação)
 
 Quem assiste ([ADR 0038](adr/0038-disponibilidade-e-navegacao.md)):

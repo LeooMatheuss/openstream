@@ -30,7 +30,7 @@ Plataforma open source de streaming com dois modos:
              │  experience                         (Fase 4)       │
              │  moderation · stats · reports       (Fase 6)       │
              └──┬──────────┬───────────┬───────────┬─────────────┘
-           PostgreSQL   Valkey     Meilisearch   Armazenamento S3 ← FFmpeg + Shaka Packager
+           PostgreSQL   Valkey     Meilisearch   Armazenamento S3 ← FFmpeg (CMAF DASH/HLS)
                                     (Fase 2)        (Fase 3)
 ```
 
@@ -93,6 +93,7 @@ Até N perfis por conta (configurável, padrão 5). Perfil infantil exige classi
 | 11. Catálogo ampliado           | Anime e formato, coleções do TMDB, franquias com três ordens, relações entre títulos, produtoras, países, idiomas, tags e trailers por clique ([ADR 0035](../adr/0035-anime-franquias-e-relacoes.md), [ADR 0036](../adr/0036-trailers-incorporados.md))                                                                                | **Concluída** |
 | 12. Animes (AniList)            | Ligação TMDB ↔ AniList pelo Wikidata, busca com revisão e continuações; temporada de lançamento, estúdios, vozes japonesas e brasileiras, demografia, temas e relações; página Animes no painel ([ADR 0037](../adr/0037-anilist-fonte-de-animes.md))                                                                                   | **Concluída** |
 | 13. Disponibilidade e navegação | Estados das ofertas (disponível, não confirmada, indisponível), histórico e reverificação por prioridade; provedores no painel; menus Filmes, Séries, Animes, Documentários e Gêneros; filtros por país, idioma, ordem e temporada; novas fileiras da home ([ADR 0038](../adr/0038-disponibilidade-e-navegacao.md))                    | **Concluída** |
+| 14. Player avançado             | Várias faixas de áudio com idioma, preferências de áudio e legenda por perfil, abertura, recapitulação e créditos marcados no painel com botões de pular, próximo episódio com contagem e reprocessamento ([ADR 0039](../adr/0039-player-avancado.md))                                                                                 | **Concluída** |
 
 ## Riscos acompanhados
 

@@ -136,6 +136,37 @@ export class PlaybackTokenDto {
   @ApiProperty() expiresAt: Date;
 }
 
+export class PlaybackAudioTrackDto {
+  @ApiProperty({ description: 'ISO 639-1/2 ou `und`' }) language: string;
+  @ApiPropertyOptional({ nullable: true, type: String }) label: string | null;
+  @ApiProperty() isDefault: boolean;
+}
+
+export class PlaybackMarkerDto {
+  @ApiProperty({ enum: ['intro', 'recap', 'credits'] }) kind: 'intro' | 'recap' | 'credits';
+  @ApiProperty() startSeconds: number;
+  @ApiProperty() endSeconds: number;
+}
+
+export class PlaybackPreferencesResolvedDto {
+  @ApiPropertyOptional({
+    nullable: true,
+    type: String,
+    description: 'Idioma de áudio a escolher (o do perfil ou o original do título)',
+  })
+  audioLanguage: string | null;
+  @ApiProperty({ enum: ['off', 'auto', 'always'] }) subtitleMode: 'off' | 'auto' | 'always';
+  @ApiProperty({ description: 'Idioma da legenda (o do perfil, quando não escolhido)' })
+  subtitleLanguage: string;
+  @ApiProperty() autoplayNext: boolean;
+}
+
+export class NextEpisodeDto {
+  @ApiProperty() seasonNumber: number;
+  @ApiProperty() episodeNumber: number;
+  @ApiPropertyOptional({ nullable: true, type: String }) name: string | null;
+}
+
 export class PlaybackSessionDto extends PlaybackTokenDto {
   @ApiProperty() sessionId: string;
   @ApiProperty() heartbeatIntervalSeconds: number;
@@ -144,6 +175,16 @@ export class PlaybackSessionDto extends PlaybackTokenDto {
   @ApiProperty() durationSeconds: number;
   @ApiProperty() startPositionSeconds: number;
   @ApiProperty({ type: [PlaybackTextTrackDto] }) textTracks: PlaybackTextTrackDto[];
+  @ApiProperty({ type: [PlaybackAudioTrackDto] }) audioTracks: PlaybackAudioTrackDto[];
+  @ApiProperty({ type: [PlaybackMarkerDto] }) markers: PlaybackMarkerDto[];
+  @ApiProperty({ type: PlaybackPreferencesResolvedDto })
+  preferences: PlaybackPreferencesResolvedDto;
+  @ApiPropertyOptional({
+    nullable: true,
+    type: NextEpisodeDto,
+    description: 'Próximo episódio com vídeo (séries); null no último ou em filmes',
+  })
+  nextEpisode: NextEpisodeDto | null;
   @ApiProperty({ type: PlaybackTitleDto }) title: PlaybackTitleDto;
   @ApiProperty({ type: PlaybackLicenseDto }) license: PlaybackLicenseDto;
 }

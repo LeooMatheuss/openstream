@@ -105,6 +105,22 @@ function Watch() {
         posterUrl={session.posterUrl}
         mediaTitle={t.name}
         mediaSubtitle={heading === t.name ? undefined : heading.slice(t.name.length + 3)}
+        titleId={id}
+        preferences={session.preferences}
+        markers={session.markers}
+        next={
+          session.nextEpisode
+            ? {
+                href: `/assistir/${id}?temporada=${session.nextEpisode.seasonNumber}&episodio=${session.nextEpisode.episodeNumber}`,
+                label: tr('nextLabel', {
+                  season: session.nextEpisode.seasonNumber,
+                  episode: session.nextEpisode.episodeNumber,
+                  name: session.nextEpisode.name ?? 'none',
+                }),
+              }
+            : null
+        }
+        backHref={`/titulo/${id}`}
       />
       <LicenseNote license={session.license} />
     </div>

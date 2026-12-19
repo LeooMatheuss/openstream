@@ -1,6 +1,6 @@
 import { HttpStatus, Inject, Injectable } from '@nestjs/common';
 import { KYSELY, type Db } from '../../../platform/database/database.js';
-import type { Profile } from '../../../platform/database/schema.js';
+import type { Profile, SubtitleMode } from '../../../platform/database/schema.js';
 import { AppError, Errors } from '../../../platform/http/problem.js';
 import type { RequestMeta } from '../../../platform/http/request-meta.js';
 import { RateLimiter } from '../../../platform/rate-limit/rate-limit.js';
@@ -14,6 +14,11 @@ export interface ProfileInput {
   isKids?: boolean;
   maxMaturityRatingId?: string | null;
   preferredLocale?: string | null;
+  /** Preferências do player (Fase 14): `null` = idioma original / idioma do perfil. */
+  audioLanguage?: string | null;
+  subtitleMode?: SubtitleMode;
+  subtitleLanguage?: string | null;
+  autoplayNext?: boolean;
   /** String de 4 a 6 dígitos para definir; null para remover. */
   pin?: string | null;
 }
@@ -28,6 +33,12 @@ export function toProfileView(p: Profile) {
     isKids: p.is_kids,
     maxMaturityRatingId: p.max_maturity_rating_id,
     preferredLocale: p.preferred_locale,
+    playback: {
+      audioLanguage: p.audio_language,
+      subtitleMode: p.subtitle_mode,
+      subtitleLanguage: p.subtitle_language,
+      autoplayNext: p.autoplay_next,
+    },
     hasPin: p.pin_hash !== null,
     createdAt: p.created_at,
   };
@@ -84,6 +95,10 @@ export class ProfileService {
             is_kids: input.isKids ?? false,
             max_maturity_rating_id: input.maxMaturityRatingId ?? null,
             preferred_locale: input.preferredLocale ?? null,
+            audio_language: input.audioLanguage ?? null,
+            ...(input.subtitleMode ? { subtitle_mode: input.subtitleMode } : {}),
+            subtitle_language: input.subtitleLanguage ?? null,
+            ...(input.autoplayNext !== undefined ? { autoplay_next: input.autoplayNext } : {}),
             pin_hash: pinHash,
           })
           .returningAll()
@@ -120,6 +135,12 @@ export class ProfileService {
         ? { max_maturity_rating_id: input.maxMaturityRatingId }
         : {}),
       ...(input.preferredLocale !== undefined ? { preferred_locale: input.preferredLocale } : {}),
+      ...(input.audioLanguage !== undefined ? { audio_language: input.audioLanguage } : {}),
+      ...(input.subtitleMode !== undefined ? { subtitle_mode: input.subtitleMode } : {}),
+      ...(input.subtitleLanguage !== undefined
+        ? { subtitle_language: input.subtitleLanguage }
+        : {}),
+      ...(input.autoplayNext !== undefined ? { autoplay_next: input.autoplayNext } : {}),
       ...(input.pin !== undefined
         ? { pin_hash: input.pin === null ? null : await this.hasher.hash(input.pin) }
         : {}),

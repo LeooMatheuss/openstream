@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { useAdmin } from '@/components/admin-context';
+import { AudioTracksEditor, MarkersEditor } from '@/components/media-tracks';
 import {
   API_URL,
   api,
@@ -351,9 +352,13 @@ function AssetCard({
     );
   };
 
+  const where =
+    a.seasonNumber !== null && a.seasonNumber !== undefined
+      ? `T${a.seasonNumber} E${a.episodeNumber}`
+      : 'do filme';
   return (
     <Card>
-      <div className="flex flex-wrap gap-6">
+      <article aria-label={`Vídeo ${where} (${status.label})`} className="flex flex-wrap gap-6">
         {a.hasPoster && (
           <img
             src={`${API_URL}/v1/admin/media/${a.id}/poster`}
@@ -401,6 +406,25 @@ function AssetCard({
             Criado {formatDate(a.createdAt)}
             {a.readyAt && ` · pronto ${formatDate(a.readyAt)}`}
           </p>
+
+          {a.status === 'ready' && (
+            <AudioTracksEditor
+              key={`audio-${a.updatedAt}`}
+              asset={a}
+              canManage={canManage}
+              run={act}
+              busy={busy}
+            />
+          )}
+          {(a.status === 'ready' || a.status === 'queued') && (
+            <MarkersEditor
+              key={`markers-${a.updatedAt}-${a.markers.length}`}
+              asset={a}
+              canManage={canManage && a.status === 'ready'}
+              run={act}
+              busy={busy}
+            />
+          )}
 
           {a.status === 'ready' && (
             <div className="space-y-2 pt-2">
@@ -469,7 +493,32 @@ function AssetCard({
           )}
 
           {canManage && a.status !== 'processing' ? (
-            <div className="pt-2">
+            <div className="flex flex-wrap gap-3 pt-2">
+              {a.canReprocess && (
+                <Button
+                  variant="secondary"
+                  disabled={busy}
+                  onClick={() => {
+                    if (
+                      window.confirm(
+                        'Processar de novo a partir do original? Uma versão nova é gerada com todas as faixas de áudio do arquivo, as mesmas legendas e marcações, e substitui esta quando ficar pronta.',
+                      )
+                    ) {
+                      void act(
+                        () =>
+                          unwrap(
+                            api.POST('/v1/admin/media/{id}/reprocess', {
+                              params: { path: { id: a.id } },
+                            }),
+                          ),
+                        'Reprocessamento na fila.',
+                      );
+                    }
+                  }}
+                >
+                  Reprocessar
+                </Button>
+              )}
               <Button
                 variant="danger"
                 disabled={busy}
@@ -490,7 +539,7 @@ function AssetCard({
             </div>
           ) : null}
         </div>
-      </div>
+      </article>
     </Card>
   );
 }

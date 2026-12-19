@@ -47,6 +47,10 @@ export class DataExportService {
         'profiles.is_kids as isKids',
         'm.label as maxMaturityRating',
         'profiles.preferred_locale as preferredLocale',
+        'profiles.audio_language as audioLanguage',
+        'profiles.subtitle_mode as subtitleMode',
+        'profiles.subtitle_language as subtitleLanguage',
+        'profiles.autoplay_next as autoplayNext',
         'profiles.pin_hash',
         'profiles.created_at as createdAt',
       ])

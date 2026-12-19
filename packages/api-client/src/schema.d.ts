@@ -1531,6 +1531,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/admin/media/{id}/audio-tracks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Corrigir idioma, rótulo e faixa principal dos áudios (reescreve os manifestos) */
+        put: operations["MediaAdmin_updateAudioTracks"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/media/{id}/markers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Definir abertura, recapitulação e créditos (lista completa) */
+        put: operations["MediaAdmin_setMarkers"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/media/{id}/reprocess": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Processar de novo a partir do original (gera uma versão nova) */
+        post: operations["MediaAdmin_reprocess"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/reports": {
         parameters: {
             query?: never;
@@ -2174,6 +2225,21 @@ export interface components {
             deviceName: string;
             devicePlatform: string;
         };
+        PlaybackPreferencesDto: {
+            /**
+             * @description Áudio preferido (ISO 639-1); null = idioma original do título
+             * @example pt
+             */
+            audioLanguage?: string | null;
+            /**
+             * @description off: desligada; auto: liga quando o áudio não está no idioma da legenda; always: sempre
+             * @enum {string}
+             */
+            subtitleMode: "off" | "auto" | "always";
+            /** @description Idioma da legenda; null = o idioma do perfil */
+            subtitleLanguage?: string | null;
+            autoplayNext: boolean;
+        };
         ProfileDto: {
             id: string;
             name: string;
@@ -2183,6 +2249,7 @@ export interface components {
             /** @example BR-12 */
             maxMaturityRatingId?: string | null;
             preferredLocale?: string | null;
+            playback: components["schemas"]["PlaybackPreferencesDto"];
             hasPin: boolean;
             /** Format: date-time */
             createdAt: string;
@@ -2193,6 +2260,13 @@ export interface components {
             /** @description null remove o limite. */
             maxMaturityRatingId?: string | null;
             preferredLocale?: string | null;
+            /** @description null = idioma original */
+            audioLanguage?: string | null;
+            /** @enum {string} */
+            subtitleMode?: "off" | "auto" | "always";
+            /** @description null = idioma do perfil */
+            subtitleLanguage?: string | null;
+            autoplayNext?: boolean;
             /** @description PIN de 4 a 6 dígitos; null remove o PIN. */
             pin?: string | null;
             name: string;
@@ -2203,6 +2277,13 @@ export interface components {
             /** @description null remove o limite. */
             maxMaturityRatingId?: string | null;
             preferredLocale?: string | null;
+            /** @description null = idioma original */
+            audioLanguage?: string | null;
+            /** @enum {string} */
+            subtitleMode?: "off" | "auto" | "always";
+            /** @description null = idioma do perfil */
+            subtitleLanguage?: string | null;
+            autoplayNext?: boolean;
             /** @description PIN de 4 a 6 dígitos; null remove o PIN. */
             pin?: string | null;
             name?: string;
@@ -3402,6 +3483,24 @@ export interface components {
             language: string;
             label: string;
         };
+        AudioTrackDto: {
+            /** @description Ordem no manifesto (0 = primeira) */
+            position: number;
+            /**
+             * @description ISO 639-1/2, ou `und` quando o arquivo não informou
+             * @example pt
+             */
+            language: string;
+            label?: string | null;
+            channels?: number | null;
+            isDefault: boolean;
+        };
+        MarkerDto: {
+            /** @enum {string} */
+            kind: "intro" | "recap" | "credits";
+            startSeconds: number;
+            endSeconds: number;
+        };
         MediaAssetDto: {
             id: string;
             titleId: string;
@@ -3425,6 +3524,10 @@ export interface components {
             error?: string | null;
             hasPoster: boolean;
             textTracks: components["schemas"]["TextTrackDto"][];
+            audioTracks: components["schemas"]["AudioTrackDto"][];
+            markers: components["schemas"]["MarkerDto"][];
+            /** @description Pode ser reprocessado a partir do original guardado */
+            canReprocess: boolean;
             /** Format: date-time */
             createdAt: string;
             /** Format: date-time */
@@ -3460,6 +3563,26 @@ export interface components {
             episodeNumber?: number | null;
             /** @description Identificador do item no Internet Archive (já ligado ao título) */
             identifier: string;
+        };
+        AudioTrackUpdateDto: {
+            position: number;
+            /** @example ja */
+            language: string;
+            label?: string | null;
+            isDefault: boolean;
+        };
+        UpdateAudioTracksDto: {
+            tracks: components["schemas"]["AudioTrackUpdateDto"][];
+        };
+        MarkerInputDto: {
+            /** @enum {string} */
+            kind: "intro" | "recap" | "credits";
+            startSeconds: number;
+            endSeconds: number;
+        };
+        UpdateMarkersDto: {
+            /** @description Lista completa (substitui as marcações) */
+            markers: components["schemas"]["MarkerInputDto"][];
         };
         CreateReportDto: {
             titleId: string;
@@ -3717,6 +3840,32 @@ export interface components {
             label: string;
             url: string;
         };
+        PlaybackAudioTrackDto: {
+            /** @description ISO 639-1/2 ou `und` */
+            language: string;
+            label?: string | null;
+            isDefault: boolean;
+        };
+        PlaybackMarkerDto: {
+            /** @enum {string} */
+            kind: "intro" | "recap" | "credits";
+            startSeconds: number;
+            endSeconds: number;
+        };
+        PlaybackPreferencesResolvedDto: {
+            /** @description Idioma de áudio a escolher (o do perfil ou o original do título) */
+            audioLanguage?: string | null;
+            /** @enum {string} */
+            subtitleMode: "off" | "auto" | "always";
+            /** @description Idioma da legenda (o do perfil, quando não escolhido) */
+            subtitleLanguage: string;
+            autoplayNext: boolean;
+        };
+        NextEpisodeDto: {
+            seasonNumber: number;
+            episodeNumber: number;
+            name?: string | null;
+        };
         PlaybackTitleDto: {
             id: string;
             name: string;
@@ -3742,6 +3891,11 @@ export interface components {
             durationSeconds: number;
             startPositionSeconds: number;
             textTracks: components["schemas"]["PlaybackTextTrackDto"][];
+            audioTracks: components["schemas"]["PlaybackAudioTrackDto"][];
+            markers: components["schemas"]["PlaybackMarkerDto"][];
+            preferences: components["schemas"]["PlaybackPreferencesResolvedDto"];
+            /** @description Próximo episódio com vídeo (séries); null no último ou em filmes */
+            nextEpisode?: components["schemas"]["NextEpisodeDto"] | null;
             title: components["schemas"]["PlaybackTitleDto"];
             license: components["schemas"]["PlaybackLicenseDto"];
         };
@@ -6158,6 +6312,77 @@ export interface operations {
         requestBody?: never;
         responses: {
             200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaAssetDto"];
+                };
+            };
+        };
+    };
+    MediaAdmin_updateAudioTracks: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateAudioTracksDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaAssetDto"];
+                };
+            };
+        };
+    };
+    MediaAdmin_setMarkers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateMarkersDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaAssetDto"];
+                };
+            };
+        };
+    };
+    MediaAdmin_reprocess: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
                 headers: {
                     [name: string]: unknown;
                 };

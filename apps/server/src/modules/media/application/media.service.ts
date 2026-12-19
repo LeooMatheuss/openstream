@@ -286,7 +286,14 @@ export class MediaService {
         trx,
       );
     });
-    await this.storage.deletePrefix(asset.master_key);
+    // Um vídeo reprocessado divide o original com a versão anterior ou a nova.
+    const shared = await this.db
+      .selectFrom('media_assets')
+      .select('id')
+      .where('master_key', '=', asset.master_key)
+      .where('files_removed_at', 'is', null)
+      .executeTakeFirst();
+    if (!shared) await this.storage.deletePrefix(asset.master_key);
     await this.storage.deletePrefix(`packages/${assetId}/`);
   }
 
@@ -433,7 +440,7 @@ export class MediaService {
 
   private async present(assets: MediaAsset[], db: DbExecutor = this.db) {
     const ids = assets.map((a) => a.id);
-    const [tracks, parts] = ids.length
+    const [tracks, parts, audio, markers] = ids.length
       ? await Promise.all([
           db
             .selectFrom('text_tracks')
@@ -451,8 +458,20 @@ export class MediaService {
             .where('asset_id', 'in', ids)
             .groupBy('asset_id')
             .execute(),
+          db
+            .selectFrom('media_audio_tracks')
+            .select(['media_asset_id', 'position', 'language', 'label', 'channels', 'is_default'])
+            .where('media_asset_id', 'in', ids)
+            .orderBy('position')
+            .execute(),
+          db
+            .selectFrom('media_markers')
+            .select(['media_asset_id', 'kind', 'start_seconds', 'end_seconds'])
+            .where('media_asset_id', 'in', ids)
+            .orderBy('start_seconds')
+            .execute(),
         ])
-      : [[], []];
+      : [[], [], [], []];
     return assets.map((a) => {
       const uploaded = parts.find((p) => p.asset_id === a.id);
       return {
@@ -478,6 +497,23 @@ export class MediaService {
         textTracks: tracks
           .filter((t) => t.media_asset_id === a.id)
           .map((t) => ({ id: t.id, language: t.language, label: t.label })),
+        audioTracks: audio
+          .filter((t) => t.media_asset_id === a.id)
+          .map((t) => ({
+            position: t.position,
+            language: t.language,
+            label: t.label,
+            channels: t.channels,
+            isDefault: t.is_default,
+          })),
+        markers: markers
+          .filter((m) => m.media_asset_id === a.id)
+          .map((m) => ({
+            kind: m.kind,
+            startSeconds: Number(m.start_seconds),
+            endSeconds: Number(m.end_seconds),
+          })),
+        canReprocess: a.status === 'ready' && a.files_removed_at === null,
         createdAt: a.created_at,
         updatedAt: a.updated_at,
         readyAt: a.ready_at,

@@ -131,7 +131,25 @@
     "newPin": "Novo PIN (4 a 6 dígitos)",
     "save": "Salvar",
     "cancel": "Cancelar",
-    "delete": "Excluir perfil"
+    "delete": "Excluir perfil",
+    "playback": "Reprodução",
+    "audioLanguage": "Áudio",
+    "audioHint": "Usado quando o vídeo tem mais de um áudio.",
+    "originalAudio": "Idioma original",
+    "subtitles": "Legendas",
+    "subtitleModes": {
+      "auto": "Automáticas",
+      "always": "Sempre ligadas",
+      "off": "Desligadas"
+    },
+    "subtitleHints": {
+      "auto": "Ligam quando o áudio está em outro idioma.",
+      "always": "Ligam sempre que houver legenda no idioma escolhido.",
+      "off": "Você ainda pode ligar no player."
+    },
+    "subtitleLanguage": "Idioma da legenda",
+    "profileLanguage": "O idioma do perfil",
+    "autoplayNext": "Reproduzir o próximo episódio automaticamente"
   },
   "account": {
     "title": "Conta",
@@ -245,7 +263,17 @@
     "ended": "Esta reprodução foi encerrada, talvez por ter sido aberta em outra tela.",
     "unsupported": "Este navegador não consegue reproduzir o vídeo. Atualize-o ou use outro.",
     "loadFailed": "Não foi possível carregar o vídeo. Tente novamente em instantes.",
-    "shortcuts": "Atalhos: espaço ou K pausa e continua · F tela cheia · M som · ← → voltar e avançar 10 s"
+    "shortcuts": "Atalhos: espaço ou K pausa e continua · F tela cheia · M som · ← → voltar e avançar 10 s",
+    "skipIntro": "Pular abertura",
+    "skipRecap": "Pular recapitulação",
+    "nextEpisode": "Próximo episódio",
+    "nextIn": "Próximo episódio em {seconds, plural, one {# segundo} other {# segundos}}",
+    "playNow": "Assistir agora",
+    "cancel": "Cancelar",
+    "stillWatching": "Ainda está assistindo?",
+    "keepWatching": "Continuar",
+    "stopWatching": "Parar",
+    "nextLabel": "T{season} E{episode}{name, select, none {} other { · {name}}}"
   },
   "license": {
     "source": "Fonte da obra",
