@@ -26,6 +26,7 @@ describe('migrations', () => {
       Number((await query.execute(db)).rows[0]!.n);
     try {
       expect(assertMigrationResult(await migrator.migrateTo('0008_archived_media'))).toEqual([
+        'Down 0014_recommendations: Success',
         'Down 0013_player: Success',
         'Down 0012_availability: Success',
         'Down 0011_anime_sources: Success',

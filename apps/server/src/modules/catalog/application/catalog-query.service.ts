@@ -3,7 +3,11 @@ import { offerState, RECENTLY_REMOVED_DAYS } from '../domain/availability.js';
 import { Inject, Injectable } from '@nestjs/common';
 import { sql, type ExpressionBuilder, type SelectQueryBuilder } from 'kysely';
 import { KYSELY, type Db } from '../../../platform/database/database.js';
-import type { Database, TitleKind } from '../../../platform/database/schema.js';
+import type {
+  Database,
+  RecommendationReason,
+  TitleKind,
+} from '../../../platform/database/schema.js';
 import { Errors } from '../../../platform/http/problem.js';
 import type { Viewer } from '../../identity/application/viewer.service.js';
 import { imageUrl } from '../domain/images.js';
@@ -31,6 +35,15 @@ export interface HomeRow {
   /** Filtros da navegação que mostram a fileira inteira ("ver tudo"), quando há. */
   filter?: HomeRowFilter | null;
   items: TitleCard[];
+  /** Motivo de cada título nas fileiras personalizadas (ADR 0040). */
+  reasons?: RowReason[];
+}
+
+export interface RowReason {
+  titleId: string;
+  kind: RecommendationReason;
+  /** Nome do título, da pessoa, do estúdio, da franquia ou da coleção. */
+  name: string;
 }
 
 export interface HomeRowFilter {

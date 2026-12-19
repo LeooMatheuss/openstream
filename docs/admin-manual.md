@@ -46,7 +46,8 @@ filtrado (até 10 mil linhas). A partir do detalhe de um usuário,
 | `licenses.require_second_reviewer` | Quatro olhos: quem cadastra ou envia uma licença não a aprova (padrão: ligado) |
 | `playback.max_concurrent_streams`  | Reproduções simultâneas por conta (1–20, padrão 3)                             |
 
-Toda alteração é validada e auditada (`admin.setting_changed`).
+Toda alteração é validada e auditada (`admin.setting_changed`). Os pesos das recomendações
+(`recommendations.weights`) ficam na página Recomendações.
 
 ## Catálogo
 
@@ -136,6 +137,27 @@ diariamente, Internet Archive semanalmente AniList a cada 6 horas e "Onde assist
 atualizações por vez, por causa do limite de 30 consultas por minuto do AniList). "Executar agora" enfileira uma execução extra (cada tipo no
 máximo uma vez por minuto). A página mostra a fila, as execuções recentes com estatísticas e as falhas
 com a mensagem de erro. Sem `TMDB_API_TOKEN`, as sincronizações do TMDB ficam desligadas; com `ANILIST_ENABLED=false`, a do AniList.
+
+## Recomendações
+
+A página **Recomendações** ([ADR 0040](adr/0040-recomendacoes-v2.md)) mostra só totais: perfis com
+recomendações, aguardando recálculo e com consentimento para usar a navegação, quantos títulos do
+catálogo são recomendados e de que fileira da home começaram as reproduções dos últimos 30 dias. As
+recomendações de um perfil específico nunca aparecem no painel.
+
+Com a permissão `recommendations.manage` (função Administrador):
+
+- **Pesos**: sinais do perfil (−10 a 10; negativo afasta títulos parecidos), características em comum
+  (0 a 5), meia-vida dos sinais, bônus e prazo de novidade e o máximo de títulos do mesmo grupo por
+  fileira. "Voltar ao padrão" preenche os valores do ADR. Gravar fica na auditoria
+  (`recommendations.weights_changed`) e agenda o recálculo de todos os perfis ativos.
+- **Títulos fora das recomendações**: some das fileiras pessoais de todos os perfis na hora (continua no
+  catálogo e na busca). Ficam na auditoria a exclusão e a volta.
+- **Recalcular agora**: o worker refaz as recomendações dos perfis ativos (também roda toda noite e
+  cerca de um minuto depois de cada sinal novo).
+- **Dados para treino**: arquivo JSON Lines anonimizado (só perfis que consentiram, código que muda a
+  cada exportação, semana em vez de data, títulos com 5 perfis ou mais). Cada exportação fica na
+  auditoria (`recommendations.training_exported`).
 
 ## Licenças
 

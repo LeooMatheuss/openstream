@@ -25,9 +25,12 @@ const SITE_NAMES: Record<string, string> = { youtube: 'YouTube', vimeo: 'Vimeo' 
 export function Trailers({
   videos,
   backdropUrl,
+  onPlay,
 }: {
   videos: Video[];
   backdropUrl?: string | null;
+  /** Chamado quando a pessoa abre um trailer (sinal de navegação, com consentimento). */
+  onPlay?: () => void;
 }) {
   const t = useTranslations('trailer');
   const [selected, setSelected] = useState(0);
@@ -55,7 +58,10 @@ export function Trailers({
         ) : (
           <button
             type="button"
-            onClick={() => setPlaying(true)}
+            onClick={() => {
+              setPlaying(true);
+              onPlay?.();
+            }}
             className="group absolute inset-0 flex flex-col items-center justify-center gap-3 p-4 text-center"
           >
             {backdropUrl && (

@@ -42,6 +42,8 @@ export default defineConfig({
       url: 'http://localhost:4000/health/ready',
       reuseExistingServer: reuse,
       cwd: '../..',
+      // Recálculo das recomendações poucos segundos depois de um sinal (ADR 0040; padrão 60 s).
+      env: { RECOMMENDATIONS_REFRESH_DELAY_SECONDS: '2' },
     },
     {
       // Worker: processa a outbox (e-mails, índice de busca) e a fila de tarefas. Expõe apenas a saúde.
@@ -52,6 +54,7 @@ export default defineConfig({
       // No CI, os logs do worker (outbox, e-mails, fila) vão para a saída do job: um e-mail que não
       // chega fica diagnosticável.
       stdout: process.env.CI ? 'pipe' : 'ignore',
+      env: { RECOMMENDATIONS_REFRESH_DELAY_SECONDS: '2' },
     },
     {
       command: 'pnpm --dir apps/web start',

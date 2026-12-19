@@ -51,6 +51,8 @@ export class DataExportService {
         'profiles.subtitle_mode as subtitleMode',
         'profiles.subtitle_language as subtitleLanguage',
         'profiles.autoplay_next as autoplayNext',
+        'profiles.browse_signals_enabled as browseSignals',
+        'profiles.browse_signals_consent_at as browseSignalsConsentAt',
         'profiles.pin_hash',
         'profiles.created_at as createdAt',
       ])
@@ -60,49 +62,87 @@ export class DataExportService {
 
     const profiles = [];
     for (const { id, pin_hash, ...profile } of profileRows) {
-      const [progress, myList, ratings, searches] = await Promise.all([
-        db
-          .selectFrom('playback_progress as p')
-          .innerJoin('titles as t', 't.id', 'p.title_id')
-          .select([
-            't.original_title as title',
-            'p.season_number as season',
-            'p.episode_number as episode',
-            'p.position_seconds as positionSeconds',
-            'p.duration_seconds as durationSeconds',
-            'p.completed',
-            'p.updated_at as updatedAt',
-          ])
-          .where('p.profile_id', '=', id)
-          .orderBy('p.updated_at', 'desc')
-          .execute(),
-        db
-          .selectFrom('profile_list_items as l')
-          .innerJoin('titles as t', 't.id', 'l.title_id')
-          .select(['t.original_title as title', 'l.added_at as addedAt'])
-          .where('l.profile_id', '=', id)
-          .orderBy('l.added_at', 'desc')
-          .execute(),
-        db
-          .selectFrom('title_ratings as r')
-          .innerJoin('titles as t', 't.id', 'r.title_id')
-          .select(['t.original_title as title', 'r.rating', 'r.updated_at as updatedAt'])
-          .where('r.profile_id', '=', id)
-          .execute(),
-        db
-          .selectFrom('search_history')
-          .select(['query', 'searched_at as searchedAt'])
-          .where('profile_id', '=', id)
-          .orderBy('searched_at', 'desc')
-          .execute(),
-      ]);
+      const [progress, myList, ratings, searches, browsingSignals, notInterested, recommendations] =
+        await Promise.all([
+          db
+            .selectFrom('playback_progress as p')
+            .innerJoin('titles as t', 't.id', 'p.title_id')
+            .select([
+              't.original_title as title',
+              'p.season_number as season',
+              'p.episode_number as episode',
+              'p.position_seconds as positionSeconds',
+              'p.duration_seconds as durationSeconds',
+              'p.completed',
+              'p.updated_at as updatedAt',
+            ])
+            .where('p.profile_id', '=', id)
+            .orderBy('p.updated_at', 'desc')
+            .execute(),
+          db
+            .selectFrom('profile_list_items as l')
+            .innerJoin('titles as t', 't.id', 'l.title_id')
+            .select(['t.original_title as title', 'l.added_at as addedAt'])
+            .where('l.profile_id', '=', id)
+            .orderBy('l.added_at', 'desc')
+            .execute(),
+          db
+            .selectFrom('title_ratings as r')
+            .innerJoin('titles as t', 't.id', 'r.title_id')
+            .select(['t.original_title as title', 'r.rating', 'r.updated_at as updatedAt'])
+            .where('r.profile_id', '=', id)
+            .execute(),
+          db
+            .selectFrom('search_history')
+            .select(['query', 'searched_at as searchedAt'])
+            .where('profile_id', '=', id)
+            .orderBy('searched_at', 'desc')
+            .execute(),
+          db
+            .selectFrom('profile_browse_signals as b')
+            .innerJoin('titles as t', 't.id', 'b.title_id')
+            .select([
+              't.original_title as title',
+              'b.kind',
+              'b.day',
+              'b.count',
+              'b.last_at as lastAt',
+            ])
+            .where('b.profile_id', '=', id)
+            .orderBy('b.last_at', 'desc')
+            .execute(),
+          db
+            .selectFrom('profile_not_interested as n')
+            .innerJoin('titles as t', 't.id', 'n.title_id')
+            .select(['t.original_title as title', 'n.created_at as createdAt'])
+            .where('n.profile_id', '=', id)
+            .execute(),
+          db
+            .selectFrom('profile_recommendations as r')
+            .innerJoin('titles as t', 't.id', 'r.title_id')
+            .select([
+              't.original_title as title',
+              'r.rank',
+              'r.reason_kind as reason',
+              'r.computed_at as computedAt',
+            ])
+            .where('r.profile_id', '=', id)
+            .orderBy('r.rank')
+            .execute(),
+        ]);
       profiles.push({
         ...profile,
         hasPin: pin_hash !== null,
         progress,
         myList,
-        ratings: ratings.map((r) => ({ ...r, rating: r.rating > 0 ? 'gostei' : 'não gostei' })),
+        ratings: ratings.map((r) => ({
+          ...r,
+          rating: r.rating >= 2 ? 'amei' : r.rating > 0 ? 'gostei' : 'não gostei',
+        })),
         searches,
+        browsingSignals,
+        notInterested,
+        recommendations,
       });
     }
 

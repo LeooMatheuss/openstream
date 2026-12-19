@@ -36,6 +36,30 @@ export class TitleCardDto {
   free: boolean;
 }
 
+export const RECOMMENDATION_REASONS = [
+  'loved',
+  'liked',
+  'watched',
+  'listed',
+  'viewed',
+  'person',
+  'studio',
+  'franchise',
+  'collection',
+] as const;
+
+export class RowReasonDto {
+  @ApiProperty() titleId: string;
+  @ApiProperty({
+    enum: RECOMMENDATION_REASONS,
+    description:
+      'loved/liked/watched/listed/viewed: por causa de um título do perfil; person/studio/franchise/collection: pelo que têm em comum',
+  })
+  kind: (typeof RECOMMENDATION_REASONS)[number];
+  @ApiProperty({ description: 'Nome do título, pessoa, estúdio, franquia ou coleção' })
+  name: string;
+}
+
 export class HomeRowDto {
   @ApiProperty() key: string;
   @ApiProperty() title: string;
@@ -53,6 +77,11 @@ export class HomeRowDto {
   })
   filter?: HomeRowFilterDto | null;
   @ApiProperty({ type: [TitleCardDto] }) items: TitleCardDto[];
+  @ApiPropertyOptional({
+    type: [RowReasonDto],
+    description: 'Por que cada título foi recomendado (fileiras personalizadas).',
+  })
+  reasons?: RowReasonDto[];
 }
 
 export class HomeRowFilterDto {

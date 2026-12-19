@@ -47,6 +47,7 @@ curl http://127.0.0.1:4100/health/live        # worker
 | `CATALOG_REGION`, `CATALOG_LANGUAGE`                               | não         | Padrão `BR` e `pt-BR`                                      |
 | `CATALOG_TMDB_LIST_PAGES`, `CATALOG_IA_MAX_ITEMS`                  | não         | Volume de cada sincronização                               |
 | `CATALOG_OFFER_CHECKS_PER_RUN`                                     | não         | Ofertas reverificadas por hora (padrão 300)                |
+| `RECOMMENDATIONS_REFRESH_DELAY_SECONDS`                            | não         | Espera até recalcular as recomendações (padrão 60 s)       |
 | `CATALOG_USER_AGENT`                                               | não         | Identificação nas chamadas às fontes                       |
 | `S3_ENDPOINT`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`          | sim         | Armazenamento S3 compatível (segredo ≥ 16 caracteres)      |
 | `S3_BUCKET`, `S3_REGION`, `S3_FORCE_PATH_STYLE`                    | não         | Padrão `openstream`, `us-east-1`, `true`                   |

@@ -51,6 +51,12 @@ export interface ProfilesTable {
   /** Idioma da legenda; `null` = o idioma do perfil. */
   subtitle_language: string | null;
   autoplay_next: Generated<boolean>;
+  /** Consentimento para usar a navegação nas recomendações (ADR 0040); nunca em perfil infantil. */
+  browse_signals_enabled: Generated<boolean>;
+  browse_signals_consent_at: Date | null;
+  /** Marcado quando um sinal muda; o worker recalcula e limpa. */
+  recs_stale_at: Date | null;
+  recs_computed_at: Date | null;
   created_at: CreatedAt;
   updated_at: Generated<Date>;
 }
@@ -480,6 +486,50 @@ export interface MediaUploadPartsTable {
 }
 
 export type SubtitleMode = 'off' | 'auto' | 'always';
+export type BrowseSignalKind = 'view' | 'trailer' | 'search_click';
+export type RecommendationReason =
+  | 'loved'
+  | 'liked'
+  | 'watched'
+  | 'listed'
+  | 'viewed'
+  | 'person'
+  | 'studio'
+  | 'franchise'
+  | 'collection';
+
+export interface ProfileBrowseSignalsTable {
+  profile_id: string;
+  title_id: string;
+  kind: BrowseSignalKind;
+  day: ColumnType<string, string | undefined, string>;
+  count: Generated<number>;
+  last_at: Generated<Date>;
+}
+
+export interface ProfileNotInterestedTable {
+  profile_id: string;
+  title_id: string;
+  created_at: CreatedAt;
+}
+
+export interface ProfileRecommendationsTable {
+  profile_id: string;
+  title_id: string;
+  rank: number;
+  score: number;
+  is_new: Generated<boolean>;
+  reason_kind: RecommendationReason | null;
+  reason_ref: string | null;
+  computed_at: Generated<Date>;
+}
+
+export interface RecommendationExclusionsTable {
+  title_id: string;
+  reason: string | null;
+  created_by: string | null;
+  created_at: CreatedAt;
+}
 export type MediaMarkerKind = 'intro' | 'recap' | 'credits';
 
 /** Faixas de áudio do vídeo empacotado, na ordem em que estão no manifesto (ADR 0039). */
@@ -535,6 +585,8 @@ export interface PlaybackSessionsTable {
   bitrate_kbps: number | null;
   height: number | null;
   error_code: string | null;
+  /** Fileira da home de onde a reprodução começou (só para totais agregados; ADR 0040). */
+  origin: string | null;
 }
 
 export interface PlaybackProgressTable {
@@ -560,7 +612,7 @@ export interface ProfileListItemsTable {
 export interface TitleRatingsTable {
   profile_id: string;
   title_id: string;
-  /** 1 = gostei, -1 = não gostei. */
+  /** 2 = amei, 1 = gostei, -1 = não gostei. */
   rating: number;
   updated_at: Generated<Date>;
 }
@@ -811,6 +863,10 @@ export interface Database {
   playback_daily_stats: PlaybackDailyStatsTable;
   daily_activity: DailyActivityTable;
   title_ratings: TitleRatingsTable;
+  profile_browse_signals: ProfileBrowseSignalsTable;
+  profile_not_interested: ProfileNotInterestedTable;
+  profile_recommendations: ProfileRecommendationsTable;
+  recommendation_exclusions: RecommendationExclusionsTable;
   search_history: SearchHistoryTable;
   demo_records: DemoRecordsTable;
   collections: CollectionsTable;

@@ -19,6 +19,8 @@ export interface ProfileInput {
   subtitleMode?: SubtitleMode;
   subtitleLanguage?: string | null;
   autoplayNext?: boolean;
+  /** Consentimento para usar a navegação nas recomendações (ADR 0040); nunca em perfil infantil. */
+  browseSignals?: boolean;
   /** String de 4 a 6 dígitos para definir; null para remover. */
   pin?: string | null;
 }
@@ -39,6 +41,7 @@ export function toProfileView(p: Profile) {
       subtitleLanguage: p.subtitle_language,
       autoplayNext: p.autoplay_next,
     },
+    browseSignals: p.browse_signals_enabled,
     hasPin: p.pin_hash !== null,
     createdAt: p.created_at,
   };
@@ -69,6 +72,7 @@ export class ProfileService {
 
   async create(userId: string, input: ProfileInput & { name: string }, meta: RequestMeta) {
     this.assertKidsRule(input);
+    this.assertBrowseRule(input.isKids ?? false, input.browseSignals);
     const pinHash = input.pin ? await this.hasher.hash(input.pin) : null;
     return this.withNameGuard(() =>
       this.db.transaction().execute(async (trx) => {
@@ -99,6 +103,9 @@ export class ProfileService {
             ...(input.subtitleMode ? { subtitle_mode: input.subtitleMode } : {}),
             subtitle_language: input.subtitleLanguage ?? null,
             ...(input.autoplayNext !== undefined ? { autoplay_next: input.autoplayNext } : {}),
+            ...(input.browseSignals
+              ? { browse_signals_enabled: true, browse_signals_consent_at: new Date() }
+              : {}),
             pin_hash: pinHash,
           })
           .returningAll()
@@ -113,6 +120,18 @@ export class ProfileService {
           },
           trx,
         );
+        if (input.browseSignals) {
+          await this.audit.record(
+            {
+              actorUserId: userId,
+              action: 'profile.browse_signals_enabled',
+              entityType: 'profile',
+              entityId: profile.id,
+              meta,
+            },
+            trx,
+          );
+        }
         return toProfileView(profile);
       }),
     );
@@ -127,7 +146,25 @@ export class ProfileService {
           ? input.maxMaturityRatingId
           : current.max_maturity_rating_id,
     });
+    const isKids = input.isKids ?? current.is_kids;
+    this.assertBrowseRule(isKids, input.browseSignals);
+    // Virar perfil infantil retira o consentimento (e apaga os sinais, abaixo).
+    const browse = isKids ? false : (input.browseSignals ?? current.browse_signals_enabled);
+    const browseChanged = browse !== current.browse_signals_enabled;
+    // Mudanças que alteram o que pode ser recomendado: recalcula na próxima home.
+    const recsChanged =
+      browseChanged ||
+      (input.isKids !== undefined && input.isKids !== current.is_kids) ||
+      (input.maxMaturityRatingId !== undefined &&
+        input.maxMaturityRatingId !== current.max_maturity_rating_id);
     const changes = {
+      ...(browseChanged
+        ? {
+            browse_signals_enabled: browse,
+            browse_signals_consent_at: browse ? new Date() : null,
+          }
+        : {}),
+      ...(recsChanged ? { recs_computed_at: null } : {}),
       ...(input.name !== undefined ? { name: input.name.trim() } : {}),
       ...(input.avatar !== undefined ? { avatar: input.avatar } : {}),
       ...(input.isKids !== undefined ? { is_kids: input.isKids } : {}),
@@ -168,6 +205,25 @@ export class ProfileService {
           },
           trx,
         );
+        if (browseChanged) {
+          // Revogar apaga na hora os sinais de navegação guardados.
+          if (!browse) {
+            await trx
+              .deleteFrom('profile_browse_signals')
+              .where('profile_id', '=', profileId)
+              .execute();
+          }
+          await this.audit.record(
+            {
+              actorUserId: userId,
+              action: browse ? 'profile.browse_signals_enabled' : 'profile.browse_signals_disabled',
+              entityType: 'profile',
+              entityId: profileId,
+              meta,
+            },
+            trx,
+          );
+        }
         return toProfileView(profile);
       }),
     );
@@ -245,6 +301,15 @@ export class ProfileService {
       .executeTakeFirst();
     if (!profile) throw Errors.notFound('Perfil não encontrado.');
     return profile;
+  }
+
+  private assertBrowseRule(isKids: boolean, browseSignals: boolean | undefined) {
+    if (isKids && browseSignals) {
+      throw Errors.badRequest(
+        'KIDS_PROFILE_NO_BROWSE_SIGNALS',
+        'Perfis infantis não usam sinais de navegação nas recomendações.',
+      );
+    }
   }
 
   private assertKidsRule(input: Pick<ProfileInput, 'isKids' | 'maxMaturityRatingId'>) {

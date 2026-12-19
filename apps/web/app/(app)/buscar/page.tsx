@@ -7,6 +7,7 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useCallback, useEffect, useState, type FormEvent } from 'react';
 import { TitleGrid } from '@/components/title-card';
 import { api } from '@/lib/api';
+import { sendSignal } from '@/lib/recommendations';
 import { BrowseFilterBar } from '@/components/browse-filters';
 import { browseParams, readBrowseFilters, searchQuery, type BrowseFilters } from '@/lib/browse';
 import { useCatalog } from '@/lib/use-catalog';
@@ -171,7 +172,12 @@ function Search() {
           {result.data.total === 0 ? t('none') : t('count', { count: result.data.total })}
         </p>
       )}
-      {items.length > 0 && <TitleGrid items={items} />}
+      {items.length > 0 && (
+        <TitleGrid
+          items={items}
+          onOpen={applied.q ? (item) => sendSignal(item.id, 'search_click') : undefined}
+        />
+      )}
       {result.status === 'loading' && <Spinner />}
       {result.status === 'ready' && page < result.data.totalPages && (
         <div className="flex justify-center">

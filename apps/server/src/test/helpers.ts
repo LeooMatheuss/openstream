@@ -104,6 +104,7 @@ export async function resetState(ctx: TestContext): Promise<void> {
       WHEN 'profiles.max_per_account' THEN '5'::jsonb
       WHEN 'licenses.require_second_reviewer' THEN 'true'::jsonb
       WHEN 'playback.max_concurrent_streams' THEN '3'::jsonb
+      WHEN 'recommendations.weights' THEN '{}'::jsonb
     END, updated_by = NULL
   `.execute(ctx.db);
   await ctx.redis.flushdb();

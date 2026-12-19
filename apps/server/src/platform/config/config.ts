@@ -75,6 +75,8 @@ export const configSchema = z.object({
   CATALOG_IA_MAX_ITEMS: z.coerce.number().int().min(1).max(10_000).default(300),
   /** Títulos com "onde assistir" reverificado no TMDB por hora (ADR 0038). */
   CATALOG_OFFER_CHECKS_PER_RUN: z.coerce.number().int().min(1).max(5_000).default(300),
+  /** Espera entre um sinal novo do perfil e o recálculo das recomendações (ADR 0040). */
+  RECOMMENDATIONS_REFRESH_DELAY_SECONDS: z.coerce.number().int().min(0).max(3_600).default(60),
   /** Armazenamento de objetos S3 (vídeos originais, pacotes de streaming e documentos de licença). */
   S3_ENDPOINT: z.url(),
   S3_REGION: z.string().min(1).default('us-east-1'),

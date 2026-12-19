@@ -1,10 +1,13 @@
 import { Inject, Injectable } from '@nestjs/common';
+import { sql } from 'kysely';
 import { KYSELY, type Db } from '../../../platform/database/database.js';
+import type { BrowseSignalKind } from '../../../platform/database/schema.js';
 import { Errors } from '../../../platform/http/problem.js';
 import type { Viewer } from '../../identity/application/viewer.service.js';
 import { CatalogQueryService } from '../../catalog/application/catalog-query.service.js';
 import { PlaybackAvailability } from '../../playback/application/playback-availability.service.js';
 import { cleanSearch, normalizeSearch } from '../domain/search-text.js';
+import { RecommendationService } from './recommendations.service.js';
 
 export const LIST_LIMIT = 500;
 export const SEARCH_HISTORY_SIZE = 20;
@@ -12,7 +15,9 @@ const CONTINUE_SIZE = 20;
 /** Abaixo disso não vale "continuar": começa do início (mesma regra da retomada no player). */
 const MIN_RESUME_SECONDS = 30;
 
-export type Rating = 'like' | 'dislike';
+export type Rating = 'love' | 'like' | 'dislike';
+const RATING_VALUES: Record<Rating, number> = { love: 2, like: 1, dislike: -1 };
+const ratingOf = (value: number): Rating => (value >= 2 ? 'love' : value > 0 ? 'like' : 'dislike');
 
 export interface ContinueEntry {
   titleId: string;
@@ -34,7 +39,13 @@ export class PersonalService {
     @Inject(KYSELY) private readonly db: Db,
     private readonly catalog: CatalogQueryService,
     private readonly playback: PlaybackAvailability,
+    private readonly recommendations: RecommendationService,
   ) {}
+
+  /** Todo sinal que muda as recomendações agenda o recálculo do perfil. */
+  private changed(viewer: Viewer) {
+    return this.recommendations.markStale(viewer.profileId);
+  }
 
   private async assertVisible(viewer: Viewer, titleId: string) {
     const [card] = await this.catalog.cardsFor(viewer, [titleId]);
@@ -69,6 +80,7 @@ export class PersonalService {
       .values({ profile_id: viewer.profileId, title_id: titleId })
       .onConflict((oc) => oc.columns(['profile_id', 'title_id']).doNothing())
       .execute();
+    await this.changed(viewer);
   }
 
   async removeFromList(viewer: Viewer, titleId: string) {
@@ -77,13 +89,14 @@ export class PersonalService {
       .where('profile_id', '=', viewer.profileId)
       .where('title_id', '=', titleId)
       .execute();
+    await this.changed(viewer);
   }
 
   // ---------- Avaliações ----------
 
   async rate(viewer: Viewer, titleId: string, rating: Rating) {
     await this.assertVisible(viewer, titleId);
-    const value = rating === 'like' ? 1 : -1;
+    const value = RATING_VALUES[rating];
     await this.db
       .insertInto('title_ratings')
       .values({ profile_id: viewer.profileId, title_id: titleId, rating: value })
@@ -93,6 +106,7 @@ export class PersonalService {
           .doUpdateSet({ rating: value, updated_at: new Date() }),
       )
       .execute();
+    await this.changed(viewer);
   }
 
   async clearRating(viewer: Viewer, titleId: string) {
@@ -101,11 +115,65 @@ export class PersonalService {
       .where('profile_id', '=', viewer.profileId)
       .where('title_id', '=', titleId)
       .execute();
+    await this.changed(viewer);
   }
 
-  /** Estado do título para o perfil: na lista? avaliado? */
+  // ---------- "Não me interessa" ----------
+
+  /** Tira o título das recomendações do perfil, sem contar como "não gostei". */
+  async markNotInterested(viewer: Viewer, titleId: string) {
+    await this.assertVisible(viewer, titleId);
+    await this.db
+      .insertInto('profile_not_interested')
+      .values({ profile_id: viewer.profileId, title_id: titleId })
+      .onConflict((oc) => oc.columns(['profile_id', 'title_id']).doNothing())
+      .execute();
+    await this.changed(viewer);
+  }
+
+  async clearNotInterested(viewer: Viewer, titleId: string) {
+    await this.db
+      .deleteFrom('profile_not_interested')
+      .where('profile_id', '=', viewer.profileId)
+      .where('title_id', '=', titleId)
+      .execute();
+    await this.changed(viewer);
+  }
+
+  // ---------- Sinais de navegação (com consentimento) ----------
+
+  /**
+   * Guarda que o perfil abriu a página, o trailer ou um resultado de busca de um título. Sem o
+   * consentimento do perfil (ou em perfil infantil), não guarda nada. Um registro por título, tipo e
+   * dia, com contagem; ficam 90 dias.
+   */
+  async recordBrowseSignal(viewer: Viewer, titleId: string, kind: BrowseSignalKind) {
+    const profile = await this.db
+      .selectFrom('profiles')
+      .select(['browse_signals_enabled', 'is_kids'])
+      .where('id', '=', viewer.profileId)
+      .executeTakeFirst();
+    if (!profile?.browse_signals_enabled || profile.is_kids) return { recorded: false };
+    await this.assertVisible(viewer, titleId);
+    const row = await this.db
+      .insertInto('profile_browse_signals')
+      .values({ profile_id: viewer.profileId, title_id: titleId, kind })
+      .onConflict((oc) =>
+        oc.columns(['profile_id', 'title_id', 'kind', 'day']).doUpdateSet({
+          count: sql<number>`least(profile_browse_signals.count + 1, 100)`,
+          last_at: new Date(),
+        }),
+      )
+      .returning(sql<boolean>`xmax = 0`.as('inserted'))
+      .executeTakeFirstOrThrow();
+    // Só o primeiro sinal do dia muda as recomendações (os seguintes só contam).
+    if (row.inserted) await this.changed(viewer);
+    return { recorded: true };
+  }
+
+  /** Estado do título para o perfil: na lista? avaliado? "não me interessa"? */
   async titleState(viewer: Viewer, titleId: string) {
-    const [listed, rated] = await Promise.all([
+    const [listed, rated, notInterested] = await Promise.all([
       this.db
         .selectFrom('profile_list_items')
         .select('title_id')
@@ -118,9 +186,15 @@ export class PersonalService {
         .where('profile_id', '=', viewer.profileId)
         .where('title_id', '=', titleId)
         .executeTakeFirst(),
+      this.db
+        .selectFrom('profile_not_interested')
+        .select('title_id')
+        .where('profile_id', '=', viewer.profileId)
+        .where('title_id', '=', titleId)
+        .executeTakeFirst(),
     ]);
-    const rating: Rating | null = rated ? (rated.rating > 0 ? 'like' : 'dislike') : null;
-    return { inMyList: Boolean(listed), rating };
+    const rating: Rating | null = rated ? ratingOf(rated.rating) : null;
+    return { inMyList: Boolean(listed), rating, notInterested: Boolean(notInterested) };
   }
 
   // ---------- Histórico ----------
@@ -195,6 +269,7 @@ export class PersonalService {
       .where('profile_id', '=', viewer.profileId)
       .executeTakeFirst();
     if (!result.numDeletedRows) throw Errors.notFound('Item do histórico não encontrado.');
+    await this.changed(viewer);
   }
 
   async clearHistory(viewer: Viewer) {
@@ -202,6 +277,7 @@ export class PersonalService {
       .deleteFrom('playback_progress')
       .where('profile_id', '=', viewer.profileId)
       .execute();
+    await this.changed(viewer);
   }
 
   // ---------- Continuar assistindo ----------

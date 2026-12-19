@@ -9,6 +9,7 @@ import { api, safeNext } from '@/lib/api';
 import { useErrorMessage } from '@/lib/use-error-message';
 import { useApplyLocale, writeLocaleCookie } from '@/lib/use-locale-switch';
 import { selectedProfile } from '@/lib/profile';
+import { browseConsent } from '@/lib/recommendations';
 
 type Profile = Schemas['ProfileDto'];
 type Rating = Schemas['MaturityRatingDto'];
@@ -58,6 +59,7 @@ export default function ProfilesPage() {
       }),
     );
     selectedProfile.set(profile.id);
+    browseConsent.set(profile.browseSignals);
     // A interface passa a usar o idioma do perfil (ou o da conta); a navegação abaixo recarrega.
     writeLocaleCookie(profile.preferredLocale ?? accountLocale);
     const next = new URLSearchParams(window.location.search).get('next');

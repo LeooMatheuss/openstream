@@ -118,6 +118,15 @@ test('continuar assistindo, minha lista, avaliação, recomendações, históric
     continueRow.getByRole('link', { name: new RegExp(`Continuar ${TITLE}`) }),
   ).toBeVisible();
 
+  // Retomar pela fileira: a sessão leva a origem, que o painel mostra só em totais (ADR 0040).
+  await continueRow.getByRole('link', { name: new RegExp(`Continuar ${TITLE}`) }).click();
+  await expect(page.getByTestId('player')).toBeVisible();
+  const overview = await (await ana.page.request.get(`${API}/v1/admin/recommendations`)).json();
+  expect(overview.origins).toEqual(
+    expect.arrayContaining([expect.objectContaining({ origin: 'continue' })]),
+  );
+  await page.goto(`${APP}/navegar`);
+
   // Minha lista e "Gostei" pela página do título.
   await page.goto(`${APP}/titulo/${titleId}`);
   await page.getByRole('button', { name: '+ Minha lista' }).click();
@@ -137,11 +146,17 @@ test('continuar assistindo, minha lista, avaliação, recomendações, históric
   await expect(page.getByRole('heading', { name: 'Minha lista', level: 1 })).toBeVisible();
   await expect(page.getByRole('link', { name: new RegExp(TITLE) })).toBeVisible();
 
-  // Recomendações: mesmo elenco/gênero, sem repetir o que já foi visto.
+  // Recomendações: mesmo elenco, com o motivo no cartão, sem repetir o que já foi visto nem um
+  // título entre as fileiras pessoais (ADR 0040). Os sinais novos, sem nada guardado ainda, são
+  // calculados na hora.
   await page.goto(`${APP}/navegar`);
+  const recommended = page.getByRole('region', { name: 'Recomendados para você' });
+  const garden = recommended.getByRole('link', { name: 'Aventura no Jardim (2024)' });
+  await expect(garden).toBeVisible();
+  await expect(garden.getByText('Com Atriz Fictícia')).toBeVisible();
+  await expect(recommended.getByRole('link', { name: new RegExp(TITLE) })).toHaveCount(0);
   const because = page.getByRole('region', { name: `Porque você assistiu ${TITLE}` });
-  await expect(because.getByRole('link', { name: 'Aventura no Jardim (2024)' })).toBeVisible();
-  await expect(because.getByRole('link', { name: new RegExp(TITLE) })).toHaveCount(0);
+  await expect(because.getByRole('link', { name: 'Aventura no Jardim (2024)' })).toHaveCount(0);
   await expect(page.getByRole('region', { name: 'Minha lista' })).toBeVisible();
 
   // Buscas recentes do perfil.

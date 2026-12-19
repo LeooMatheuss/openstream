@@ -61,9 +61,9 @@ Legenda: ✅ pronto · 🟡 parcial · ⬜ falta · ❌ sai do escopo
 | Home: continuar, minha lista, recomendados, por gênero, grátis                                                  | ✅     |                                                                                               |
 | Home: lançamentos, mais assistidos, animes da temporada, por provedor, ano, país                                | ✅     | Fase P3; "mais assistidos" só com 5 perfis ou mais                                            |
 | Recomendações por conteúdo                                                                                      | ✅     | ADR 0018                                                                                      |
-| Recomendações v2 (navegação, diversidade, novidades, sinais para ML)                                            | ⬜     | Fase P5                                                                                       |
+| Recomendações v2 (navegação, diversidade, novidades, sinais para ML)                                            | ✅     | Fase P5 (ADR 0040)                                                                            |
 | Painel: usuários, catálogo, licenças, mídia, sincronização, integrações, auditoria, estatísticas, monitoramento | ✅     | Fase 6                                                                                        |
-| Painel: animes, franquias, provedores, recomendações, marcações de abertura                                     | 🟡     | Curadoria de anime, tags, relações e franquias na P1; o resto nas P2–P5                       |
+| Painel: animes, franquias, provedores, recomendações, marcações de abertura                                     | ✅     | Curadoria na P1, animes na P2, provedores na P3, marcações na P4, recomendações na P5         |
 | OWASP, CSRF, SSRF, rate limit, Argon2id, auditoria, CSP, DAST, LGPD, retenção                                   | ✅     |                                                                                               |
 | Docker Compose, backup, OpenTelemetry, k6                                                                       | ✅     | Fase 8                                                                                        |
 | Prometheus e Grafana                                                                                            | 🟡     | Grafana via otel-lgtm; falta `/metrics` e painéis (Fase P6)                                   |
@@ -287,7 +287,7 @@ integração e E2E, ADRs, e só é dada como pronta com a cadeia inteira verific
 | **P2 (12)** | Animes                      | **Concluída.** Cliente AniList, correspondência TMDB↔AniList↔MAL (Wikidata, busca com revisão, continuações), temporadas de lançamento, estúdios, vozes japonesas e brasileiras, demografia e temas; página Animes no painel com revisão e obras que faltam (ADR 0037). O cliente do Kitsu foi para a P3                                              | P1         |
 | **P3 (13)** | Disponibilidade e navegação | **Concluída** (ADR 0038). Estados de disponibilidade, `checked_at`, histórico, reverificação (links do Kitsu descartados: sem região e parados desde 2018); filtros por provedor, país, idioma, ano, tipo; menus Filmes, Séries, Animes, Documentários, Gêneros; home com lançamentos, mais assistidos, animes da temporada, por provedor, ano e país | P1, P2     |
 | **P4 (14)** | Player avançado             | **Concluída** (ADR 0039). Várias faixas de áudio no pipeline; preferências de áudio e legenda por perfil; próximo episódio com contagem; marcações de abertura, recapitulação e créditos (painel) e botões de pular                                                                                                                                   | —          |
-| **P5 (15)** | Recomendações v2            | Sinais de navegação (consentidos, LGPD), avaliações, novidades, diversidade (sem repetir), `profile_recommendations` pré-calculadas com motivo, exportação de dados de treino anonimizados para ML futuro; ajustes no painel                                                                                                                          | P3         |
+| **P5 (15)** | Recomendações v2            | **Concluída** (ADR 0040). Sinais de navegação (consentidos, LGPD), avaliações, novidades, diversidade (sem repetir), `profile_recommendations` pré-calculadas com motivo, exportação de dados de treino anonimizados para ML futuro; ajustes no painel                                                                                                | P3         |
 | **P6 (16)** | Operação e publicação       | `/metrics` Prometheus e painéis Grafana, revisão de README, guias, política de conteúdo e privacidade; revisão de segurança e DAST; demonstração com animes e séries abertos                                                                                                                                                                          | P0–P5      |
 
 Fase da especificação → onde está: 1 e 2 → Fase 1 ✅ · 3 → Fase 2 ✅ + P1/P2 · 4 → Fase 2 ✅ + P2 ·
@@ -304,5 +304,7 @@ temporadas do AniList ficaram ligadas às temporadas do título do TMDB, sem cri
 revisão das sugestões do AniList ficou na página **Animes** do painel, e não como um filtro de fonte na
 revisão do acervo. A P3 ([ADR 0038](../adr/0038-disponibilidade-e-navegacao.md)) também está concluída: o
 cliente do Kitsu não foi feito, porque os links de streaming dele não têm região e estão parados desde 2018. A P4 ([ADR 0039](../adr/0039-player-avancado.md)) também está concluída, com
-marcações manuais no painel (sem detecção automática de abertura). Próximo: detalhar a Fase P5 e
-apresentar o plano dela antes de implementar.
+marcações manuais no painel (sem detecção automática de abertura). A P5
+([ADR 0040](../adr/0040-recomendacoes-v2.md)) também está concluída: sinais de navegação só com
+consentimento do perfil, recomendações pré-calculadas pelo worker com motivo e exportação anonimizada
+para treino. Próximo: detalhar a Fase P6 e apresentar o plano dela antes de implementar.

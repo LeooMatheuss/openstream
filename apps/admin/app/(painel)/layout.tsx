@@ -21,6 +21,7 @@ const NAV = [
   { href: '/provedores', label: 'Provedores', permission: 'catalog.read' },
   { href: '/revisao', label: 'Revisão do acervo', permission: 'catalog.read' },
   { href: '/sincronizacao', label: 'Sincronização', permission: 'catalog.read' },
+  { href: '/recomendacoes', label: 'Recomendações', permission: 'reports.read' },
   { href: '/licencas', label: 'Licenças', permission: 'licenses.read' },
   { href: '/relatorios', label: 'Relatórios', permission: 'reports.read' },
   { href: '/integracoes', label: 'Integrações', permission: 'reports.read' },

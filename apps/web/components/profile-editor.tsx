@@ -14,6 +14,8 @@ import {
 import { useLocale, useTranslations } from 'next-intl';
 import { useMemo, useState, type FormEvent } from 'react';
 import { api } from '@/lib/api';
+import { selectedProfile } from '@/lib/profile';
+import { browseConsent } from '@/lib/recommendations';
 import { LOCALE_NAMES, LOCALES } from '@/lib/locale';
 import { useErrorMessage } from '@/lib/use-error-message';
 
@@ -58,6 +60,7 @@ export function ProfileEditor({
     profile?.playback.subtitleLanguage ?? '',
   );
   const [autoplayNext, setAutoplayNext] = useState(profile?.playback.autoplayNext ?? true);
+  const [browseSignals, setBrowseSignals] = useState(profile?.browseSignals ?? false);
   const languageName = useMemo(() => {
     let names: Intl.DisplayNames | null = null;
     try {
@@ -91,13 +94,16 @@ export function ProfileEditor({
       subtitleMode,
       subtitleLanguage: subtitleLanguage || null,
       autoplayNext,
+      // Perfil infantil nunca usa sinais de navegação (a API recusa).
+      browseSignals: isKids ? false : browseSignals,
       ...(pinMode === 'set' ? { pin } : pinMode === 'remove' ? { pin: null } : {}),
     };
     try {
       if (profile) {
-        await unwrap(
+        const saved = await unwrap(
           api.PATCH('/v1/me/profiles/{id}', { params: { path: { id: profile.id } }, body }),
         );
+        if (saved.id === selectedProfile.get()) browseConsent.set(saved.browseSignals);
       } else {
         await unwrap(api.POST('/v1/me/profiles', { body }));
       }
@@ -232,6 +238,22 @@ export function ProfileEditor({
           checked={autoplayNext}
           onChange={(e) => setAutoplayNext(e.target.checked)}
         />
+      </fieldset>
+
+      <fieldset className="flex flex-col gap-2">
+        <legend className="mb-1 text-sm font-medium">{t('recommendations')}</legend>
+        {isKids ? (
+          <p className="text-xs text-muted">{t('browseSignalsKids')}</p>
+        ) : (
+          <>
+            <Checkbox
+              label={t('browseSignals')}
+              checked={browseSignals}
+              onChange={(e) => setBrowseSignals(e.target.checked)}
+            />
+            <p className="text-xs text-muted">{t('browseSignalsHint')}</p>
+          </>
+        )}
       </fieldset>
 
       <fieldset className="flex flex-col gap-2">

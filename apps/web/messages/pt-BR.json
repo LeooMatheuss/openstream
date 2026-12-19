@@ -149,7 +149,11 @@
     },
     "subtitleLanguage": "Idioma da legenda",
     "profileLanguage": "O idioma do perfil",
-    "autoplayNext": "Reproduzir o próximo episódio automaticamente"
+    "autoplayNext": "Reproduzir o próximo episódio automaticamente",
+    "recommendations": "Recomendações",
+    "browseSignals": "Usar minha navegação para melhorar as recomendações",
+    "browseSignalsHint": "Guarda por 90 dias quais páginas, trailers e resultados de busca este perfil abriu, e permite usar essas interações, sem nome nem e-mail, para melhorar o sistema de recomendações. Desligado, nada disso é guardado; desligar apaga o que foi guardado. Avaliações, lista e o que foi assistido continuam sendo usados.",
+    "browseSignalsKids": "Perfis infantis não usam a navegação nas recomendações."
   },
   "account": {
     "title": "Conta",
@@ -219,6 +223,7 @@
       "my-list": "Minha lista",
       "open-stream": "Assista no Open Stream",
       "recommended": "Recomendados para você",
+      "new-for-you": "Novidades para você",
       "becauseWatched": "Porque você assistiu {title}",
       "trending": "Em alta",
       "free": "Grátis para assistir",
@@ -230,6 +235,17 @@
       "onProvider": "Em {provider}",
       "fromCountry": "Produções de {country}",
       "releasedIn": "Lançados em {year}"
+    },
+    "reasons": {
+      "loved": "Porque você amou {name}",
+      "liked": "Porque você curtiu {name}",
+      "watched": "Porque você assistiu {name}",
+      "listed": "Parecido com {name}, da sua lista",
+      "viewed": "Porque você viu {name}",
+      "person": "Com {name}",
+      "studio": "Do estúdio {name}",
+      "franchise": "Da franquia {name}",
+      "collection": "Da coleção {name}"
     }
   },
   "genres": {},
@@ -302,8 +318,11 @@
     "inMyList": "Na minha lista",
     "addToList": "Minha lista",
     "ratingGroup": "Sua avaliação",
+    "love": "Amei",
     "like": "Gostei",
     "dislike": "Não gostei",
+    "notInterested": "Não me interessa",
+    "notInterestedHint": "Tira o título das suas recomendações, sem dizer que você não gostou",
     "whereToWatch": "Onde assistir",
     "noOffers": "Nenhuma opção conhecida para o Brasil no momento.",
     "archiveFree": "Grátis no Internet Archive",
@@ -534,7 +553,8 @@
               [
                 "Conta: e-mail, nome, idioma e senha (guardada só como resumo criptográfico, nunca em texto).",
                 "Perfis: nome, avatar, se é infantil, classificação máxima e PIN (também só como resumo).",
-                "Uso: o que cada perfil assistiu e onde parou, lista, avaliações, buscas recentes.",
+                "Uso: o que cada perfil assistiu e onde parou, lista, avaliações (amei, gostei, não gostei), títulos marcados como “não me interessa”, buscas recentes e as recomendações calculadas a partir disso.",
+                "Navegação, só se o perfil consentir: quais páginas de título, trailers e resultados de busca ele abriu.",
                 "Acesso: endereço IP, navegador, data e hora de entrada e de cada sessão, dispositivos conectados.",
                 "Reprodução: sessões de vídeo com dados técnicos de qualidade (tempo para começar, travamentos, resolução).",
                 "Denúncias e pedidos de retirada: nome, e-mail, organização e o que foi descrito no pedido."
@@ -546,6 +566,7 @@
             "body": [
               [
                 "Prestar o serviço que você contratou — conta, perfis, reprodução, continuar assistindo e recomendações (art. 7º, V).",
+                "Consentimento — usar a navegação do perfil nas recomendações e, sem nome nem e-mail, para melhorar o sistema de recomendações (art. 7º, I). O consentimento é dado e retirado por perfil, na edição do perfil; retirá-lo apaga na hora o que foi guardado.",
                 "Cumprir a lei — guardar registros de acesso por 6 meses (Marco Civil da Internet, art. 15) (art. 7º, II).",
                 "Interesse legítimo — segurança, prevenção de abuso e estatísticas de uso sem identificação de pessoas (art. 7º, IX).",
                 "Exercício de direitos — analisar denúncias, pedidos de retirada e licenças (art. 7º, VI)."
@@ -565,7 +586,8 @@
               [
                 "Sessões de reprodução e dados de qualidade: 30 dias.",
                 "Buscas recentes: até 12 meses (as 20 mais recentes por perfil).",
-                "Histórico, lista e avaliações: enquanto o perfil existir.",
+                "Navegação usada nas recomendações (com consentimento): 90 dias.",
+                "Histórico, lista, avaliações, “não me interessa” e recomendações calculadas: enquanto o perfil existir.",
                 "Registros de acesso: no mínimo 6 meses; a trilha de auditoria de segurança, 5 anos.",
                 "Denúncias e pedidos de retirada resolvidos: 5 anos.",
                 "Totais diários de uso, sem dados pessoais: 25 meses."
@@ -591,7 +613,7 @@
           {
             "title": "8. Crianças",
             "body": [
-              "Perfis infantis são criados e geridos pelo adulto titular da conta, que decide o que pode ser assistido. Não pedimos dados de crianças além do nome do perfil."
+              "Perfis infantis são criados e geridos pelo adulto titular da conta, que decide o que pode ser assistido. Não pedimos dados de crianças além do nome do perfil. A navegação de perfis infantis nunca é usada nas recomendações."
             ]
           },
           {
