@@ -46,6 +46,10 @@ export class ProfileDto {
   maxMaturityRatingId: string | null;
   @ApiPropertyOptional({ nullable: true, type: String }) preferredLocale: string | null;
   @ApiProperty({ type: PlaybackPreferencesDto }) playback: PlaybackPreferencesDto;
+  @ApiProperty({
+    description: 'Consentiu usar a navegação (páginas, trailers, buscas) nas recomendações',
+  })
+  browseSignals: boolean;
   @ApiProperty() hasPin: boolean;
   @ApiProperty() createdAt: Date;
 }
@@ -94,6 +98,14 @@ class ProfileFields {
   @IsOptional()
   @IsBoolean()
   autoplayNext?: boolean;
+
+  @ApiPropertyOptional({
+    description:
+      'Consentimento para usar a navegação nas recomendações (desligado por padrão; não vale para perfil infantil). Desligar apaga os sinais.',
+  })
+  @IsOptional()
+  @IsBoolean()
+  browseSignals?: boolean;
 
   @ApiPropertyOptional({
     nullable: true,

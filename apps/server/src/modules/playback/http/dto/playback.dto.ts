@@ -30,6 +30,16 @@ export class StartPlaybackDto {
   @Min(0)
   @Max(5000)
   episodeNumber?: number | null;
+
+  @ApiPropertyOptional({
+    nullable: true,
+    type: String,
+    pattern: '^[a-z0-9_-]{1,40}$',
+    description: 'Fileira da home de onde a reprodução começou (só para totais agregados)',
+  })
+  @IsOptional()
+  @Matches(/^[a-z0-9_-]{1,40}$/, { message: 'Origem inválida.' })
+  origin?: string | null;
 }
 
 /** Qualidade medida pelo player, acumulada na sessão (ADR 0025). Nada identifica o aparelho. */

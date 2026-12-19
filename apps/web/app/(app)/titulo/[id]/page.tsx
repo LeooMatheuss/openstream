@@ -11,6 +11,7 @@ import { ReportButton } from '@/components/report-button';
 import { Poster, TitleCard } from '@/components/title-card';
 import { Trailers } from '@/components/trailer';
 import { api } from '@/lib/api';
+import { sendSignal } from '@/lib/recommendations';
 import { useGenreName } from '@/lib/genres';
 import { useErrorMessage } from '@/lib/use-error-message';
 import { formatRuntime, useCatalog } from '@/lib/use-catalog';
@@ -37,6 +38,10 @@ export default function TitlePage() {
     () => unwrap(api.GET('/v1/titles/{id}', { params: { path: { id } } })),
     [id],
   );
+  // Abrir a página é um sinal de navegação (só com o consentimento do perfil).
+  useEffect(() => {
+    if (title.status === 'ready') sendSignal(id, 'view');
+  }, [id, title.status]);
 
   if (title.status === 'loading') return <Spinner />;
   if (title.status === 'error') {
@@ -123,7 +128,13 @@ export default function TitlePage() {
       </header>
 
       <WatchSection watch={t.watch} />
-      {t.videos.length > 0 && <Trailers videos={t.videos} backdropUrl={t.backdropUrl} />}
+      {t.videos.length > 0 && (
+        <Trailers
+          videos={t.videos}
+          backdropUrl={t.backdropUrl}
+          onPlay={() => sendSignal(t.id, 'trailer')}
+        />
+      )}
       <Universe title={t} />
       {t.kind === 'series' && t.seasons.length > 0 && (
         <Seasons titleId={t.id} seasons={t.seasons} />
@@ -468,7 +479,7 @@ function PlayButton({ titleId, playback }: { titleId: string; playback: Detail['
   );
 }
 
-/** Minha lista e avaliação do perfil (privada; alimenta as recomendações). */
+/** Minha lista, avaliação e "não me interessa" do perfil (privados; alimentam as recomendações). */
 function TitleActions({ titleId }: { titleId: string }) {
   const tr = useTranslations('title');
   const errorMessage = useErrorMessage();
@@ -503,11 +514,17 @@ function TitleActions({ titleId }: { titleId: string }) {
         ? api.DELETE('/v1/me/list/{titleId}', path)
         : api.PUT('/v1/me/list/{titleId}', path),
     );
-  const rate = (rating: 'like' | 'dislike') =>
+  const rate = (rating: 'love' | 'like' | 'dislike') =>
     run({ ...state, rating: state.rating === rating ? null : rating }, () =>
       state.rating === rating
         ? api.DELETE('/v1/me/ratings/{titleId}', path)
         : api.PUT('/v1/me/ratings/{titleId}', { ...path, body: { rating } }),
+    );
+  const toggleNotInterested = () =>
+    run({ ...state, notInterested: !state.notInterested }, () =>
+      state.notInterested
+        ? api.DELETE('/v1/me/not-interested/{titleId}', path)
+        : api.PUT('/v1/me/not-interested/{titleId}', path),
     );
   const button =
     'inline-flex items-center gap-2 rounded-lg border border-border bg-surface-2 px-4 py-2.5 text-sm font-semibold hover:border-muted aria-pressed:border-accent aria-pressed:text-accent-hover';
@@ -517,6 +534,15 @@ function TitleActions({ titleId }: { titleId: string }) {
         {state.inMyList ? `✓ ${tr('inMyList')}` : `+ ${tr('addToList')}`}
       </button>
       <span className="inline-flex gap-1" role="group" aria-label={tr('ratingGroup')}>
+        <button
+          type="button"
+          className={button}
+          aria-pressed={state.rating === 'love'}
+          onClick={() => rate('love')}
+          title={tr('love')}
+        >
+          ❤️ <span className="sr-only sm:not-sr-only">{tr('love')}</span>
+        </button>
         <button
           type="button"
           className={button}
@@ -536,6 +562,15 @@ function TitleActions({ titleId }: { titleId: string }) {
           👎 <span className="sr-only sm:not-sr-only">{tr('dislike')}</span>
         </button>
       </span>
+      <button
+        type="button"
+        className={button}
+        aria-pressed={state.notInterested}
+        onClick={toggleNotInterested}
+        title={tr('notInterestedHint')}
+      >
+        {state.notInterested ? `✓ ${tr('notInterested')}` : tr('notInterested')}
+      </button>
       {error && <span className="text-sm text-danger">{error}</span>}
     </>
   );

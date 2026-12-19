@@ -45,7 +45,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Configurações do sistema */
+        /**
+         * Configurações do sistema
+         * @description Só as de valor simples; as estruturadas (pesos das recomendações) têm página própria no painel.
+         */
         get: operations["Settings_list"];
         put?: never;
         post?: never;
@@ -2000,11 +2003,49 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** Avaliar: gostei ou não gostei (privado, usado nas recomendações) */
+        /** Avaliar: amei, gostei ou não gostei (privado, usado nas recomendações) */
         put: operations["Experience_rate"];
         post?: never;
         /** Remover avaliação */
         delete: operations["Experience_clearRating"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me/not-interested/{titleId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** "Não me interessa": tira o título das recomendações do perfil */
+        put: operations["Experience_notInterested"];
+        post?: never;
+        /** Desfazer "não me interessa" */
+        delete: operations["Experience_clearNotInterested"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me/signals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Sinal de navegação (página, trailer, resultado de busca)
+         * @description Só é guardado se o perfil consentiu (ADR 0040); perfis infantis nunca guardam. Fica 90 dias.
+         */
+        post: operations["Experience_signal"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -2093,6 +2134,95 @@ export interface paths {
         post?: never;
         /** Apagar uma busca recente */
         delete: operations["Experience_deleteSearch"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/recommendations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Recomendações: situação do cálculo, origem das reproduções, pesos e exclusões */
+        get: operations["RecommendationsAdmin_overview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/recommendations/weights": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Alterar os pesos (o que não vier volta ao padrão) e recalcular todos os perfis */
+        put: operations["RecommendationsAdmin_setWeights"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/recommendations/exclusions/{titleId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Excluir um título das recomendações de todos os perfis */
+        put: operations["RecommendationsAdmin_exclude"];
+        post?: never;
+        /** Voltar a recomendar um título excluído */
+        delete: operations["RecommendationsAdmin_include"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/recommendations/refresh": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Recalcular agora as recomendações dos perfis ativos (no worker) */
+        post: operations["RecommendationsAdmin_refresh"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/recommendations/training-data.jsonl": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Exportação anonimizada de interações para treino (JSON Lines)
+         * @description Só perfis que consentiram; perfil pseudonimizado a cada exportação; data na semana; títulos com 5 perfis ou mais. Fica na auditoria.
+         */
+        get: operations["RecommendationsAdmin_training"];
+        put?: never;
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -2250,6 +2380,8 @@ export interface components {
             maxMaturityRatingId?: string | null;
             preferredLocale?: string | null;
             playback: components["schemas"]["PlaybackPreferencesDto"];
+            /** @description Consentiu usar a navegação (páginas, trailers, buscas) nas recomendações */
+            browseSignals: boolean;
             hasPin: boolean;
             /** Format: date-time */
             createdAt: string;
@@ -2267,6 +2399,8 @@ export interface components {
             /** @description null = idioma do perfil */
             subtitleLanguage?: string | null;
             autoplayNext?: boolean;
+            /** @description Consentimento para usar a navegação nas recomendações (desligado por padrão; não vale para perfil infantil). Desligar apaga os sinais. */
+            browseSignals?: boolean;
             /** @description PIN de 4 a 6 dígitos; null remove o PIN. */
             pin?: string | null;
             name: string;
@@ -2284,6 +2418,8 @@ export interface components {
             /** @description null = idioma do perfil */
             subtitleLanguage?: string | null;
             autoplayNext?: boolean;
+            /** @description Consentimento para usar a navegação nas recomendações (desligado por padrão; não vale para perfil infantil). Desligar apaga os sinais. */
+            browseSignals?: boolean;
             /** @description PIN de 4 a 6 dígitos; null remove o PIN. */
             pin?: string | null;
             name?: string;
@@ -3830,6 +3966,8 @@ export interface components {
             titleId: string;
             seasonNumber?: number | null;
             episodeNumber?: number | null;
+            /** @description Fileira da home de onde a reprodução começou (só para totais agregados) */
+            origin?: string | null;
         };
         ManifestsDto: {
             dash: string;
@@ -3951,6 +4089,16 @@ export interface components {
             sort?: "newest" | "popularity";
             free?: boolean;
         };
+        RowReasonDto: {
+            titleId: string;
+            /**
+             * @description loved/liked/watched/listed/viewed: por causa de um título do perfil; person/studio/franchise/collection: pelo que têm em comum
+             * @enum {string}
+             */
+            kind: "loved" | "liked" | "watched" | "listed" | "viewed" | "person" | "studio" | "franchise" | "collection";
+            /** @description Nome do título, pessoa, estúdio, franquia ou coleção */
+            name: string;
+        };
         HomeRowDto: {
             key: string;
             title: string;
@@ -3960,6 +4108,8 @@ export interface components {
             /** @description Filtros da navegação que mostram a fileira inteira. */
             filter?: components["schemas"]["HomeRowFilterDto"] | null;
             items: components["schemas"]["TitleCardDto"][];
+            /** @description Por que cada título foi recomendado (fileiras personalizadas). */
+            reasons?: components["schemas"]["RowReasonDto"][];
         };
         HomeDto: {
             continueWatching: components["schemas"]["ContinueItemDto"][];
@@ -3968,11 +4118,28 @@ export interface components {
         TitleStateDto: {
             inMyList: boolean;
             /** @enum {string|null} */
-            rating?: "like" | "dislike" | null;
+            rating?: "love" | "like" | "dislike" | null;
+            /** @description "Não me interessa": fora das recomendações do perfil */
+            notInterested: boolean;
         };
         RateDto: {
-            /** @enum {string} */
-            rating: "like" | "dislike";
+            /**
+             * @description amei, gostei ou não gostei
+             * @enum {string}
+             */
+            rating: "love" | "like" | "dislike";
+        };
+        BrowseSignalDto: {
+            titleId: string;
+            /**
+             * @description Abriu a página, o trailer ou um resultado de busca do título
+             * @enum {string}
+             */
+            kind: "view" | "trailer" | "search_click";
+        };
+        BrowseSignalResultDto: {
+            /** @description false quando o perfil não consentiu (nada é guardado) */
+            recorded: boolean;
         };
         HistoryEntryDto: {
             id: string;
@@ -4000,6 +4167,101 @@ export interface components {
         };
         RecordSearchDto: {
             query: string;
+        };
+        RecommendationProfilesDto: {
+            total: number;
+            /** @description Perfis já calculados (com ou sem recomendação) */
+            computed: number;
+            /** @description Perfis com ao menos uma recomendação guardada */
+            withRecommendations: number;
+            /** @description Aguardando recálculo */
+            stale: number;
+            /** @description Com consentimento para sinais de navegação */
+            consenting: number;
+            /** Format: date-time */
+            lastComputedAt?: string | null;
+        };
+        RecommendationCoverageDto: {
+            /** @description Títulos diferentes recomendados a algum perfil */
+            recommendedTitles: number;
+            publishedTitles: number;
+        };
+        PlaybackOriginDto: {
+            /** @description Fileira da home (null = começou fora da home) */
+            origin?: string | null;
+            plays: number;
+            profiles: number;
+        };
+        RecommendationExclusionDto: {
+            titleId: string;
+            title: string;
+            year?: number | null;
+            reason?: string | null;
+            createdBy?: string | null;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        SignalWeightsDto: {
+            /** @description Amei */
+            loved: number;
+            /** @description Gostei */
+            liked: number;
+            /** @description Não gostei (negativo afasta) */
+            disliked: number;
+            /** @description Na minha lista */
+            listed: number;
+            /** @description Assistido até o fim */
+            completed: number;
+            /** @description Começado */
+            started: number;
+            /** @description Página aberta (só com consentimento) */
+            viewed: number;
+            /** @description Trailer aberto (só com consentimento) */
+            trailer: number;
+            /** @description Resultado de busca aberto (só com consentimento) */
+            searchClick: number;
+        };
+        FeatureWeightsDto: {
+            /** @description Gênero em comum */
+            genre: number;
+            /** @description Pessoa em comum (elenco principal, direção, criação) */
+            person: number;
+            /** @description Estúdio de animação em comum */
+            studio: number;
+            /** @description Tag em comum */
+            tag: number;
+            /** @description Mesma franquia */
+            franchise: number;
+            /** @description Mesma coleção */
+            collection: number;
+            /** @description Mesmo idioma original */
+            language: number;
+            /** @description Ambos são anime */
+            anime: number;
+        };
+        RecommendationWeightsDto: {
+            signals: components["schemas"]["SignalWeightsDto"];
+            features: components["schemas"]["FeatureWeightsDto"];
+            /** @description Meia-vida dos sinais, em dias */
+            halfLifeDays: number;
+            /** @description Bônus para lançamentos (0,3 = +30%) */
+            noveltyBoost: number;
+            /** @description Dias em que um lançamento é novidade */
+            noveltyDays: number;
+            /** @description Máximo de títulos do mesmo grupo (gêneros, franquia, coleção) por fileira */
+            maxPerGroup: number;
+        };
+        RecommendationsOverviewDto: {
+            profiles: components["schemas"]["RecommendationProfilesDto"];
+            coverage: components["schemas"]["RecommendationCoverageDto"];
+            origins: components["schemas"]["PlaybackOriginDto"][];
+            originDays: number;
+            exclusions: components["schemas"]["RecommendationExclusionDto"][];
+            weights: components["schemas"]["RecommendationWeightsDto"];
+            defaults: components["schemas"]["RecommendationWeightsDto"];
+        };
+        ExcludeTitleDto: {
+            reason?: string;
         };
     };
     responses: never;
@@ -6953,6 +7215,67 @@ export interface operations {
             };
         };
     };
+    Experience_notInterested: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                titleId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    Experience_clearNotInterested: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                titleId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    Experience_signal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BrowseSignalDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BrowseSignalResultDto"];
+                };
+            };
+        };
+    };
     Experience_dismiss: {
         parameters: {
             query?: never;
@@ -7103,6 +7426,126 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    RecommendationsAdmin_overview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecommendationsOverviewDto"];
+                };
+            };
+        };
+    };
+    RecommendationsAdmin_setWeights: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecommendationWeightsDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecommendationWeightsDto"];
+                };
+            };
+        };
+    };
+    RecommendationsAdmin_exclude: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                titleId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExcludeTitleDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    RecommendationsAdmin_include: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                titleId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    RecommendationsAdmin_refresh: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    RecommendationsAdmin_training: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/x-ndjson": string;
+                };
             };
         };
     };

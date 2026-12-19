@@ -48,6 +48,8 @@ import { StatsRollup } from './modules/stats/application/stats-rollup.service.js
 import { StatsWorkerModule } from './modules/stats/stats.module.js';
 import { MediaWorkerModule } from './modules/media/media.module.js';
 import { MediaProcessor } from './modules/media/application/media-processor.js';
+import { RecommendationService } from './modules/experience/application/recommendations.service.js';
+import { RecommendationsCoreModule } from './modules/experience/recommendations-core.module.js';
 import type { JobHandler } from './platform/jobs/job.runner.js';
 
 const POLL_INTERVAL_MS = 2_000;
@@ -99,6 +101,12 @@ export class MaintenanceService {
 
     // Buscas recentes ficam 12 meses (política de retenção).
     await this.db.deleteFrom('search_history').where('searched_at', '<', days(365)).execute();
+
+    // Sinais de navegação ficam 90 dias (ADR 0040).
+    await this.db
+      .deleteFrom('profile_browse_signals')
+      .where('day', '<', sql<string>`current_date - 90`)
+      .execute();
 
     // Envios abandonados há mais de 2 dias: libera as partes no S3 e marca como falha.
     const abandoned = await this.db
@@ -205,6 +213,7 @@ export class WorkerModule {
         MediaWorkerModule.register(),
         LicenseCheckModule,
         StatsWorkerModule,
+        RecommendationsCoreModule,
       ],
       providers: [
         { provide: MAIL_TRANSPORT, inject: [APP_CONFIG], useFactory: createMailTransport },
@@ -222,6 +231,7 @@ export class WorkerModule {
             OfferCheckService,
             MediaProcessor,
             StatsRollup,
+            RecommendationService,
             APP_CONFIG,
           ],
           useFactory: (
@@ -230,6 +240,7 @@ export class WorkerModule {
             offers: OfferCheckService,
             media: MediaProcessor,
             stats: StatsRollup,
+            recommendations: RecommendationService,
             cfg: AppConfig,
           ): JobHandler[] => [
             ...sync.handlers(cfg.CATALOG_TMDB_LIST_PAGES, cfg.CATALOG_IA_MAX_ITEMS),
@@ -237,21 +248,30 @@ export class WorkerModule {
             ...offers.handlers(cfg.CATALOG_OFFER_CHECKS_PER_RUN),
             ...media.handlers(),
             ...stats.handlers(),
+            ...recommendations.handlers(),
           ],
         },
         {
           provide: RECURRING_JOBS,
-          inject: [CatalogSyncService, AnimeSyncService, OfferCheckService, StatsRollup],
+          inject: [
+            CatalogSyncService,
+            AnimeSyncService,
+            OfferCheckService,
+            StatsRollup,
+            RecommendationService,
+          ],
           useFactory: (
             sync: CatalogSyncService,
             anime: AnimeSyncService,
             offers: OfferCheckService,
             stats: StatsRollup,
+            recommendations: RecommendationService,
           ) => [
             ...sync.recurring(),
             ...anime.recurring(),
             ...offers.recurring(),
             ...stats.recurring(),
+            ...recommendations.recurring(),
           ],
         },
         OutboxProcessor,

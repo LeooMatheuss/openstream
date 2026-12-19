@@ -7,6 +7,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { Poster, TitleRow } from '@/components/title-card';
 import { api } from '@/lib/api';
+import { rememberOrigin } from '@/lib/recommendations';
 import { rowBrowseHref } from '@/lib/browse';
 import { useGenreName } from '@/lib/genres';
 import { useCatalog } from '@/lib/use-catalog';
@@ -19,6 +20,7 @@ const KNOWN_ROWS = [
   'my-list',
   'open-stream',
   'recommended',
+  'new-for-you',
   'trending',
   'free',
   'new',
@@ -30,6 +32,7 @@ const KNOWN_ROWS = [
 export default function HomePage() {
   const t = useTranslations('home');
   const tt = useTranslations('title');
+  const tReason = useTranslations('home.reasons');
   const locale = useLocale();
   const genreName = useGenreName();
   const countryName = (code: string) => {
@@ -74,6 +77,10 @@ export default function HomePage() {
     if (row.genreId) return genreName(row.genreId, row.title);
     return row.title;
   };
+  const rowReasons = (row: Row) =>
+    row.reasons?.length
+      ? new Map(row.reasons.map((r) => [r.titleId, tReason(r.kind, { name: r.name })]))
+      : undefined;
 
   return (
     <div className="space-y-10">
@@ -84,6 +91,8 @@ export default function HomePage() {
           key={row.key}
           title={rowTitle(row)}
           items={row.items}
+          reasons={rowReasons(row)}
+          onOpen={(item) => rememberOrigin(item.id, row.key)}
           moreHref={
             row.genreId
               ? `/generos/${row.genreId}`
@@ -133,6 +142,7 @@ function ContinueRow({ items: initial }: { items: Continue[] }) {
             <li key={item.title.id} className="w-40 shrink-0 snap-start sm:w-48">
               <Link
                 href={`/assistir/${item.title.id}${episode}`}
+                onClick={() => rememberOrigin(item.title.id, 'continue')}
                 className="group block rounded-card outline-offset-4"
                 aria-label={t('continueAria', { title: item.title.title, detail: label ?? '' })}
               >

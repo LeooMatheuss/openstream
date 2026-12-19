@@ -1,6 +1,6 @@
 # ADR 0018 — Recomendações por conteúdo no PostgreSQL
 
-- Estado: aceito (2026-12-12)
+- Estado: aceito (2026-12-12); sinais, características e cálculo substituídos pelo [ADR 0040](0040-recomendacoes-v2.md) (2026-12-19)
 
 ## Contexto
 

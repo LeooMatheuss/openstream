@@ -180,7 +180,11 @@
     },
     "subtitleLanguage": "Subtitle language",
     "profileLanguage": "The profile language",
-    "autoplayNext": "Play the next episode automatically"
+    "autoplayNext": "Play the next episode automatically",
+    "recommendations": "Recommendations",
+    "browseSignals": "Use my browsing to improve recommendations",
+    "browseSignalsHint": "Keeps for 90 days which pages, trailers and search results this profile opened, and allows these interactions, without name or email, to be used to improve the recommendation system. When off, none of this is kept; turning it off deletes what was kept. Ratings, list and what was watched are still used.",
+    "browseSignalsKids": "Kids' profiles never use browsing for recommendations."
   },
   "account": {
     "title": "Account",
@@ -250,6 +254,7 @@
       "my-list": "My list",
       "open-stream": "Watch on Open Stream",
       "recommended": "Recommended for you",
+      "new-for-you": "New for you",
       "becauseWatched": "Because you watched {title}",
       "trending": "Trending",
       "free": "Free to watch",
@@ -261,6 +266,17 @@
       "onProvider": "On {provider}",
       "fromCountry": "Made in {country}",
       "releasedIn": "Released in {year}"
+    },
+    "reasons": {
+      "loved": "Because you loved {name}",
+      "liked": "Because you liked {name}",
+      "watched": "Because you watched {name}",
+      "listed": "Like {name}, on your list",
+      "viewed": "Because you looked at {name}",
+      "person": "With {name}",
+      "studio": "From studio {name}",
+      "franchise": "From the {name} franchise",
+      "collection": "From {name}"
     }
   },
   "genres": {
@@ -361,8 +377,11 @@
     "inMyList": "In my list",
     "addToList": "My list",
     "ratingGroup": "Your rating",
+    "love": "Love it",
     "like": "I like it",
     "dislike": "Not for me",
+    "notInterested": "Not interested",
+    "notInterestedHint": "Removes the title from your recommendations without saying you disliked it",
     "whereToWatch": "Where to watch",
     "noOffers": "No known options in Brazil at the moment.",
     "archiveFree": "Free on the Internet Archive",
@@ -593,7 +612,8 @@
               [
                 "Account: e-mail, name, language and password (stored only as a cryptographic hash, never as text).",
                 "Profiles: name, avatar, whether it is a kids profile, maximum rating and PIN (also stored only as a hash).",
-                "Usage: what each profile watched and where it stopped, list, ratings and recent searches.",
+                "Usage: what each profile watched and where it stopped, list, ratings (love, like, dislike), titles marked “not interested”, recent searches and the recommendations calculated from them.",
+                "Browsing, only if the profile consents: which title pages, trailers and search results it opened.",
                 "Access: IP address, browser, date and time of sign-in and of each session, connected devices.",
                 "Playback: video sessions with technical quality data (startup time, stalls, resolution).",
                 "Reports and takedown requests: name, e-mail, organization and what was described in the request."
@@ -605,6 +625,7 @@
             "body": [
               [
                 "Providing the service you signed up for — account, profiles, playback, continue watching and recommendations (art. 7, V).",
+                "Consent — using the profile's browsing in recommendations and, without name or email, to improve the recommendation system (art. 7, I). Consent is given and withdrawn per profile, when editing the profile; withdrawing it deletes what was kept right away.",
                 "Complying with the law — keeping access records for 6 months (Brazilian Internet Civil Framework, art. 15) (art. 7, II).",
                 "Legitimate interest — security, abuse prevention and usage statistics that do not identify people (art. 7, IX).",
                 "Exercise of rights — reviewing reports, takedown requests and licenses (art. 7, VI)."
@@ -624,7 +645,8 @@
               [
                 "Playback sessions and quality data: 30 days.",
                 "Recent searches: up to 12 months (the latest 20 per profile).",
-                "History, list and ratings: while the profile exists.",
+                "Browsing used in recommendations (with consent): 90 days.",
+                "History, list, ratings, “not interested” and calculated recommendations: while the profile exists.",
                 "Access records: at least 6 months; the security audit trail, 5 years.",
                 "Resolved reports and takedown requests: 5 years.",
                 "Daily usage totals, with no personal data: 25 months."
@@ -650,7 +672,7 @@
           {
             "title": "8. Children",
             "body": [
-              "Kids profiles are created and managed by the adult account holder, who decides what can be watched. We do not ask for children's data beyond the profile name."
+              "Kids profiles are created and managed by the adult account holder, who decides what can be watched. We do not ask for children's data beyond the profile name. Browsing in kids' profiles is never used for recommendations."
             ]
           },
           {

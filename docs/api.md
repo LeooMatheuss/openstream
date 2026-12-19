@@ -110,8 +110,9 @@ Todos por perfil escolhido (`PROFILE_NOT_SELECTED` sem perfil); escritas limitad
 - `catalog/home`: `continueWatching` (retomar ou próximo episódio, com posição e duração) e `rows`
   (Minha lista, Assista no Open Stream, Recomendados, Porque você assistiu — `sourceTitle` —, gerais).
 - `me/list` (GET), `me/list/:titleId` (PUT adiciona, DELETE remove; até 500 — `LIST_FULL`, 409).
-- `me/titles/:titleId`: estado pessoal do título (`inMyList`, `rating`).
-- `me/ratings/:titleId`: PUT `{ "rating": "like" | "dislike" }`, DELETE limpa.
+- `me/titles/:titleId`: estado pessoal do título (`inMyList`, `rating`, `notInterested` desde a Fase 15).
+- `me/ratings/:titleId`: PUT `{ "rating": "love" | "like" | "dislike" }` (`love` desde a Fase 15),
+  DELETE limpa.
 - `me/continue-watching/:titleId` (DELETE): tira da fileira até a próxima reprodução.
 - `me/history` (GET paginado; DELETE apaga tudo), `me/history/:entryId` (DELETE).
 - `me/search-history` (GET as 20 mais recentes; POST `{ "query" }` registra a busca enviada; DELETE
@@ -201,6 +202,37 @@ Painel (`media.manage`):
   `MARKERS_INVALID`, 400).
 - `admin/media/:id/reprocess` (POST, 10 por minuto): cria uma versão nova a partir do original
   (`MEDIA_BUSY`, 409, se já há uma na fila).
+
+## Endpoints da Fase 15 (recomendações v2)
+
+Quem assiste ([ADR 0040](adr/0040-recomendacoes-v2.md)):
+
+- `catalog/home`: fileiras pessoais `recommended`, `new-for-you` e `because-watched`, sem título repetido
+  entre elas; `recommended` e `new-for-you` trazem `reasons` (`titleId`, `kind` —
+  `loved|liked|watched|listed|viewed|person|studio|franchise|collection` — e `name`, no idioma do perfil).
+- `me/ratings/:titleId`: PUT aceita também `"love"` (amei). `me/titles/:titleId` responde
+  `notInterested`.
+- `me/not-interested/:titleId` (PUT marca, DELETE desfaz): tira o título das recomendações do perfil.
+- `me/signals` (POST `{ titleId, kind: "view" | "trailer" | "search_click" }`, 240 por minuto): responde
+  `{ recorded }`; sem consentimento do perfil (ou em perfil infantil), `recorded: false` e nada é
+  guardado.
+- `me/profiles` (POST e PATCH) aceita `browseSignals` (consentimento; `KIDS_PROFILE_NO_BROWSE_SIGNALS`,
+  400, em perfil infantil); desligar apaga os sinais. O perfil responde `browseSignals`.
+- `playback/sessions` (POST) aceita `origin` (`^[a-z0-9_-]{1,40}$`, a fileira da home).
+- `me/data-export` traz, por perfil, `browseSignals`, `browseSignalsConsentAt`, `browsingSignals`,
+  `notInterested` e `recommendations`; avaliações com "amei".
+
+Painel (`reports.read` para consultar; `recommendations.manage` para o resto):
+
+- `admin/recommendations` (GET): `profiles` (total, calculados, com recomendações, aguardando recálculo,
+  com consentimento, último cálculo), `coverage`, `origins` (reproduções e perfis por fileira em 30 dias),
+  `exclusions`, `weights` e `defaults`.
+- `admin/recommendations/weights` (PUT, todos os pesos; `VALIDATION_FAILED` fora dos limites): grava,
+  audita e agenda o recálculo de todos.
+- `admin/recommendations/exclusions/:titleId` (PUT `{ reason? }`, DELETE; 404 se não estava excluído).
+- `admin/recommendations/refresh` (POST, 202, 10 por hora): recálculo dos perfis ativos no worker.
+- `admin/recommendations/training-data.jsonl` (GET, 10 por hora): interações anonimizadas em JSON Lines
+  (`profile`, `title`, `event`, `week`).
 
 ## Endpoints da Fase 13 (disponibilidade e navegação)
 

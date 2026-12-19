@@ -361,10 +361,29 @@ describe('mídia e reprodução', () => {
       resume: null,
     });
 
+    // Origem inválida é recusada; a válida (fileira da home) fica na sessão, só para totais.
+    await ctx.http
+      .post('/v1/playback/sessions')
+      .set(carla)
+      .send({ titleId: title, origin: 'Fileira Com Espaço' })
+      .expect(400);
     const session = (
-      await ctx.http.post('/v1/playback/sessions').set(carla).send({ titleId: title }).expect(200)
+      await ctx.http
+        .post('/v1/playback/sessions')
+        .set(carla)
+        .send({ titleId: title, origin: 'recommended' })
+        .expect(200)
     ).body;
     expect(session).toMatchObject({ startPositionSeconds: 0, heartbeatIntervalSeconds: 15 });
+    expect(
+      (
+        await ctx.db
+          .selectFrom('playback_sessions')
+          .select('origin')
+          .where('id', '=', session.sessionId)
+          .executeTakeFirstOrThrow()
+      ).origin,
+    ).toBe('recommended');
     expect(session.manifests.dash).toMatch(
       /^http:\/\/localhost:4000\/v1\/stream\/.+\/manifest\.mpd$/,
     );

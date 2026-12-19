@@ -2,6 +2,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { z } from 'zod';
 import { KYSELY, type Db, type DbExecutor } from '../database/database.js';
 import { Errors } from '../http/problem.js';
+import { recommendationWeightsSchema } from '../../modules/experience/domain/recommendation-weights.js';
 
 /** Configurações conhecidas e seus formatos. Chaves desconhecidas são rejeitadas. */
 export const SETTINGS = {
@@ -10,6 +11,7 @@ export const SETTINGS = {
   'profiles.max_per_account': z.number().int().min(1).max(10),
   'licenses.require_second_reviewer': z.boolean(),
   'playback.max_concurrent_streams': z.number().int().min(1).max(20),
+  'recommendations.weights': recommendationWeightsSchema,
 } as const;
 
 export type SettingKey = keyof typeof SETTINGS;

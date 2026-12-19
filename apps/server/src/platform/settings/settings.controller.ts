@@ -57,10 +57,16 @@ export class SettingsController {
   ) {}
 
   @Get()
-  @ApiOperation({ summary: 'Configurações do sistema' })
+  @ApiOperation({
+    summary: 'Configurações do sistema',
+    description:
+      'Só as de valor simples; as estruturadas (pesos das recomendações) têm página própria no painel.',
+  })
   @ApiOkResponse({ type: [SettingDto] })
   async list(): Promise<SettingDto[]> {
-    return (await this.settings.list()).map(toDto);
+    return (await this.settings.list())
+      .filter((r) => typeof r.value !== 'object' || r.value === null)
+      .map(toDto);
   }
 
   @Put(':key')

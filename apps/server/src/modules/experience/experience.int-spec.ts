@@ -8,6 +8,7 @@ import {
   type TestContext,
 } from '../../test/helpers.js';
 import { CatalogSyncService } from '../catalog/application/catalog-sync.service.js';
+import { RecommendationService } from './application/recommendations.service.js';
 
 /*
  * Experiência por perfil contra PostgreSQL real, com os títulos fictícios das fixtures:
@@ -134,6 +135,7 @@ describe('minha lista e avaliações', () => {
     expect((await ctx.http.get(`/v1/me/titles/${garden()}`).set(auth).expect(200)).body).toEqual({
       inMyList: true,
       rating: null,
+      notInterested: false,
     });
 
     await ctx.http.delete(`/v1/me/list/${garden()}`).set(auth).expect(204);
@@ -274,13 +276,33 @@ describe('recomendações e página inicial', () => {
     expect(recommended.items.map((t) => t.id)).not.toContain(garden());
     expect(recommended.items.map((t) => t.id)).not.toContain(night());
 
+    // Os parecidos com "Noite Sem Fim" já estão em "Recomendados": como nenhum título se repete
+    // entre as fileiras pessoais (ADR 0040), "Porque você assistiu" fica vazia e não aparece.
+    expect(row(page, 'because-watched')).toBeUndefined();
+  });
+
+  it('"Porque você assistiu" traz parecidos que não estão em "Recomendados"', async () => {
+    const { auth, profileId } = await viewer('ana@exemplo.org');
+    // "Recomendados" é calculado a partir de um terror em inglês; o filme assistido depois
+    // (gravado direto no banco, sem recálculo) tem parecidos em português que ainda não estão lá.
+    await ctx.http
+      .put(`/v1/me/ratings/${ids['movie/10331']!}`)
+      .set(auth)
+      .send({ rating: 'like' })
+      .expect(204);
+    await home(auth);
+    await progress(profileId, night(), 1190, { completed: true });
+    const page = await home(auth);
+    const recommended = row(page, 'recommended')?.items.map((t) => t.id) ?? [];
     const because = row(page, 'because-watched')!;
     expect(because.sourceTitle).toBe('Noite Sem Fim');
+    expect(because.items.map((t) => t.id)).toContain(garden());
     expect(because.items.map((t) => t.id)).not.toContain(night());
+    for (const t of because.items) expect(recommended).not.toContain(t.id);
   });
 
   it('"não gostei" afasta títulos parecidos', async () => {
-    const { auth } = await viewer('ana@exemplo.org');
+    const { auth, profileId } = await viewer('ana@exemplo.org');
     await ctx.http.put(`/v1/me/ratings/${garden()}`).set(auth).send({ rating: 'like' }).expect(204);
     const liked = row(await home(auth), 'recommended')!.items.map((t) => t.id);
     expect(liked.length).toBeGreaterThan(0);
@@ -290,6 +312,8 @@ describe('recomendações e página inicial', () => {
       .set(auth)
       .send({ rating: 'dislike' })
       .expect(204);
+    // O recálculo roda no worker pouco depois do sinal (ADR 0040).
+    await ctx.app.get(RecommendationService).refresh(profileId);
     expect(row(await home(auth), 'recommended')).toBeUndefined();
   });
 

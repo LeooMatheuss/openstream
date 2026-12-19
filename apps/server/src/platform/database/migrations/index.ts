@@ -12,6 +12,7 @@ import * as m0010 from './0010_catalog_enrichment.js';
 import * as m0011 from './0011_anime_sources.js';
 import * as m0012 from './0012_availability.js';
 import * as m0013 from './0013_player.js';
+import * as m0014 from './0014_recommendations.js';
 
 /**
  * Registro explícito das migrations, em ordem. Toda migration deve exportar `up` e `down`.
@@ -31,4 +32,5 @@ export const migrations: Record<string, Migration> = {
   '0011_anime_sources': m0011,
   '0012_availability': m0012,
   '0013_player': m0013,
+  '0014_recommendations': m0014,
 };

@@ -8,6 +8,7 @@ import { useParams, useSearchParams } from 'next/navigation';
 import { Suspense, useEffect, useRef, useState } from 'react';
 import { LicenseNote, StreamPlayer } from '@/components/stream-player';
 import { api } from '@/lib/api';
+import { takeOrigin } from '@/lib/recommendations';
 import { useErrorMessage } from '@/lib/use-error-message';
 
 type Session = Schemas['PlaybackSessionDto'];
@@ -47,6 +48,7 @@ function Watch() {
               titleId: id,
               seasonNumber: season === null ? undefined : Number(season),
               episodeNumber: episode === null ? undefined : Number(episode),
+              origin: takeOrigin(id),
             },
           }),
         ),

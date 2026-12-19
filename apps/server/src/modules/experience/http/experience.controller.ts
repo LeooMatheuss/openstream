@@ -20,6 +20,8 @@ import { TitleCardDto } from '../../catalog/http/dto/catalog.dto.js';
 import { HomeService } from '../application/home.service.js';
 import { PersonalService } from '../application/personal.service.js';
 import {
+  BrowseSignalDto,
+  BrowseSignalResultDto,
   HistoryPageDto,
   HomeDto,
   RateDto,
@@ -101,7 +103,9 @@ export class ExperienceController {
   @Put('me/ratings/:titleId')
   @HttpCode(204)
   @RateLimit({ name: 'experience.write', limit: 120, windowSeconds: 60 })
-  @ApiOperation({ summary: 'Avaliar: gostei ou não gostei (privado, usado nas recomendações)' })
+  @ApiOperation({
+    summary: 'Avaliar: amei, gostei ou não gostei (privado, usado nas recomendações)',
+  })
   @ApiNoContentResponse()
   async rate(
     @CurrentAuth() auth: AuthContext,
@@ -120,6 +124,47 @@ export class ExperienceController {
     @Param('titleId', ParseUUIDPipe) titleId: string,
   ) {
     await this.personal.clearRating(await this.viewer(auth), titleId);
+  }
+
+  @Put('me/not-interested/:titleId')
+  @HttpCode(204)
+  @RateLimit({ name: 'experience.write', limit: 120, windowSeconds: 60 })
+  @ApiOperation({ summary: '"Não me interessa": tira o título das recomendações do perfil' })
+  @ApiNoContentResponse()
+  async notInterested(
+    @CurrentAuth() auth: AuthContext,
+    @Param('titleId', ParseUUIDPipe) titleId: string,
+  ) {
+    await this.personal.markNotInterested(await this.viewer(auth), titleId);
+  }
+
+  @Delete('me/not-interested/:titleId')
+  @HttpCode(204)
+  @ApiOperation({ summary: 'Desfazer "não me interessa"' })
+  @ApiNoContentResponse()
+  async clearNotInterested(
+    @CurrentAuth() auth: AuthContext,
+    @Param('titleId', ParseUUIDPipe) titleId: string,
+  ) {
+    await this.personal.clearNotInterested(await this.viewer(auth), titleId);
+  }
+
+  // ---------- Sinais de navegação ----------
+
+  @Post('me/signals')
+  @HttpCode(200)
+  @RateLimit({ name: 'experience.signals', limit: 240, windowSeconds: 60 })
+  @ApiOperation({
+    summary: 'Sinal de navegação (página, trailer, resultado de busca)',
+    description:
+      'Só é guardado se o perfil consentiu (ADR 0040); perfis infantis nunca guardam. Fica 90 dias.',
+  })
+  @ApiOkResponse({ type: BrowseSignalResultDto })
+  async signal(
+    @CurrentAuth() auth: AuthContext,
+    @Body() dto: BrowseSignalDto,
+  ): Promise<BrowseSignalResultDto> {
+    return this.personal.recordBrowseSignal(await this.viewer(auth), dto.titleId, dto.kind);
   }
 
   // ---------- Continuar assistindo e histórico ----------

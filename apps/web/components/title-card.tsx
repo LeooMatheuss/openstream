@@ -33,11 +33,23 @@ export function Poster({
   );
 }
 
-export function TitleCard({ item, extra }: { item: Card; extra?: string | null }) {
+export function TitleCard({
+  item,
+  extra,
+  reason,
+  onOpen,
+}: {
+  item: Card;
+  extra?: string | null;
+  /** Por que foi recomendado (fileiras personalizadas). */
+  reason?: string | null;
+  onOpen?: () => void;
+}) {
   const t = useTranslations('titleCard');
   return (
     <Link
       href={`/titulo/${item.id}`}
+      onClick={onOpen}
       className="group flex flex-col gap-2 rounded-card outline-offset-4"
       aria-label={`${item.title}${item.year ? ` (${item.year})` : ''}`}
     >
@@ -59,17 +71,18 @@ export function TitleCard({ item, extra }: { item: Card; extra?: string | null }
             .filter(Boolean)
             .join(' · ')}
         </p>
+        {reason && <p className="line-clamp-2 text-xs text-accent-hover">{reason}</p>}
       </div>
     </Link>
   );
 }
 
-export function TitleGrid({ items }: { items: Card[] }) {
+export function TitleGrid({ items, onOpen }: { items: Card[]; onOpen?: (item: Card) => void }) {
   return (
     <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
       {items.map((item) => (
         <li key={item.id}>
-          <TitleCard item={item} />
+          <TitleCard item={item} onOpen={onOpen ? () => onOpen(item) : undefined} />
         </li>
       ))}
     </ul>
@@ -80,10 +93,15 @@ export function TitleRow({
   title,
   items,
   moreHref,
+  reasons,
+  onOpen,
 }: {
   title: string;
   items: Card[];
   moreHref?: string;
+  /** Motivo de cada título, pelo id. */
+  reasons?: Map<string, string>;
+  onOpen?: (item: Card) => void;
 }) {
   const t = useTranslations('titleCard');
   const id = `fileira-${title.toLowerCase().replace(/\W+/g, '-')}`;
@@ -102,7 +120,11 @@ export function TitleRow({
       <ul className="-mx-2 flex snap-x gap-4 overflow-x-auto px-2 pb-2">
         {items.map((item) => (
           <li key={item.id} className="w-36 shrink-0 snap-start sm:w-40">
-            <TitleCard item={item} />
+            <TitleCard
+              item={item}
+              reason={reasons?.get(item.id)}
+              onOpen={onOpen ? () => onOpen(item) : undefined}
+            />
           </li>
         ))}
       </ul>

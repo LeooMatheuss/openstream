@@ -1,5 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsIn, IsString, MaxLength, MinLength } from 'class-validator';
+import { IsIn, IsString, IsUUID, MaxLength, MinLength } from 'class-validator';
 import { HomeRowDto, TitleCardDto } from '../../../catalog/http/dto/catalog.dto.js';
 
 export class ContinueItemDto {
@@ -21,15 +21,37 @@ export class HomeDto {
   @ApiProperty({ type: [HomeRowDto] }) rows: HomeRowDto[];
 }
 
-export const RATINGS = ['like', 'dislike'] as const;
+export const RATINGS = ['love', 'like', 'dislike'] as const;
+type RatingValue = (typeof RATINGS)[number];
 
 export class TitleStateDto {
   @ApiProperty() inMyList: boolean;
-  @ApiPropertyOptional({ enum: RATINGS, nullable: true }) rating: 'like' | 'dislike' | null;
+  @ApiPropertyOptional({ enum: RATINGS, nullable: true }) rating: RatingValue | null;
+  @ApiProperty({ description: '"Não me interessa": fora das recomendações do perfil' })
+  notInterested: boolean;
 }
 
 export class RateDto {
-  @ApiProperty({ enum: RATINGS }) @IsIn(RATINGS) rating: 'like' | 'dislike';
+  @ApiProperty({ enum: RATINGS, description: 'amei, gostei ou não gostei' })
+  @IsIn(RATINGS)
+  rating: RatingValue;
+}
+
+export const BROWSE_SIGNALS = ['view', 'trailer', 'search_click'] as const;
+
+export class BrowseSignalDto {
+  @ApiProperty() @IsUUID('7') titleId: string;
+  @ApiProperty({
+    enum: BROWSE_SIGNALS,
+    description: 'Abriu a página, o trailer ou um resultado de busca do título',
+  })
+  @IsIn(BROWSE_SIGNALS)
+  kind: (typeof BROWSE_SIGNALS)[number];
+}
+
+export class BrowseSignalResultDto {
+  @ApiProperty({ description: 'false quando o perfil não consentiu (nada é guardado)' })
+  recorded: boolean;
 }
 
 export class HistoryEntryDto {

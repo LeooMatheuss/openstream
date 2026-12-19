@@ -7,6 +7,7 @@ import { AppError, Errors } from '../../../platform/http/problem.js';
 import { SettingsService } from '../../../platform/settings/settings.service.js';
 import type { Viewer } from '../../identity/application/viewer.service.js';
 import { LicenseCheck } from '../../licensing/application/license-check.service.js';
+import { RecommendationService } from '../../experience/application/recommendations.service.js';
 import { isCompleted, resumePosition, signPlaybackToken } from '../domain/playback-token.js';
 
 export const HEARTBEAT_SECONDS = 15;
@@ -27,6 +28,8 @@ export interface PlaybackTarget {
   titleId: string;
   seasonNumber?: number | null;
   episodeNumber?: number | null;
+  /** Fileira da home de onde veio (só para totais agregados; ADR 0040). */
+  origin?: string | null;
 }
 
 const ended = (reason: PlaybackEndReason | null) =>
@@ -55,6 +58,7 @@ export class PlaybackService {
     @Inject(APP_CONFIG) config: AppConfig,
     private readonly licenses: LicenseCheck,
     private readonly settings: SettingsService,
+    private readonly recommendations: RecommendationService,
   ) {
     this.secret = config.PLAYBACK_SIGNING_SECRET;
     this.ttl = config.PLAYBACK_TOKEN_TTL_SECONDS;
@@ -119,6 +123,7 @@ export class PlaybackService {
       title_id: title.id,
       season_number: season,
       episode_number: episode,
+      origin: target.origin ?? null,
     });
 
     const [progress, tracks, episodeRow, audioTracks, markers, prefs, next] = await Promise.all([
@@ -302,6 +307,7 @@ export class PlaybackService {
       title_id: string;
       season_number: number | null;
       episode_number: number | null;
+      origin: string | null;
     },
   ): Promise<string> {
     const maxStreams = await this.settings.get('playback.max_concurrent_streams');
@@ -420,7 +426,7 @@ export class PlaybackService {
     const duration = Number(session.duration_seconds);
     const position = Math.min(Math.max(0, positionSeconds), duration);
     const completed = isCompleted(position, duration);
-    await this.db
+    const row = await this.db
       .insertInto('playback_progress')
       .values({
         profile_id: session.profile_id,
@@ -441,6 +447,9 @@ export class PlaybackService {
           dismissed_at: null,
         }),
       )
-      .execute();
+      .returning(sql<boolean>`xmax = 0`.as('inserted'))
+      .executeTakeFirstOrThrow();
+    // Começar um título (ou episódio) e terminar mudam as recomendações; os batimentos no meio, não.
+    if (row.inserted || completed) await this.recommendations.markStale(session.profile_id);
   }
 }

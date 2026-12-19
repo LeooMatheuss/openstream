@@ -194,6 +194,7 @@
     },
     "/v1/admin/settings": {
       "get": {
+        "description": "Só as de valor simples; as estruturadas (pesos das recomendações) têm página própria no painel.",
         "operationId": "Settings_list",
         "parameters": [],
         "responses": {
@@ -4730,7 +4731,7 @@
             "description": ""
           }
         },
-        "summary": "Avaliar: gostei ou não gostei (privado, usado nas recomendações)",
+        "summary": "Avaliar: amei, gostei ou não gostei (privado, usado nas recomendações)",
         "tags": [
           "experience"
         ]
@@ -4753,6 +4754,85 @@
           }
         },
         "summary": "Remover avaliação",
+        "tags": [
+          "experience"
+        ]
+      }
+    },
+    "/v1/me/not-interested/{titleId}": {
+      "put": {
+        "operationId": "Experience_notInterested",
+        "parameters": [
+          {
+            "name": "titleId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "summary": "\"Não me interessa\": tira o título das recomendações do perfil",
+        "tags": [
+          "experience"
+        ]
+      },
+      "delete": {
+        "operationId": "Experience_clearNotInterested",
+        "parameters": [
+          {
+            "name": "titleId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "summary": "Desfazer \"não me interessa\"",
+        "tags": [
+          "experience"
+        ]
+      }
+    },
+    "/v1/me/signals": {
+      "post": {
+        "description": "Só é guardado se o perfil consentiu (ADR 0040); perfis infantis nunca guardam. Fica 90 dias.",
+        "operationId": "Experience_signal",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BrowseSignalDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BrowseSignalResultDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Sinal de navegação (página, trailer, resultado de busca)",
         "tags": [
           "experience"
         ]
@@ -4945,6 +5025,155 @@
         "summary": "Apagar uma busca recente",
         "tags": [
           "experience"
+        ]
+      }
+    },
+    "/v1/admin/recommendations": {
+      "get": {
+        "operationId": "RecommendationsAdmin_overview",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecommendationsOverviewDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Recomendações: situação do cálculo, origem das reproduções, pesos e exclusões",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/recommendations/weights": {
+      "put": {
+        "operationId": "RecommendationsAdmin_setWeights",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecommendationWeightsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecommendationWeightsDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Alterar os pesos (o que não vier volta ao padrão) e recalcular todos os perfis",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/recommendations/exclusions/{titleId}": {
+      "put": {
+        "operationId": "RecommendationsAdmin_exclude",
+        "parameters": [
+          {
+            "name": "titleId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExcludeTitleDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "summary": "Excluir um título das recomendações de todos os perfis",
+        "tags": [
+          "admin"
+        ]
+      },
+      "delete": {
+        "operationId": "RecommendationsAdmin_include",
+        "parameters": [
+          {
+            "name": "titleId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "summary": "Voltar a recomendar um título excluído",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/recommendations/refresh": {
+      "post": {
+        "operationId": "RecommendationsAdmin_refresh",
+        "parameters": [],
+        "responses": {
+          "202": {
+            "description": ""
+          }
+        },
+        "summary": "Recalcular agora as recomendações dos perfis ativos (no worker)",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/recommendations/training-data.jsonl": {
+      "get": {
+        "description": "Só perfis que consentiram; perfil pseudonimizado a cada exportação; data na semana; títulos com 5 perfis ou mais. Fica na auditoria.",
+        "operationId": "RecommendationsAdmin_training",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/x-ndjson": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Exportação anonimizada de interações para treino (JSON Lines)",
+        "tags": [
+          "admin"
         ]
       }
     }
@@ -5461,6 +5690,10 @@
           "playback": {
             "$ref": "#/components/schemas/PlaybackPreferencesDto"
           },
+          "browseSignals": {
+            "type": "boolean",
+            "description": "Consentiu usar a navegação (páginas, trailers, buscas) nas recomendações"
+          },
           "hasPin": {
             "type": "boolean"
           },
@@ -5475,6 +5708,7 @@
           "avatar",
           "isKids",
           "playback",
+          "browseSignals",
           "hasPin",
           "createdAt"
         ]
@@ -5518,6 +5752,10 @@
           },
           "autoplayNext": {
             "type": "boolean"
+          },
+          "browseSignals": {
+            "type": "boolean",
+            "description": "Consentimento para usar a navegação nas recomendações (desligado por padrão; não vale para perfil infantil). Desligar apaga os sinais."
           },
           "pin": {
             "type": "string",
@@ -5572,6 +5810,10 @@
           },
           "autoplayNext": {
             "type": "boolean"
+          },
+          "browseSignals": {
+            "type": "boolean",
+            "description": "Consentimento para usar a navegação nas recomendações (desligado por padrão; não vale para perfil infantil). Desligar apaga os sinais."
           },
           "pin": {
             "type": "string",
@@ -11298,6 +11540,12 @@
           "episodeNumber": {
             "type": "number",
             "nullable": true
+          },
+          "origin": {
+            "type": "string",
+            "nullable": true,
+            "pattern": "^[a-z0-9_-]{1,40}$",
+            "description": "Fileira da home de onde a reprodução começou (só para totais agregados)"
           }
         },
         "required": [
@@ -11707,6 +11955,38 @@
           }
         }
       },
+      "RowReasonDto": {
+        "type": "object",
+        "properties": {
+          "titleId": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "loved",
+              "liked",
+              "watched",
+              "listed",
+              "viewed",
+              "person",
+              "studio",
+              "franchise",
+              "collection"
+            ],
+            "description": "loved/liked/watched/listed/viewed: por causa de um título do perfil; person/studio/franchise/collection: pelo que têm em comum"
+          },
+          "name": {
+            "type": "string",
+            "description": "Nome do título, pessoa, estúdio, franquia ou coleção"
+          }
+        },
+        "required": [
+          "titleId",
+          "kind",
+          "name"
+        ]
+      },
       "HomeRowDto": {
         "type": "object",
         "properties": {
@@ -11739,6 +12019,13 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/TitleCardDto"
+            }
+          },
+          "reasons": {
+            "description": "Por que cada título foi recomendado (fileiras personalizadas).",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RowReasonDto"
             }
           }
         },
@@ -11778,14 +12065,20 @@
           "rating": {
             "type": "string",
             "enum": [
+              "love",
               "like",
               "dislike"
             ],
             "nullable": true
+          },
+          "notInterested": {
+            "type": "boolean",
+            "description": "\"Não me interessa\": fora das recomendações do perfil"
           }
         },
         "required": [
-          "inMyList"
+          "inMyList",
+          "notInterested"
         ]
       },
       "RateDto": {
@@ -11794,13 +12087,48 @@
           "rating": {
             "type": "string",
             "enum": [
+              "love",
               "like",
               "dislike"
-            ]
+            ],
+            "description": "amei, gostei ou não gostei"
           }
         },
         "required": [
           "rating"
+        ]
+      },
+      "BrowseSignalDto": {
+        "type": "object",
+        "properties": {
+          "titleId": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "view",
+              "trailer",
+              "search_click"
+            ],
+            "description": "Abriu a página, o trailer ou um resultado de busca do título"
+          }
+        },
+        "required": [
+          "titleId",
+          "kind"
+        ]
+      },
+      "BrowseSignalResultDto": {
+        "type": "object",
+        "properties": {
+          "recorded": {
+            "type": "boolean",
+            "description": "false quando o perfil não consentiu (nada é guardado)"
+          }
+        },
+        "required": [
+          "recorded"
         ]
       },
       "HistoryEntryDto": {
@@ -11903,6 +12231,336 @@
         "required": [
           "query"
         ]
+      },
+      "RecommendationProfilesDto": {
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "number"
+          },
+          "computed": {
+            "type": "number",
+            "description": "Perfis já calculados (com ou sem recomendação)"
+          },
+          "withRecommendations": {
+            "type": "number",
+            "description": "Perfis com ao menos uma recomendação guardada"
+          },
+          "stale": {
+            "type": "number",
+            "description": "Aguardando recálculo"
+          },
+          "consenting": {
+            "type": "number",
+            "description": "Com consentimento para sinais de navegação"
+          },
+          "lastComputedAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "total",
+          "computed",
+          "withRecommendations",
+          "stale",
+          "consenting"
+        ]
+      },
+      "RecommendationCoverageDto": {
+        "type": "object",
+        "properties": {
+          "recommendedTitles": {
+            "type": "number",
+            "description": "Títulos diferentes recomendados a algum perfil"
+          },
+          "publishedTitles": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "recommendedTitles",
+          "publishedTitles"
+        ]
+      },
+      "PlaybackOriginDto": {
+        "type": "object",
+        "properties": {
+          "origin": {
+            "type": "string",
+            "nullable": true,
+            "description": "Fileira da home (null = começou fora da home)"
+          },
+          "plays": {
+            "type": "number"
+          },
+          "profiles": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "plays",
+          "profiles"
+        ]
+      },
+      "RecommendationExclusionDto": {
+        "type": "object",
+        "properties": {
+          "titleId": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "year": {
+            "type": "number",
+            "nullable": true
+          },
+          "reason": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdBy": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "titleId",
+          "title",
+          "createdAt"
+        ]
+      },
+      "SignalWeightsDto": {
+        "type": "object",
+        "properties": {
+          "loved": {
+            "type": "number",
+            "minimum": -10,
+            "maximum": 10,
+            "description": "Amei"
+          },
+          "liked": {
+            "type": "number",
+            "minimum": -10,
+            "maximum": 10,
+            "description": "Gostei"
+          },
+          "disliked": {
+            "type": "number",
+            "minimum": -10,
+            "maximum": 10,
+            "description": "Não gostei (negativo afasta)"
+          },
+          "listed": {
+            "type": "number",
+            "minimum": -10,
+            "maximum": 10,
+            "description": "Na minha lista"
+          },
+          "completed": {
+            "type": "number",
+            "minimum": -10,
+            "maximum": 10,
+            "description": "Assistido até o fim"
+          },
+          "started": {
+            "type": "number",
+            "minimum": -10,
+            "maximum": 10,
+            "description": "Começado"
+          },
+          "viewed": {
+            "type": "number",
+            "minimum": -10,
+            "maximum": 10,
+            "description": "Página aberta (só com consentimento)"
+          },
+          "trailer": {
+            "type": "number",
+            "minimum": -10,
+            "maximum": 10,
+            "description": "Trailer aberto (só com consentimento)"
+          },
+          "searchClick": {
+            "type": "number",
+            "minimum": -10,
+            "maximum": 10,
+            "description": "Resultado de busca aberto (só com consentimento)"
+          }
+        },
+        "required": [
+          "loved",
+          "liked",
+          "disliked",
+          "listed",
+          "completed",
+          "started",
+          "viewed",
+          "trailer",
+          "searchClick"
+        ]
+      },
+      "FeatureWeightsDto": {
+        "type": "object",
+        "properties": {
+          "genre": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 5,
+            "description": "Gênero em comum"
+          },
+          "person": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 5,
+            "description": "Pessoa em comum (elenco principal, direção, criação)"
+          },
+          "studio": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 5,
+            "description": "Estúdio de animação em comum"
+          },
+          "tag": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 5,
+            "description": "Tag em comum"
+          },
+          "franchise": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 5,
+            "description": "Mesma franquia"
+          },
+          "collection": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 5,
+            "description": "Mesma coleção"
+          },
+          "language": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 5,
+            "description": "Mesmo idioma original"
+          },
+          "anime": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 5,
+            "description": "Ambos são anime"
+          }
+        },
+        "required": [
+          "genre",
+          "person",
+          "studio",
+          "tag",
+          "franchise",
+          "collection",
+          "language",
+          "anime"
+        ]
+      },
+      "RecommendationWeightsDto": {
+        "type": "object",
+        "properties": {
+          "signals": {
+            "$ref": "#/components/schemas/SignalWeightsDto"
+          },
+          "features": {
+            "$ref": "#/components/schemas/FeatureWeightsDto"
+          },
+          "halfLifeDays": {
+            "type": "number",
+            "minimum": 7,
+            "maximum": 730,
+            "description": "Meia-vida dos sinais, em dias"
+          },
+          "noveltyBoost": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "description": "Bônus para lançamentos (0,3 = +30%)"
+          },
+          "noveltyDays": {
+            "type": "number",
+            "minimum": 7,
+            "maximum": 365,
+            "description": "Dias em que um lançamento é novidade"
+          },
+          "maxPerGroup": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 20,
+            "description": "Máximo de títulos do mesmo grupo (gêneros, franquia, coleção) por fileira"
+          }
+        },
+        "required": [
+          "signals",
+          "features",
+          "halfLifeDays",
+          "noveltyBoost",
+          "noveltyDays",
+          "maxPerGroup"
+        ]
+      },
+      "RecommendationsOverviewDto": {
+        "type": "object",
+        "properties": {
+          "profiles": {
+            "$ref": "#/components/schemas/RecommendationProfilesDto"
+          },
+          "coverage": {
+            "$ref": "#/components/schemas/RecommendationCoverageDto"
+          },
+          "origins": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlaybackOriginDto"
+            }
+          },
+          "originDays": {
+            "type": "number"
+          },
+          "exclusions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RecommendationExclusionDto"
+            }
+          },
+          "weights": {
+            "$ref": "#/components/schemas/RecommendationWeightsDto"
+          },
+          "defaults": {
+            "$ref": "#/components/schemas/RecommendationWeightsDto"
+          }
+        },
+        "required": [
+          "profiles",
+          "coverage",
+          "origins",
+          "originDays",
+          "exclusions",
+          "weights",
+          "defaults"
+        ]
+      },
+      "ExcludeTitleDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 300
+          }
+        }
       }
     }
   }

@@ -24,7 +24,8 @@ export default function SettingsPage() {
     <div className="flex max-w-3xl flex-col gap-4">
       <h1 className="text-2xl font-bold">Configurações</h1>
       <p className="text-sm text-muted">
-        Toda alteração é validada pela API e registrada na auditoria.
+        Toda alteração é validada pela API e registrada na auditoria. Os pesos das recomendações
+        ficam na página Recomendações.
       </p>
       {settings.map((s) => (
         <SettingRow
